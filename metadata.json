@@ -1,0 +1,6 @@
+{
+  "name": "晴空小島：療癒野外生存",
+  "description": "一款可愛 Q 版 3D 風格的療癒野外生存遊戲，支援第一與第三人稱視角無縫切換、野外採集、營地建造、溫柔晝夜循環與四層互動式新手教學。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
