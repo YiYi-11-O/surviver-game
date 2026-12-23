@@ -27,9 +27,10 @@ test('single-file HTML constraints and Three.js r128 compliance', () => {
   assert.match(html, /exitPointerLock/);
 });
 
-test('520x520 open world defines 5 biomes + shelter, 10 stages, 10 unique Bosses, and reusable attack modules', () => {
-  assert.equal(Rules.WORLD_SIZE, 520);
-  assert.equal(Rules.CULL_DISTANCE, 130);
+test('960x960 open world defines 5 biomes + shelter, 10 stages, 10 unique Bosses, and reusable attack modules', () => {
+  assert.equal(Rules.WORLD_SIZE, 960);
+  assert.equal(Rules.PLAY_LIMIT, 462);
+  assert.equal(Rules.CULL_DISTANCE, 142);
   assert.equal(Rules.BIOMES.length, 6);
   assert.equal(Rules.STAGE_DEFS.length, 10);
 
@@ -50,13 +51,14 @@ test('520x520 open world defines 5 biomes + shelter, 10 stages, 10 unique Bosses
 });
 
 test('single getTerrainHeight flattens shelter and all 10 stage arenas accurately', () => {
-  assert.ok(Math.abs(Rules.getTerrainHeight(0, 0)) < 1e-4, 'Shelter center must be flat');
+  assert.ok(Math.abs(Rules.getTerrainHeight(Rules.SPAWN_X, Rules.SPAWN_Z)) < 1e-4, 'Shelter center must be flat');
   for (const st of Rules.STAGE_DEFS) {
     assert.ok(Math.abs(Rules.getTerrainHeight(st.x, st.z)) < 1e-4, `Stage ${st.id} center must be flat`);
     assert.ok(Math.abs(Rules.getTerrainHeight(st.x + 6, st.z - 5)) < 1e-4, `Stage ${st.id} arena floor must be flat`);
   }
-  assert.equal(Rules.getBiomeAt(0, 0).id, 'shelter');
-  assert.equal(Rules.getBiomeAt(0, -196).id, 'rift');
+  assert.equal(Rules.getBiomeAt(Rules.SPAWN_X, Rules.SPAWN_Z).id, 'shelter');
+  const st10 = Rules.STAGE_DEFS[9];
+  assert.equal(Rules.getBiomeAt(st10.x, st10.z).id, 'rift');
 });
 
 test('Stage 10 requires Stage 9 key_oldworld and unlocks once obtained', () => {
@@ -84,8 +86,8 @@ test('realistic multi-terrain has mountains, carved river below water level, pav
   let maxH = -Infinity;
   let minH = Infinity;
   let hasRoad = false;
-  for (let x = -230; x <= 230; x += 8) {
-    for (let z = -230; z <= 230; z += 8) {
+  for (let x = -430; x <= 430; x += 14) {
+    for (let z = -430; z <= 430; z += 14) {
       const h = Rules.getTerrainHeight(x, z);
       if (h > maxH) maxH = h;
       if (h < minH) minH = h;
@@ -97,7 +99,7 @@ test('realistic multi-terrain has mountains, carved river below water level, pav
   assert.equal(hasRoad, true, 'Expected paved highway road corridors');
   assert.ok(Rules.ROAD_SEGMENTS.length >= 6);
   assert.ok(Rules.WILD_MONSTER_DEFS.length >= 6);
-  assert.equal(Rules.getTerrainType(0, 0), '避難所平地');
+  assert.equal(Rules.getTerrainType(Rules.SPAWN_X, Rules.SPAWN_Z), '避難所平地');
 });
 
 test('survival stats model swamp radiation, rad mask reduction, tundra frost, water chill, and heat/purifier recovery', () => {
@@ -153,30 +155,50 @@ test('crafting checks Boss Core requirements and deducts materials accurately', 
   assert.equal(dup.ok, false, 'Duplicate melee craft blocked');
 });
 
-test('all 6 interactive tutorial steps evaluate completion accurately', () => {
+test('all 6 safe-zone interactive tutorial steps evaluate completion accurately', () => {
   assert.equal(Rules.TUTORIAL_STEPS.length, 6);
+  assert.deepEqual(
+    [...Rules.TUTORIAL_STEPS.map((s: any) => s.id)],
+    ['move_view', 'attack_styles', 'block_parry', 'gather', 'build_fire', 'open_map']
+  );
   const tr = {
     lookAmount: 0, moveDist: 0, toggledView: false,
+    lightAttackCount: 0, comboStep2: false, chargedAttack: false,
+    blockHoldTime: 0, blockedHit: false, parriedHit: false,
     gatheredTotal: 0, builtAny: false, openedMap: false,
-    dodged: false, usedFlashlight: false, clearedStage1: false,
+    dodged: false, usedFlashlight: false,
   };
   assert.equal(Rules.evaluateTutorialStep(0, tr).done, false);
   tr.lookAmount = 0.5; tr.moveDist = 3.5; tr.toggledView = true;
   assert.equal(Rules.evaluateTutorialStep(0, tr).done, true);
 
-  tr.gatheredTotal = 4;
+  assert.equal(Rules.evaluateTutorialStep(1, tr).done, false);
+  tr.lightAttackCount = 2; tr.chargedAttack = false;
+  assert.equal(Rules.evaluateTutorialStep(1, tr).done, false, 'attack_styles requires both light combo and charged heavy attack');
+  tr.chargedAttack = true;
   assert.equal(Rules.evaluateTutorialStep(1, tr).done, true);
 
-  tr.builtAny = true;
+  assert.equal(Rules.evaluateTutorialStep(2, tr).done, false);
+  tr.blockHoldTime = 0.5; tr.dodged = false;
+  assert.equal(Rules.evaluateTutorialStep(2, tr).done, false, 'block_parry requires both guard/parry and dodge roll');
+  tr.dodged = true;
   assert.equal(Rules.evaluateTutorialStep(2, tr).done, true);
+  // Perfect parry also satisfies guard requirement even with 0 hold time
+  const parryTr = { ...tr, blockHoldTime: 0, parriedHit: true, dodged: true };
+  assert.equal(Rules.evaluateTutorialStep(2, parryTr).done, true);
 
-  tr.openedMap = true;
+  assert.equal(Rules.evaluateTutorialStep(3, tr).done, false);
+  tr.gatheredTotal = 4;
   assert.equal(Rules.evaluateTutorialStep(3, tr).done, true);
 
-  tr.dodged = true; tr.usedFlashlight = true;
+  assert.equal(Rules.evaluateTutorialStep(4, tr).done, false);
+  tr.builtAny = true;
   assert.equal(Rules.evaluateTutorialStep(4, tr).done, true);
 
-  tr.clearedStage1 = true;
+  assert.equal(Rules.evaluateTutorialStep(5, tr).done, false);
+  tr.openedMap = true; tr.usedFlashlight = false;
+  assert.equal(Rules.evaluateTutorialStep(5, tr).done, false, 'open_map step requires both map and flashlight');
+  tr.usedFlashlight = true;
   assert.equal(Rules.evaluateTutorialStep(5, tr).done, true);
 });
 
@@ -351,11 +373,11 @@ test('Minecraft 9+27 inventory slots, swapping/sorting, and enterable houses + f
   assert.ok(Rules.FOREST_GROVE_DEFS.length >= 14, 'Must have at least 14 dense forest groves');
   const firstHouse = Rules.WORLD_HOUSE_DEFS[0];
   assert.equal(Rules.isInsideWorldHouse(firstHouse.x, firstHouse.z)?.id, firstHouse.id);
-  assert.equal(Rules.isInsideWorldHouse(0, 0), null);
+  assert.equal(Rules.isInsideWorldHouse(Rules.SPAWN_X, Rules.SPAWN_Z), null);
 
   const firstForest = Rules.FOREST_GROVE_DEFS[0];
   assert.equal(Rules.isInForestCover(firstForest.x, firstForest.z)?.id, firstForest.id);
-  assert.equal(Rules.isInForestCover(0, 0), null);
+  assert.equal(Rules.isInForestCover(Rules.SPAWN_X, Rules.SPAWN_Z), null);
 
   const openAggro = Rules.getStealthDetectionRadius(28, false, false, false, false);
   const coverAggro = Rules.getStealthDetectionRadius(28, false, false, false, true);
@@ -393,13 +415,13 @@ test('realistic loot sourcing, dry derelict houses with indoor containers, hilly
     assert.ok(foundItems.has(ik), `Indoor containers must supply ${ik}`);
   }
 
-  // 3. Undulating hilly terrain relief immediately outside spawn while keeping (0,0) flat
-  assert.ok(Math.abs(Rules.getTerrainHeight(0, 0)) < 1e-4, 'Spawn point (0,0) stays flat');
+  // 3. Undulating hilly terrain relief immediately outside spawn while keeping (SPAWN_X, SPAWN_Z) flat
+  assert.ok(Math.abs(Rules.getTerrainHeight(Rules.SPAWN_X, Rules.SPAWN_Z)) < 1e-4, 'Spawn point stays flat');
   let minH = Infinity;
   let maxH = -Infinity;
   for (let x = -36; x <= 36; x += 6) {
     for (let z = -36; z <= 36; z += 6) {
-      const h = Rules.getTerrainHeight(x, z);
+      const h = Rules.getTerrainHeight(Rules.SPAWN_X + x, Rules.SPAWN_Z + z);
       if (h < minH) minH = h;
       if (h > maxH) maxH = h;
     }
@@ -512,68 +534,62 @@ test('non-boss monsters (wild, guard, horde) appear only at night while Bosses s
   }
 });
 
-test('mandatory tutorial unlocks weapons, combat skills, and Boss fights while progressively unlocking non-combat steps', () => {
+test('mandatory tutorial locks player inside shelter safe zone, removes Boss step, and unlocks progressively', () => {
   const combatAndBase = [
     'move', 'look', 'toggleView', 'settings', 'pause',
     'hotbar', 'crouch', 'attack', 'block', 'parry', 'dodge', 'heal',
-    'reload', 'throwable', 'lockOn', 'ammoSwitch', 'bossStage1', 'bossStageOther',
+    'reload', 'throwable', 'lockOn', 'ammoSwitch',
   ];
 
-  // Step 0 (move_view): weapons, combat skills, hotbar, Boss arenas, and full world movement unlocked; non-combat steps locked
+  // Step 0 (move_view): safe-zone radius locked at 17m; Boss arenas & non-combat steps locked
   const step0 = { stepIdx: 0, completed: false, skipped: false };
   assert.equal(Rules.isTutorialActive(step0), true);
-  assert.equal(Rules.getTutorialMoveRadius(step0), Rules.PLAY_LIMIT);
+  assert.equal(Rules.getTutorialMoveRadius(step0), Rules.TUTORIAL_SAFE_RADIUS);
+  assert.equal(Rules.TUTORIAL_SAFE_RADIUS, 17);
   for (const okAct of combatAndBase) {
     assert.equal(Rules.isTutorialActionAllowed(step0, okAct).ok, true, `Step 0 must allow ${okAct}`);
   }
-  for (const lockedAct of ['gather', 'interact', 'bag', 'craft', 'build', 'map', 'manual', 'flashlight', 'fastTravel']) {
+  for (const lockedAct of ['gather', 'interact', 'bag', 'craft', 'build', 'map', 'manual', 'flashlight', 'fastTravel', 'bossStage1', 'bossStageOther']) {
     const res = Rules.isTutorialActionAllowed(step0, lockedAct);
     assert.equal(res.ok, false, `Step 0 must lock ${lockedAct}`);
     assert.ok(res.reason && res.reason.includes('跳過教學'), 'Blocked action must provide clear skip/step reason');
   }
 
-  // Step 1 (gather): keeps Step 0 unlocked + unlocks gather/interact/bag; still locks craft/build/map/flashlight/fastTravel
+  // Step 1 (attack_styles) & Step 2 (block_parry): stay inside 17m safe zone with combat unlocked
   const step1 = { stepIdx: 1, completed: false, skipped: false };
+  assert.equal(Rules.getTutorialMoveRadius(step1), 17);
   assert.equal(Rules.isTutorialActionAllowed(step1, 'attack').ok, true);
-  assert.equal(Rules.isTutorialActionAllowed(step1, 'bossStage1').ok, true);
-  assert.equal(Rules.isTutorialActionAllowed(step1, 'gather').ok, true);
-  assert.equal(Rules.isTutorialActionAllowed(step1, 'interact').ok, true);
-  assert.equal(Rules.isTutorialActionAllowed(step1, 'bag').ok, true);
-  assert.equal(Rules.isTutorialActionAllowed(step1, 'craft').ok, false);
-  assert.equal(Rules.isTutorialActionAllowed(step1, 'map').ok, false);
-  assert.equal(Rules.isTutorialActionAllowed(step1, 'flashlight').ok, false);
+  assert.equal(Rules.isTutorialActionAllowed(step1, 'bossStage1').ok, false);
+  assert.equal(Rules.isTutorialActionAllowed(step1, 'gather').ok, false);
 
-  // Step 2 (build_fire): keeps Steps 0-1 unlocked + unlocks craft/build; still locks map/flashlight/fastTravel
   const step2 = { stepIdx: 2, completed: false, skipped: false };
-  assert.equal(Rules.isTutorialActionAllowed(step2, 'gather').ok, true);
-  assert.equal(Rules.isTutorialActionAllowed(step2, 'craft').ok, true);
-  assert.equal(Rules.isTutorialActionAllowed(step2, 'build').ok, true);
-  assert.equal(Rules.isTutorialActionAllowed(step2, 'map').ok, false);
-  assert.equal(Rules.isTutorialActionAllowed(step2, 'flashlight').ok, false);
+  assert.equal(Rules.getTutorialMoveRadius(step2), 17);
+  assert.equal(Rules.isTutorialActionAllowed(step2, 'block').ok, true);
+  assert.equal(Rules.isTutorialActionAllowed(step2, 'parry').ok, true);
+  assert.equal(Rules.isTutorialActionAllowed(step2, 'dodge').ok, true);
+  assert.equal(Rules.isTutorialActionAllowed(step2, 'bossStage1').ok, false);
 
-  // Step 3 (open_map): keeps Steps 0-2 unlocked + unlocks map; still locks flashlight/fastTravel
+  // Step 3 (gather): unlocks gather/interact/bag inside safe zone
   const step3 = { stepIdx: 3, completed: false, skipped: false };
-  assert.equal(Rules.isTutorialActionAllowed(step3, 'craft').ok, true);
-  assert.equal(Rules.isTutorialActionAllowed(step3, 'build').ok, true);
-  assert.equal(Rules.isTutorialActionAllowed(step3, 'map').ok, true);
-  assert.equal(Rules.isTutorialActionAllowed(step3, 'flashlight').ok, false);
-  assert.equal(Rules.isTutorialActionAllowed(step3, 'fastTravel').ok, false);
+  assert.equal(Rules.getTutorialMoveRadius(step3), 17);
+  assert.equal(Rules.isTutorialActionAllowed(step3, 'gather').ok, true);
+  assert.equal(Rules.isTutorialActionAllowed(step3, 'interact').ok, true);
+  assert.equal(Rules.isTutorialActionAllowed(step3, 'bag').ok, true);
+  assert.equal(Rules.isTutorialActionAllowed(step3, 'craft').ok, false);
 
-  // Step 4 (dodge_light): keeps Steps 0-3 unlocked + unlocks flashlight; still locks fastTravel
+  // Step 4 (build_fire): unlocks craft/build inside safe zone
   const step4 = { stepIdx: 4, completed: false, skipped: false };
-  assert.equal(Rules.isTutorialActionAllowed(step4, 'map').ok, true);
-  assert.equal(Rules.isTutorialActionAllowed(step4, 'dodge').ok, true);
-  assert.equal(Rules.isTutorialActionAllowed(step4, 'flashlight').ok, true);
-  assert.equal(Rules.isTutorialActionAllowed(step4, 'attack').ok, true);
-  assert.equal(Rules.isTutorialActionAllowed(step4, 'bossStage1').ok, true);
-  assert.equal(Rules.isTutorialActionAllowed(step4, 'fastTravel').ok, false);
+  assert.equal(Rules.getTutorialMoveRadius(step4), 17);
+  assert.equal(Rules.isTutorialActionAllowed(step4, 'craft').ok, true);
+  assert.equal(Rules.isTutorialActionAllowed(step4, 'build').ok, true);
+  assert.equal(Rules.isTutorialActionAllowed(step4, 'map').ok, false);
 
-  // Step 5 (clear_stage1): all combat & Boss arenas remain unlocked; fastTravel unlocks after clearing or skipping
+  // Step 5 (open_map): unlocks map + flashlight; Boss fights & fastTravel stay locked until finished
   const step5 = { stepIdx: 5, completed: false, skipped: false };
-  assert.equal(Rules.getTutorialMoveRadius(step5), Rules.PLAY_LIMIT);
-  assert.equal(Rules.isTutorialActionAllowed(step5, 'attack').ok, true);
-  assert.equal(Rules.isTutorialActionAllowed(step5, 'bossStage1').ok, true);
-  assert.equal(Rules.isTutorialActionAllowed(step5, 'bossStageOther').ok, true);
+  assert.equal(Rules.getTutorialMoveRadius(step5), 17);
+  assert.equal(Rules.isTutorialActionAllowed(step5, 'map').ok, true);
+  assert.equal(Rules.isTutorialActionAllowed(step5, 'flashlight').ok, true);
+  assert.equal(Rules.isTutorialActionAllowed(step5, 'bossStage1').ok, false);
   assert.equal(Rules.isTutorialActionAllowed(step5, 'fastTravel').ok, false);
 
   // Skipping or completing immediately unlocks every single action & full world radius
@@ -1136,9 +1152,458 @@ test('all 5 biome terrain geological details and 30 architectural landmark build
     assert.ok(lmFn.includes(`kind === '${kind}'`), `Missing biome landmark builder: ${kind}`);
   }
   assert.ok(html.includes('createBiomeLandmarkMesh: createBiomeLandmarkMesh'), 'Export createBiomeLandmarkMesh');
-  assert.ok(html.includes('strataBand') && html.includes('fissure'), 'Terrain vertex coloring must include desert strata & rift magma fissures');
+  assert.ok((html.includes('strataBand') || html.includes('strataDip')) && html.includes('fissure'), 'Terrain vertex coloring must include desert strata & rift magma fissures');
   assert.ok(html.includes('W.animatedLandmarks'), 'Wind turbines and beacons must animate gently in runtime');
   assert.ok(html.includes('R.BIOME_LANDMARK_DEFS.length'), 'Radar minimap must draw biome landmark markers');
 });
 
+test('upgraded foliage, mossy boulders, fallen logs, arched grass, 8-frond ferns, and 5-layer terrain scatter', () => {
+  const treeStart = html.indexOf('function createForestTreeMesh(');
+  const treeEnd = html.indexOf('function createGrassTuftGeometry(');
+  assert.ok(treeStart > 0 && treeEnd > treeStart);
+  const treeFn = html.slice(treeStart, treeEnd);
+  assert.equal(/CapsuleGeometry/.test(treeFn), false, 'Trees must remain Three.js r128 safe');
+  for (const tok of ['addRootFlare', 'mBirchGold', 'mPineLight', 'mLichenHang', 'const puffs = [']) {
+    assert.ok(treeFn.includes(tok), `createForestTreeMesh missing ${tok}`);
+  }
+  const puffRows = treeFn.slice(treeFn.indexOf('const puffs = ['), treeFn.indexOf('puffs.forEach'));
+  const puffCount = (puffRows.match(/\[[^\]]+\]/g) || []).length;
+  assert.ok(puffCount >= 7, `Birch tree should have at least 7 leaf puffs, got ${puffCount}`);
+
+  const rockStart = html.indexOf('function createBoulderOutcropMesh(');
+  const rockFn = html.slice(rockStart, rockStart + 2500);
+  for (const tok of ['mLichen', 'mDarkRock', 'lichen']) {
+    assert.ok(rockFn.includes(tok), `createBoulderOutcropMesh missing ${tok}`);
+  }
+
+  const logStart = html.indexOf('function createFallenLogMesh(');
+  const logFn = html.slice(logStart, logStart + 1800);
+  for (const tok of ['hollow', 'stub', 'fung']) {
+    assert.ok(logFn.includes(tok), `createFallenLogMesh missing ${tok}`);
+  }
+
+  const grassStart = html.indexOf('function createGrassTuftGeometry(');
+  const scrubStart = html.indexOf('function createWildScrubGeometry(');
+  const grassFn = html.slice(grassStart, scrubStart);
+  assert.equal((grassFn.match(/\{ ox:/g) || []).length, 9, 'Grass tuft should contain 9 arched blades');
+  const scrubFn = html.slice(scrubStart, logStart);
+  assert.ok(scrubFn.includes('const fronds = 8;'), 'Wild scrub rosette should contain 8 fern fronds');
+
+  assert.ok(html.includes('const segs = isSoftwareGl ? 128 : 192;'), 'Terrain segment density must be upgraded for smooth 960x960 geological relief');
+  assert.ok(html.includes('if (slope > 1.35)'), 'Terrain must blend slope-based cliff/scree shading');
+  for (const tok of [
+    'const GRASS_MAX = 4400;',
+    'const SCRUB_MAX = 960;',
+    'const PEBBLE_MAX = 1100;',
+    'const FIELD_ROCK_MAX = 420;',
+    'const FLORA_FLECK_MAX = 650;',
+    'groundFoliageCount: grassIdx + scrubIdx + pebbleIdx + fRockIdx + fleckIdx,',
+  ]) {
+    assert.ok(html.includes(tok), `Missing upgraded scatter token: ${tok}`);
+  }
+});
+
+test('prevents clipping through thin walls (sweep/dodge/lunge/entity) and blocks drawing water through walls, roofs, floors, or houses', () => {
+  // 1. Exact OBB wall-blocking check at 0° and 45°
+  const wall0 = { x: 0, z: 0, minY: 0, maxY: 3.2, box: { hx: 1.5, hz: 0.22, cos: 1, sin: 0 }, active: true };
+  assert.equal(Rules.segmentBlockedByWall(0, 1.2, 0, -1.2, [wall0], 0.3, 1.5, null, true), true, 'Crosses 0° wall');
+  assert.equal(Rules.segmentBlockedByWall(0, 1.2, 1.0, 1.2, [wall0], 0.3, 1.5, null, true), false, 'Parallel miss');
+  assert.equal(Rules.segmentBlockedByWall(0, 1.2, 0, -1.2, [wall0], 4.0, 5.2, null, true), false, 'Above wall clears');
+  assert.equal(Rules.segmentBlockedByWall(0, 1.2, 0, -1.2, [wall0], 0.3, 1.5, wall0, true), false, 'Ignored obstacle clears');
+
+  const ang = Math.PI / 4;
+  const wall45 = { x: 0, z: 0, minY: 0, maxY: 3.2, box: { hx: 2.0, hz: 0.22, cos: Math.cos(ang), sin: -Math.sin(ang) }, active: true };
+  assert.equal(Rules.segmentBlockedByWall(-1, -1, 1, 1, [wall45], 0.3, 1.5, null, true), true, 'Crosses 45° wall');
+  assert.equal(Rules.segmentBlockedByWall(0, 1.8, 1.8, 0, [wall45], 0.3, 1.5, null, true), false, 'Parallel to 45° wall misses');
+
+  // 2. Circle obstacle blocking (e.g. boulder between player & river)
+  const boulder = { x: 0, z: -1.0, radius: 0.9, minY: -2, maxY: 0.5, active: true };
+  assert.equal(Rules.segmentBlockedByWall(0, 0.5, 0, -2.2, [boulder], -1.2, 0.1, null, false), true, 'Boulder blocks line');
+  assert.equal(Rules.segmentBlockedByWall(0, 0.5, 0, -2.2, [boulder], -1.2, 0.1, null, true), false, 'boxesOnly ignores boulder');
+
+  // 3. Swept dodge roll / fast movement cannot tunnel across a thin 0.22m wall
+  const fastRoll = Rules.moveWithWallSweep(0, 0.72, 0, -1.8, 0.45, [wall0], 0, 1.75);
+  assert.ok(fastRoll.z >= wall0.box.hz + 0.44, `Player must remain on start side of wall, got z=${fastRoll.z}`);
+
+  // Diagonal slide along wall keeps lateral progress while never crossing wall center
+  const slide = Rules.moveWithWallSweep(0, 0.75, 1.2, -1.0, 0.45, [wall0], 0, 1.75);
+  assert.ok(slide.x > 0.5, `Expected smooth slide along wall X, got x=${slide.x}`);
+  assert.ok(slide.z >= wall0.box.hz + 0.44, `Diagonal slide must not cross wall, got z=${slide.z}`);
+
+  // 45° rotated wall blocks swept fast step too
+  const roll45 = Rules.moveWithWallSweep(-0.85, -0.85, 2.0, 2.0, 0.42, [wall45], 0, 1.75);
+  assert.ok(roll45.x + roll45.z < 0, `Swept move must stay on start side of 45° wall, got (${roll45.x}, ${roll45.z})`);
+
+  // Fast entity step cannot tunnel through a thin wall
+  const mobStep = Rules.resolveEntityStep(0, 0.9, 0, -2.0, 1.9, 0.45, [wall0], false);
+  assert.ok(mobStep.z >= wall0.box.hz + 0.44, `Entity must not tunnel across wall, got z=${mobStep.z}`);
+
+  // 4. Water draw anti-clipping (canDrawWater)
+  const wLvl = Rules.WATER_LEVEL;
+  const flatRiver = (_x: number, z: number) => (z < -1.0 ? wLvl - 0.8 : wLvl + 0.1);
+  // Open riverbank facing water (-Z => yaw 0)
+  assert.equal(Rules.canDrawWater({ x: 0, y: wLvl + 0.1, z: 0.2, yaw: 0, waterLevel: wLvl, getTerrainHeight: flatRiver, obstacles: [], buildings: [] }), true, 'Open riverbank facing water allowed');
+  // Standing directly in shallow water
+  assert.equal(Rules.canDrawWater({ x: 0, y: wLvl - 0.6, z: -1.6, yaw: 0, waterLevel: wLvl, getTerrainHeight: flatRiver, obstacles: [], buildings: [] }), true, 'Standing in shallow river allowed');
+  // Wall between player and river -> BLOCKED!
+  const riverWall = { x: 0, z: -0.5, minY: wLvl - 1.0, maxY: wLvl + 3.0, box: { hx: 2.0, hz: 0.22, cos: 1, sin: 0 }, active: true };
+  assert.equal(Rules.canDrawWater({ x: 0, y: wLvl + 0.1, z: 0.2, yaw: 0, waterLevel: wLvl, getTerrainHeight: flatRiver, obstacles: [riverWall], buildings: [] }), false, 'Closed wall blocks drawing water');
+  // Boulder between player and river -> BLOCKED!
+  const riverRock = { x: 0, z: -0.55, radius: 0.75, minY: wLvl - 1.5, maxY: wLvl + 2.0, active: true };
+  assert.equal(Rules.canDrawWater({ x: 0, y: wLvl + 0.1, z: 0.2, yaw: 0, waterLevel: wLvl, getTerrainHeight: flatRiver, obstacles: [riverRock], buildings: [] }), false, 'Boulder blocks drawing water');
+  // Standing high on a bridge/dredger deck over water -> BLOCKED!
+  assert.equal(Rules.canDrawWater({ x: 0, y: wLvl + 2.4, z: -1.6, yaw: 0, waterLevel: wLvl, getTerrainHeight: flatRiver, obstacles: [], buildings: [], walkableY: wLvl + 2.4 }), false, 'Bridge/deck above river blocks drawing water');
+  // Standing on a built house floor over water -> BLOCKED!
+  assert.equal(Rules.canDrawWater({ x: 0, y: wLvl + 0.35, z: -1.6, yaw: 0, waterLevel: wLvl, getTerrainHeight: flatRiver, obstacles: [], buildings: [{ id: 'houseFloor', x: 0, y: wLvl, z: -1.6 }], walkableY: wLvl + 0.35 }), false, 'Built floor over river blocks drawing water');
+  // Standing inside a built house under a roof -> BLOCKED!
+  assert.equal(Rules.canDrawWater({ x: 0, y: wLvl + 0.1, z: 0.2, yaw: 0, waterLevel: wLvl, getTerrainHeight: flatRiver, obstacles: [], buildings: [{ id: 'houseRoof', x: 0, y: wLvl + 3.2, z: 0.2 }], walkableY: wLvl + 0.1 }), false, 'Under built roof blocks drawing water');
+
+  // 5. Rotated world house containment matches Three.js +rotY convention
+  const rotHouse = Rules.WORLD_HOUSE_DEFS.find((h: any) => Math.abs(h.rotY) > 0.25);
+  assert.ok(rotHouse, 'Need at least one rotated world house');
+  const cH = Math.cos(rotHouse.rotY), sH = Math.sin(rotHouse.rotY);
+  const lx = rotHouse.w * 0.32, lz = rotHouse.d * 0.32;
+  const wxIn = rotHouse.x + lx * cH + lz * sH;
+  const wzIn = rotHouse.z - lx * sH + lz * cH;
+  assert.ok(Rules.isInsideWorldHouse(wxIn, wzIn), 'Point inside rotated world house corner must register inside');
+  const wxOut = rotHouse.x + (rotHouse.w * 0.85) * cH + lz * sH;
+  const wzOut = rotHouse.z - (rotHouse.w * 0.85) * sH + lz * cH;
+  assert.equal(Rules.isInsideWorldHouse(wxOut, wzOut), null, 'Point outside rotated world house must register outside');
+
+  // 6. Rotated OBB SAT overlap fix in footprintsOverlap2D (local X=(+1,-1)/√2, local Z normal=(+1,+1)/√2)
+  const boxA = { x: 0, z: 0, box: { hx: 1.5, hz: 0.25, cos: Math.cos(Math.PI / 4), sin: -Math.sin(Math.PI / 4) } };
+  const boxBSep = { x: 1.1, z: 1.1, box: { hx: 1.5, hz: 0.25, cos: Math.cos(Math.PI / 4), sin: -Math.sin(Math.PI / 4) } };
+  const boxBOvl = { x: 0.2, z: 0.2, box: { hx: 1.5, hz: 0.25, cos: Math.cos(Math.PI / 4), sin: -Math.sin(Math.PI / 4) } };
+  assert.equal(Rules.footprintsOverlap2D(boxA, boxBSep), false, 'Separated parallel 45° walls should not overlap');
+  assert.equal(Rules.footprintsOverlap2D(boxA, boxBOvl), true, 'Overlapping parallel 45° walls must overlap');
+
+  // 7. Runtime wiring checks in index.html
+  assert.ok(html.includes('R.moveWithWallSweep(player.x, player.z, player.dodgeDx'), 'Dodge roll must use moveWithWallSweep');
+  assert.ok(html.includes('R.moveWithWallSweep(player.x, player.z, fwdX * push'), 'Melee lunge must use moveWithWallSweep');
+  assert.ok(html.includes('R.canDrawWater({'), 'Water detection & draw handler must use R.canDrawWater');
+});
+
+test('auto device detection, mobile touch controls wiring, safe-zone tutorial containment, and attack/block tutorial steps', () => {
+  // 1. Device mode detection accuracy
+  assert.equal(Rules.detectDeviceMode({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148', maxTouchPoints: 5, hasTouch: true, coarsePointer: true, width: 390 }), 'mobile');
+  assert.equal(Rules.detectDeviceMode({ userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) Mobile Safari/537.36', maxTouchPoints: 5, hasTouch: true, coarsePointer: true, width: 412 }), 'mobile');
+  assert.equal(Rules.detectDeviceMode({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15', maxTouchPoints: 5, hasTouch: true, coarsePointer: true, width: 1024 }), 'mobile', 'iPadOS desktop UA with touch must detect as mobile');
+  assert.equal(Rules.detectDeviceMode({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0.0.0', maxTouchPoints: 0, hasTouch: false, coarsePointer: false, width: 1440 }), 'desktop');
+  assert.equal(Rules.detectDeviceMode({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0.0.0', maxTouchPoints: 0, hasTouch: false, coarsePointer: false, width: 700 }), 'desktop', 'Narrow desktop window without touch must stay desktop');
+  assert.equal(Rules.detectDeviceMode({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64) Chrome/126.0.0.0', maxTouchPoints: 10, hasTouch: true, coarsePointer: false, width: 1440 }), 'desktop', 'Touchscreen laptop with fine pointer must stay desktop');
+
+  // 2. Tutorial safe zone encloses training dummy (7.5, -2.5) and removes Boss tutorial step
+  assert.ok(Math.hypot(7.5, -2.5) < Rules.TUTORIAL_SAFE_RADIUS, 'Training dummy must sit inside tutorial safe zone');
+  assert.equal(Rules.TUTORIAL_STEPS.some((s: any) => s.id === 'clear_stage1'), false, 'Boss kill step must be removed from tutorial');
+  assert.ok(Rules.TUTORIAL_STEPS.some((s: any) => s.id === 'attack_styles'), 'Tutorial must include attack_styles step');
+  assert.ok(Rules.TUTORIAL_STEPS.some((s: any) => s.id === 'block_parry'), 'Tutorial must include block_parry step');
+
+  // 3. Index.html contains mobile controls, settings device switcher, and 3D safe-zone boundary ring
+  assert.ok(html.includes('id="mobile-controls"'), 'Missing mobile touch controls container');
+  assert.ok(html.includes('id="mob-joy"'), 'Missing virtual joystick');
+  assert.ok(html.includes('id="mob-btn-attack"') && html.includes('id="mob-btn-guard"') && html.includes('id="mob-btn-dodge"'), 'Missing mobile combat buttons');
+  assert.ok(html.includes('id="btn-dev-auto"') && html.includes('id="btn-dev-mobile"') && html.includes('id="btn-dev-desktop"'), 'Missing Settings device mode selector');
+  assert.ok(html.includes('tutSafeZoneGroup'), 'Missing 3D tutorial safe-zone boundary ring');
+});
+
+test('Minecraft-style world seed engine ensures determinism, random dry spawn, 960x960 layout, and zero Bosses in safe zone', () => {
+  // 1. Determinism: identical seed yields identical spawn, terrain heights & stage layout
+  const sA1 = Rules.applyWorldSeed('mc-seed-1');
+  const hA1 = [
+    Rules.getTerrainHeight(120, -90),
+    Rules.getTerrainHeight(-240, 180),
+    Rules.getTerrainHeight(310, 260),
+  ];
+  const stA1 = Rules.STAGE_DEFS.map((s: any) => `${s.id}:${s.x},${s.z}`);
+
+  const sA2 = Rules.applyWorldSeed('mc-seed-1');
+  const hA2 = [
+    Rules.getTerrainHeight(120, -90),
+    Rules.getTerrainHeight(-240, 180),
+    Rules.getTerrainHeight(310, 260),
+  ];
+  const stA2 = Rules.STAGE_DEFS.map((s: any) => `${s.id}:${s.x},${s.z}`);
+
+  assert.equal(sA1.spawnX, sA2.spawnX);
+  assert.equal(sA1.spawnZ, sA2.spawnZ);
+  assert.deepEqual(hA1, hA2, 'Same seed must produce identical terrain heights');
+  assert.deepEqual(stA1, stA2, 'Same seed must produce identical Boss arena coordinates');
+
+  // 2. Diversity: different seed produces different spawn, terrain & biome/stage coordinates
+  const sB = Rules.applyWorldSeed('mc-seed-2');
+  const hB = [
+    Rules.getTerrainHeight(120, -90),
+    Rules.getTerrainHeight(-240, 180),
+    Rules.getTerrainHeight(310, 260),
+  ];
+  assert.ok(sA1.spawnX !== sB.spawnX || sA1.spawnZ !== sB.spawnZ, 'Different seeds should randomize spawn point');
+  assert.notDeepEqual(hA1, hB, 'Different seeds must rearrange terrain relief');
+
+  // 3. Safety across 8 distinct seeds: dry flat spawn, dry houses, zero Boss overlap & zero Bosses near safe zone
+  const testSeeds = ['alpha123', 'beta999', 'gamma-7', 'delta42', 'omega-x', 'northstar', 'ember88', 'frost2026'];
+  for (const seed of testSeeds) {
+    const info = Rules.applyWorldSeed(seed);
+    assert.ok(Math.abs(Rules.getTerrainHeight(info.spawnX, info.spawnZ)) < 1e-4, `Seed ${seed}: spawn must be flat`);
+    assert.equal(Rules.getBiomeAt(info.spawnX, info.spawnZ).id, 'shelter', `Seed ${seed}: spawn must be shelter biome`);
+    assert.ok(Math.abs(info.spawnX) <= 210 && Math.abs(info.spawnZ) <= 210, `Seed ${seed}: spawn should stay inside central playable area`);
+    for (let i = 0; i < Rules.STAGE_DEFS.length; i++) {
+      const st = Rules.STAGE_DEFS[i];
+      const distSpawn = Math.hypot(st.x - info.spawnX, st.z - info.spawnZ);
+      assert.ok(
+        distSpawn >= Rules.TUTORIAL_SAFE_RADIUS + st.arenaRadius + 50,
+        `Seed ${seed}: Stage ${st.id} too close to spawn safe zone (${distSpawn.toFixed(1)})`
+      );
+      for (let j = i + 1; j < Rules.STAGE_DEFS.length; j++) {
+        const o = Rules.STAGE_DEFS[j];
+        assert.ok(
+          Math.hypot(st.x - o.x, st.z - o.z) >= st.arenaRadius + o.arenaRadius,
+          `Seed ${seed}: Stage ${st.id} and ${o.id} arenas must not overlap`
+        );
+      }
+    }
+    for (const h of Rules.WORLD_HOUSE_DEFS) {
+      assert.ok(
+        Rules.getTerrainHeight(h.x, h.z) > Rules.WATER_LEVEL + 0.25,
+        `Seed ${seed}: House ${h.id} at (${h.x},${h.z}) must stay dry`
+      );
+    }
+  }
+
+  // Restore default seed for any later checks
+  Rules.applyWorldSeed('202610');
+
+  // 4. UI & URL ?seed= wiring in index.html
+  for (const tok of [
+    'id="world-seed-input"',
+    'id="btn-seed-random"',
+    'id="map-seed-code"',
+    'id="btn-copy-seed"',
+    'id="btn-new-seed-world"',
+    'worldSeed: R.WORLD_SEED',
+    'minBossDistFromSpawn:',
+    'R.SPAWN_X',
+    'R.SPAWN_Z',
+  ]) {
+    assert.ok(html.includes(tok), `Missing seed feature token in index.html: ${tok}`);
+  }
+});
+
+test('geological terrain realism: smooth biome weights, continuous elevation transitions, water-safe roads, and smooth shading', () => {
+  const seeds = ['202610', 'alpha123', 'beta999', 'ridge77'];
+  for (const seed of seeds) {
+    Rules.applyWorldSeed(seed);
+    let maxStepSlope = 0;
+    for (let x = -420; x <= 420; x += 28) {
+      for (let z = -420; z <= 420; z += 28) {
+        const bw = Rules.getBiomeWeights(x, z);
+        const sum = bw.shelter + bw.highway + bw.swamp + bw.desert + bw.tundra + bw.rift;
+        assert.ok(Math.abs(sum - 1) < 1e-4, `Biome weights must sum to 1 at (${x},${z}), got ${sum}`);
+        const h0 = Rules.getTerrainHeight(x, z);
+        const hx = Rules.getTerrainHeight(x + 4, z);
+        const hz = Rules.getTerrainHeight(x, z + 4);
+        const stepSlope = Math.max(Math.abs(hx - h0), Math.abs(hz - h0));
+        if (stepSlope > maxStepSlope) maxStepSlope = stepSlope;
+      }
+    }
+    assert.ok(maxStepSlope < 6.5, `Seed ${seed}: terrain should not have vertical biome-seam cliffs (max 4m step=${maxStepSlope.toFixed(2)}m)`);
+
+    // Highway corridor stays above water across midpoints away from arenas
+    let roadChecked = 0, roadAboveWater = 0;
+    for (const seg of Rules.ROAD_SEGMENTS) {
+      for (let t = 0.15; t <= 0.85; t += 0.14) {
+        const rx = seg.ax + (seg.bx - seg.ax) * t;
+        const rz = seg.az + (seg.bz - seg.az) * t;
+        if (Rules.getRiverFactor(rx, rz) > 0.35) continue;
+        roadChecked++;
+        if (Rules.getTerrainHeight(rx, rz) >= Rules.WATER_LEVEL - 0.15) roadAboveWater++;
+      }
+    }
+    assert.ok(roadChecked > 0 && roadAboveWater / roadChecked >= 0.9, `Seed ${seed}: highways should stay dry above water (${roadAboveWater}/${roadChecked})`);
+  }
+
+  Rules.applyWorldSeed('202610');
+  assert.ok(html.includes('function fbm2D(') && html.includes('function ridgedFbm2D('), 'Terrain must use fBm + ridged multifractal noise');
+  assert.ok(html.includes('flatShading: false,'), 'Terrain mesh must use smooth shading');
+  assert.ok(typeof Rules.smoothstep === 'function', 'WorldRules must export smoothstep for terrain shading');
+  assert.ok(html.includes('R.getBiomeWeights(vx, vz)'), 'Terrain vertex colors must blend using getBiomeWeights');
+});
+
+test('wood axe chops forest trees with bonus yield, falling animation, collider removal, and regrowth', () => {
+  // 1. Pure permission rules: bare hands blocked on forest trees, held or owned woodAxe allowed
+  const noAxe = Rules.canChopForestTree({}, null);
+  assert.equal(noAxe.ok, false);
+  assert.equal(noAxe.mode, 'needAxe');
+  assert.ok(noAxe.reason.includes('手工木石斧'));
+
+  const heldAxe = Rules.canChopForestTree({ woodAxe: true }, 'gear_woodAxe');
+  assert.equal(heldAxe.ok, true);
+  assert.equal(heldAxe.mode, 'axe');
+
+  const ownedAxe = Rules.canChopForestTree({ woodAxe: true }, 'gear_bandage');
+  assert.equal(ownedAxe.ok, true);
+  assert.equal(ownedAxe.mode, 'owned');
+
+  // 2. Pure chop yield rules: woodAxe yields wood + fell bonus on forestTree and +1 bonus on resources
+  const bareTree = Rules.getChopYield('forestTree', false, false);
+  assert.equal(bareTree.dmg, 0);
+  assert.equal(bareTree.wood, 0);
+  assert.equal(bareTree.fellBonus, 0);
+  const normTree = Rules.getChopYield('forestTree', true, false);
+  assert.equal(normTree.dmg, 1);
+  assert.equal(normTree.wood, 2);
+  assert.equal(normTree.fellBonus, 3);
+  const chargeTree = Rules.getChopYield('forestTree', true, true);
+  assert.equal(chargeTree.dmg, 2);
+  assert.ok(chargeTree.wood > normTree.wood);
+  assert.equal(Rules.getChopYield('resource', false, false).wood, 2);
+  assert.equal(Rules.getChopYield('resource', true, false).wood, 3);
+
+  // 3. index.html wiring checks for choppable/fellable/regrowing forestTrees
+  for (const tok of [
+    'function findNearestChoppableForestTree(',
+    'function chopForestTree(',
+    "currentTarget.kind === 'forestTree'",
+    "state: 'standing'",
+    "tree.state = 'falling'",
+    "ft.state = 'felled'",
+    'if (tree.obstacle) tree.obstacle.active = false;',
+    'choppedTreesTotal',
+    'rotateOnWorldAxis(_treeTiltAxis',
+  ]) {
+    assert.ok(html.includes(tok), `Missing tree-chopping token in index.html: ${tok}`);
+  }
+});
+
+test('player and all 10 bosses expose valid articulated attack animation poses and 3D rig pivots', () => {
+  assert.equal(typeof Rules.getPlayerAttackPose, 'function');
+  assert.equal(typeof Rules.getBossAttackPose, 'function');
+
+  // 1. Player attack poses across weapons, combo steps, specials, parry, and ranged recoil
+  const weapons = ['gear_machete', 'gear_woodAxe', 'gear_ironPipe', 'gear_emSpear', 'fists'];
+  const states = ['IDLE', 'WINDUP', 'ACTIVE', 'RECOVERY', 'CHARGE', 'PARRY', 'BLOCK'];
+  for (const w of weapons) {
+    for (const s of states) {
+      const pose = Rules.getPlayerAttackPose({ state: s, phaseT: 0.5, kind: 'combo', step: 1, weaponId: w, chargeT: 0.8, elapsed: 1.2 });
+      for (const [k, v] of Object.entries(pose)) {
+        assert.equal(typeof v, 'number', `Player pose ${w}/${s}.${k} must be numeric`);
+        assert.ok(Number.isFinite(v), `Player pose ${w}/${s}.${k} must be finite`);
+      }
+    }
+  }
+
+  // Weapon silhouette contrast: woodAxe overhead chop vs machete horizontal slash vs spear thrust
+  const macheteW = Rules.getPlayerAttackPose({ state: 'WINDUP', phaseT: 0.9, kind: 'combo', step: 1, weaponId: 'gear_machete' });
+  const axeW = Rules.getPlayerAttackPose({ state: 'WINDUP', phaseT: 0.9, kind: 'combo', step: 1, weaponId: 'gear_woodAxe' });
+  const spearA = Rules.getPlayerAttackPose({ state: 'ACTIVE', phaseT: 0.7, kind: 'combo', step: 1, weaponId: 'gear_emSpear' });
+  assert.ok(axeW.rArmX < macheteW.rArmX - 0.5, 'Wood axe windup must raise higher overhead than machete');
+  assert.ok(spearA.vmPz < macheteW.vmPz - 0.15, 'EM spear active thrust must drive deeper forward than machete');
+
+  // Parry flash riposte flick differs from static block
+  const blockPose = Rules.getPlayerAttackPose({ state: 'BLOCK', phaseT: 0.5, parryFlash: 0 });
+  const parryPose = Rules.getPlayerAttackPose({ state: 'PARRY', phaseT: 0.5, parryFlash: 0.9 });
+  assert.ok(Math.abs(parryPose.vmRy - blockPose.vmRy) > 0.25, 'Parry riposte flick must visibly differ from static block');
+
+  // Plunge attack & ranged mechanical recoil (shotgun pump, sniper bolt, crossbow, plasma)
+  const plungeW = Rules.getPlayerAttackPose({ state: 'WINDUP', phaseT: 1, kind: 'plunge', weaponId: 'gear_machete' });
+  const plungeA = Rules.getPlayerAttackPose({ state: 'ACTIVE', phaseT: 1, kind: 'plunge', weaponId: 'gear_machete' });
+  assert.ok(plungeA.rArmX > plungeW.rArmX + 1.5, 'Plunge slam must swing sharply downward');
+  for (const rw of ['gear_crossbow', 'gear_shotgun', 'gear_sniperRifle', 'gear_plasmaRifle']) {
+    const rp = Rules.getPlayerAttackPose({ state: 'IDLE', weaponId: rw, fireT: 0.5 });
+    assert.ok(rp.weaponKick > 0 && rp.vmPz > 0, `${rw} firing must kick backward`);
+  }
+  const sgPump = Rules.getPlayerAttackPose({ state: 'IDLE', weaponId: 'gear_shotgun', fireT: 0.4 });
+  assert.ok(sgPump.boltSlide > 0.5, 'Shotgun firing must cycle pump slide');
+
+  // 2. All 10 Boss shapes across all attack states
+  const bossShapes = ['mech', 'pyro', 'rat', 'shroom', 'sniper', 'twins', 'tank', 'giant', 'ouroboros', 'tyrant'];
+  const bossStates = ['idle', 'chase', 'stun', 'groundSlam', 'charge_windup', 'charging', 'fanBarrage', 'hazardPool', 'multiBombard', 'summonMinions', 'darkFog', 'laser_aim', 'shockwaveRing', 'burrowed'];
+  for (const shape of bossShapes) {
+    for (const st of bossStates) {
+      const p0 = Rules.getBossAttackPose(shape, st, 0.25, 1.0);
+      const p1 = Rules.getBossAttackPose(shape, st, 0.78, 1.5);
+      for (const p of [p0, p1]) {
+        for (const [k, v] of Object.entries(p)) {
+          assert.equal(typeof v, 'number', `Boss ${shape}/${st}.${k} must be numeric`);
+          assert.ok(Number.isFinite(v), `Boss ${shape}/${st}.${k} must be finite`);
+        }
+      }
+    }
+    const slamWind = Rules.getBossAttackPose(shape, 'groundSlam', 0.65, 1.0);
+    const slamHit = Rules.getBossAttackPose(shape, 'groundSlam', 0.82, 1.0);
+    assert.ok(slamHit.rArmX > slamWind.rArmX + 2.0, `${shape} groundSlam must transition from overhead windup to heavy slam`);
+    const chg = Rules.getBossAttackPose(shape, 'charging', 0.5, 1.0);
+    const stn = Rules.getBossAttackPose(shape, 'stun', 0.5, 1.0);
+    assert.ok(chg.weakGlowMult > 1.2 && stn.torsoRx > 0.15, `${shape} charge/stun poses must read clearly`);
+  }
+
+  // 3. index.html articulates all 10 boss rigs and wires player/boss animation helpers
+  for (const tok of [
+    'function reparentMeshesToPivot(',
+    'root.userData.animRig = animRig;',
+    'function triggerBossAnim(',
+    'function applyBossAnimRig(',
+    'R.getBossAttackPose(',
+    'R.getPlayerAttackPose(',
+    'player.rangedFireTimer',
+    'player.parryFlash',
+    'spawnSlashArc(bossEnt.x',
+  ]) {
+    assert.ok(html.includes(tok), `Missing attack-animation wiring token in index.html: ${tok}`);
+  }
+});
+
+test('37. High-fidelity graphics: procedural IBL, bump maps, 2048px player-following shadows, sky Mie glow, animated water ripples, contact shadows & r128 safety', () => {
+  const html = fs.readFileSync(path.resolve('index.html'), 'utf8');
+
+  // Must include all high-fidelity rendering upgrades
+  for (const tok of [
+    'function makeBumpTex(',
+    'function makeWaterRippleTex(',
+    'function makeContactShadowTex(',
+    'terrainBump: makeBumpTex(256,',
+    'barkBump: makeBumpTex(256,',
+    'rockBump: makeBumpTex(256,',
+    'concreteBump: makeBumpTex(256,',
+    'rustBump: makeBumpTex(256,',
+    'waterRipple: makeWaterRippleTex(256)',
+    'contactShadow: makeContactShadowTex(128)',
+    'THREE.PMREMGenerator',
+    'scene.environment = envRT.texture;',
+    'function enableShadows(',
+    'function addContactShadow(',
+    'sunLight.shadow.mapSize.set(2048, 2048);',
+    'sunLight.shadow.bias = -0.00045;',
+    'sunLight.shadow.normalBias = 0.038;',
+    'scene.add(sunLight.target);',
+    'W.sunLight.target.position.set(sx, player.y, sz);',
+    'W.waterMat.bumpMap.offset.x =',
+    'bumpMap: Mod.TEX.terrainBump,',
+    'bumpMap: Mod.TEX.waterRipple,',
+    'getMaxAnisotropy()',
+    'mieWide = pow(sunDot, 6.0)',
+    'cloudLightMat',
+    'const dustMotes = new THREE.Points(',
+    'enableShadows(bossMesh, true, true);',
+    'enableShadows(playerModel, true, true);',
+    'enableShadows(mesh, true, true);',
+    'addContactShadow(bossMesh,',
+    'addContactShadow(playerModel,',
+    'addContactShadow(trainingDummyMesh,',
+  ]) {
+    assert.ok(html.includes(tok), `Missing graphics-quality token in index.html: ${tok}`);
+  }
+
+  // Must upgrade wood/rock/concrete/rust/foliage/birch procedural textures to 256px
+  for (const tex of ['bark', 'rock', 'concrete', 'rust', 'foliage', 'birch']) {
+    assert.ok(
+      new RegExp(`${tex}:\\s*makeBrushTex\\(256,`).test(html),
+      `Expected ${tex} procedural texture to be upgraded to 256x256`
+    );
+  }
+
+  // Must stay strictly Three.js r128 compatible and avoid forbidden APIs
+  for (const bad of ['SRGBColorSpace', 'RoomEnvironment', 'CapsuleGeometry', 'backdrop-filter']) {
+    assert.ok(!html.includes(bad), `Forbidden token found in index.html: ${bad}`);
+  }
+});
 
