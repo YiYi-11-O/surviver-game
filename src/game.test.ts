@@ -539,9 +539,10 @@ test('mandatory tutorial locks player inside shelter safe zone, removes Boss ste
     'move', 'look', 'toggleView', 'settings', 'pause',
     'hotbar', 'crouch', 'attack', 'block', 'parry', 'dodge', 'heal',
     'reload', 'throwable', 'lockOn', 'ammoSwitch',
+    'bag', 'map', 'manual', 'flashlight',
   ];
 
-  // Step 0 (move_view): safe-zone radius locked at 17m; Boss arenas & non-combat steps locked
+  // Step 0 (move_view): safe-zone radius locked at 17m; bag/map/manual/flashlight always open; Boss arenas & non-combat steps locked
   const step0 = { stepIdx: 0, completed: false, skipped: false };
   assert.equal(Rules.isTutorialActive(step0), true);
   assert.equal(Rules.getTutorialMoveRadius(step0), Rules.TUTORIAL_SAFE_RADIUS);
@@ -549,7 +550,7 @@ test('mandatory tutorial locks player inside shelter safe zone, removes Boss ste
   for (const okAct of combatAndBase) {
     assert.equal(Rules.isTutorialActionAllowed(step0, okAct).ok, true, `Step 0 must allow ${okAct}`);
   }
-  for (const lockedAct of ['gather', 'interact', 'bag', 'craft', 'build', 'map', 'manual', 'flashlight', 'fastTravel', 'bossStage1', 'bossStageOther']) {
+  for (const lockedAct of ['gather', 'interact', 'craft', 'build', 'fastTravel', 'bossStage1', 'bossStageOther']) {
     const res = Rules.isTutorialActionAllowed(step0, lockedAct);
     assert.equal(res.ok, false, `Step 0 must lock ${lockedAct}`);
     assert.ok(res.reason && res.reason.includes('跳過教學'), 'Blocked action must provide clear skip/step reason');
@@ -569,7 +570,7 @@ test('mandatory tutorial locks player inside shelter safe zone, removes Boss ste
   assert.equal(Rules.isTutorialActionAllowed(step2, 'dodge').ok, true);
   assert.equal(Rules.isTutorialActionAllowed(step2, 'bossStage1').ok, false);
 
-  // Step 3 (gather): unlocks gather/interact/bag inside safe zone
+  // Step 3 (gather): unlocks gather/interact inside safe zone
   const step3 = { stepIdx: 3, completed: false, skipped: false };
   assert.equal(Rules.getTutorialMoveRadius(step3), 17);
   assert.equal(Rules.isTutorialActionAllowed(step3, 'gather').ok, true);
@@ -582,9 +583,9 @@ test('mandatory tutorial locks player inside shelter safe zone, removes Boss ste
   assert.equal(Rules.getTutorialMoveRadius(step4), 17);
   assert.equal(Rules.isTutorialActionAllowed(step4, 'craft').ok, true);
   assert.equal(Rules.isTutorialActionAllowed(step4, 'build').ok, true);
-  assert.equal(Rules.isTutorialActionAllowed(step4, 'map').ok, false);
+  assert.equal(Rules.isTutorialActionAllowed(step4, 'fastTravel').ok, false);
 
-  // Step 5 (open_map): unlocks map + flashlight; Boss fights & fastTravel stay locked until finished
+  // Step 5 (open_map): Boss fights & fastTravel stay locked until finished
   const step5 = { stepIdx: 5, completed: false, skipped: false };
   assert.equal(Rules.getTutorialMoveRadius(step5), 17);
   assert.equal(Rules.isTutorialActionAllowed(step5, 'map').ok, true);
@@ -1372,19 +1373,18 @@ test('Minecraft-style world seed engine ensures determinism, random dry spawn, 9
   // Restore default seed for any later checks
   Rules.applyWorldSeed('202610');
 
-  // 4. UI & URL ?seed= wiring in index.html
+  // 4. Clean random-map UI wiring (no cluttered manual seed input box)
   for (const tok of [
-    'id="world-seed-input"',
-    'id="btn-seed-random"',
-    'id="map-seed-code"',
-    'id="btn-copy-seed"',
     'id="btn-new-seed-world"',
     'worldSeed: R.WORLD_SEED',
     'minBossDistFromSpawn:',
     'R.SPAWN_X',
     'R.SPAWN_Z',
   ]) {
-    assert.ok(html.includes(tok), `Missing seed feature token in index.html: ${tok}`);
+    assert.ok(html.includes(tok), `Missing random-map feature token in index.html: ${tok}`);
+  }
+  for (const removed of ['id="world-seed-input"', 'id="btn-seed-random"', 'id="map-seed-code"', 'id="btn-copy-seed"']) {
+    assert.ok(!html.includes(removed), `Seed input clutter should be removed from index.html: ${removed}`);
   }
 });
 
@@ -1601,9 +1601,146 @@ test('37. High-fidelity graphics: procedural IBL, bump maps, 2048px player-follo
     );
   }
 
-  // Must stay strictly Three.js r128 compatible and avoid forbidden APIs
-  for (const bad of ['SRGBColorSpace', 'RoomEnvironment', 'CapsuleGeometry', 'backdrop-filter']) {
+  // Must include soft particle map & perceptual sRGB instanced grass helper
+  for (const tok of [
+    'function setInstColorSRGB(',
+    'const _dustTex = new THREE.CanvasTexture(_dustC);',
+    'map: _dustTex,',
+  ]) {
+    assert.ok(html.includes(tok), `Missing visual-bugfix token in index.html: ${tok}`);
+  }
+
+  // Must stay strictly Three.js r128 compatible and avoid NaN/inverted GLSL & forbidden APIs
+  for (const bad of [
+    'SRGBColorSpace',
+    'RoomEnvironment',
+    'CapsuleGeometry',
+    'backdrop-filter',
+    'smoothstep(0.0,-',
+    'smoothstep(0.0, -',
+    'max(dot(d, normalize(uSunDir)), 0.0);',
+  ]) {
     assert.ok(!html.includes(bad), `Forbidden token found in index.html: ${bad}`);
   }
+});
+
+test('38. Mobile toast fix, combat juice (hitstop/shake/FOV/slash arcs/SFX), and outpost purification buffs + cosmetics', () => {
+  const html = fs.readFileSync(path.resolve('index.html'), 'utf8');
+
+  // 1. Outpost purification permanent buffs & cosmetic unlock tiers
+  const r0 = Rules.computePurificationRewards(0);
+  const r1 = Rules.computePurificationRewards(1);
+  const r3 = Rules.computePurificationRewards(3);
+  const r5 = Rules.computePurificationRewards(5);
+  const r7 = Rules.computePurificationRewards(7);
+  const r10 = Rules.computePurificationRewards(10);
+  assert.equal(r0.cosmetic.id, 'nomad');
+  assert.equal(r0.atkMult, 1);
+  assert.equal(r1.cosmetic.id, 'scout');
+  assert.equal(r3.cosmetic.id, 'ranger');
+  assert.equal(r3.cosmetic.hasMantle, true);
+  assert.equal(r5.cosmetic.id, 'warden');
+  assert.equal(r7.cosmetic.id, 'vanguard');
+  assert.equal(r7.cosmetic.hasHalo, true);
+  assert.equal(r7.cosmetic.hasAura, true);
+  assert.equal(r10.cosmetic.id, 'ark');
+  assert.ok(r10.atkMult > r5.atkMult && r5.atkMult > r1.atkMult && r1.atkMult > r0.atkMult);
+  assert.ok(r10.moveMult > r0.moveMult && r10.armorBonus === 20 && r10.hpBonus === 20);
+  assert.equal(Rules.didUnlockCosmeticTier(0, 1)?.id, 'scout');
+  assert.equal(Rules.didUnlockCosmeticTier(1, 2), null);
+  assert.equal(Rules.didUnlockCosmeticTier(2, 3)?.id, 'ranger');
+
+  // 2. Hit feedback scaling (parry > kill > crit > charge > normal)
+  const fNorm = Rules.computeHitFeedback({});
+  const fChg = Rules.computeHitFeedback({ isCharge: true });
+  const fCrit = Rules.computeHitFeedback({ isCrit: true });
+  const fKill = Rules.computeHitFeedback({ isKill: true, isBoss: true });
+  const fParry = Rules.computeHitFeedback({ isParry: true });
+  assert.ok(fChg.hitstop > fNorm.hitstop && fChg.shake > fNorm.shake);
+  assert.ok(fCrit.fovKick > fNorm.fovKick && fCrit.flashKind === 'crit');
+  assert.ok(fParry.flashKind === 'parry' && fParry.hitstop > fCrit.hitstop);
+  assert.ok(fKill.flashKind === 'kill' && fKill.sparkCount >= 20 && fKill.arcScale >= 2.0);
+
+  // 3. index.html wiring for hit flash, HUD badge, dual-layer slash arcs, SFX, cosmetics & mobile toast above tutorial card
+  for (const tok of [
+    'id="hit-flash-fx"',
+    'id="hud-purif-badge"',
+    'function triggerHitFeedback(',
+    'function applyPlayerPurificationCosmetics(',
+    'critCrunch: function ()',
+    'killConfirm: function ()',
+    'bossHitHeavy: function ()',
+    'cosmeticUnlock: function ()',
+    'sl.baseScale',
+    'cameraFovKick = damp(',
+    'pulseHaptic(',
+    'maxPurifiedCount',
+    'top: calc(max(8px, env(safe-area-inset-top)) + 166px);',
+  ]) {
+    assert.ok(html.includes(tok), `Missing polish/juice/reward wiring token: ${tok}`);
+  }
+  assert.ok(!html.includes('bottom: calc(max(6px, env(safe-area-inset-bottom)) + 216px);'), 'Old overlapping mobile toast position must be removed');
+});
+
+test('39. Adaptive ambient audio, boss phase transitions & flash, HUD nameplate exclusion, tutorial collapse & shelter campfire hearth', () => {
+  const html = fs.readFileSync(path.resolve('index.html'), 'utf8');
+
+  // 1. Adaptive ambient audio states across weather, night, boss combat, and campfire proximity
+  const aClear = Rules.computeAmbientAudioState({ weather: 'clear', isNight: false, inBossCombat: false, nearCampfire: false });
+  const aRain = Rules.computeAmbientAudioState({ weather: 'rain', isNight: false, inBossCombat: false, nearCampfire: false });
+  const aAcid = Rules.computeAmbientAudioState({ weather: 'acidRain', isNight: false, inBossCombat: false, nearCampfire: false });
+  const aSand = Rules.computeAmbientAudioState({ weather: 'sandstorm', isNight: false, inBossCombat: false, nearCampfire: false });
+  const aBliz = Rules.computeAmbientAudioState({ weather: 'blizzard', isNight: true, inBossCombat: false, nearCampfire: false });
+  const aNight = Rules.computeAmbientAudioState({ weather: 'clear', isNight: true, inBossCombat: false, nearCampfire: true });
+  const aBoss = Rules.computeAmbientAudioState({ weather: 'rain', isNight: true, inBossCombat: true, nearCampfire: false });
+
+  assert.equal(aClear.musicMode, 'calm');
+  assert.equal(aClear.rainVol, 0);
+  assert.equal(aClear.fireVol, 0);
+  assert.ok(aRain.rainVol > 0 && aAcid.rainVol > aRain.rainVol);
+  assert.ok(aSand.windVol > aRain.windVol && aBliz.windVol > aSand.windVol);
+  assert.equal(aNight.musicMode, 'night');
+  assert.ok(aNight.fireVol > 0);
+  assert.equal(aBoss.musicMode, 'boss');
+  assert.equal(aBoss.musicTension, 1.0);
+
+  // 2. Boss phase transitions (Phase II at 50%, Phase III at 25%)
+  const p2 = Rules.getBossPhaseTransition(0.60, 0.48);
+  const p3 = Rules.getBossPhaseTransition(0.30, 0.22);
+  assert.ok(p2 && p2.phase === 2 && p2.label === 'II');
+  assert.ok(p3 && p3.phase === 3 && p3.label === 'III');
+  assert.equal(Rules.getBossPhaseTransition(0.40, 0.35), null);
+  assert.equal(Rules.getBossPhaseTransition(0.20, 0), null);
+
+  // 3. HUD exclusion rect helper for 3D enemy nameplates (including padding & hidden 0x0 rects)
+  const rects = [
+    { left: 100, top: 100, right: 220, bottom: 220, width: 120, height: 120 },
+    { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 },
+  ];
+  assert.equal(Rules.isPointInHudExclusionRect(150, 150, rects, 0), true);
+  assert.equal(Rules.isPointInHudExclusionRect(85, 150, rects, 20), true);
+  assert.equal(Rules.isPointInHudExclusionRect(70, 150, rects, 20), false);
+  assert.equal(Rules.isPointInHudExclusionRect(0, 0, rects, 10), false);
+
+  // 4. Required index.html wiring tokens
+  for (const tok of [
+    'id="btn-audio-toggle"',
+    'updateAmbient:',
+    'SFX.updateAmbient(R.computeAmbientAudioState(',
+    'bossPhaseRoar:',
+    'function applyBossHitFlash(',
+    'function spawnShelterHearth(',
+    'healRing',
+    'player.nearCampfireHeal = false;',
+    'player.nearCampfireHeal = true;',
+    'R.isPointInHudExclusionRect(',
+    'isUnlocked:',
+    'if (!SoundFX_state.unlocked) return;',
+    'player.vy = (player.stats.sprainTimer > 0 ? 5.2 : 6.5) * gameConfig.jumpMult;',
+    'player.vy -= 25 * dt;',
+  ]) {
+    assert.ok(html.includes(tok), `Missing Grill Me #2 wiring token: ${tok}`);
+  }
+  assert.ok(!html.includes('SFX.updateAmbient && SoundFX_state.unlocked'), 'SoundFX_state must stay encapsulated inside Mod');
 });
 

@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>北境荒野：油畫極限求生</title>
   <meta name="description" content="手繪油畫風格 Three.js r128 北境開放世界 3D 硬核荒野求生：口渴煮水與傷病醫療、動態極端天氣與營火燃料、潛行狩獵與廢車搜刮、屍潮攻城與儲物負重、即時小地圖與 10 大 Boss。" />
   <meta property="og:title" content="北境荒野：油畫極限求生" />
@@ -207,7 +207,7 @@
     }
     .tutorial-card.hidden { opacity: 0; transform: translateX(-18px); pointer-events: none; }
     .tutorial-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
-    .tutorial-step-tag { font-size: 11px; font-weight: 800; color: var(--safe); }
+    .tutorial-step-tag { font-size: 11px; font-weight: 800; color: var(--safe); white-space: nowrap; flex-shrink: 0; }
     .tutorial-header-actions { display: flex; gap: 5px; }
     .mini-link-btn {
       font-size: 11px; font-weight: 700; color: var(--ink-muted); padding: 2px 7px; border-radius: 6px;
@@ -247,10 +247,22 @@
       box-shadow: 0 0 0 2px rgba(87, 202, 151, 0.36), 0 0 14px rgba(87, 202, 151, 0.32) !important;
     }
     .tutorial-collapsed-pill {
-      position: fixed; top: 194px; left: 12px; padding: 7px 12px; font-size: 12px; font-weight: 800;
-      color: var(--safe); display: none; align-items: center; gap: 6px;
+      position: fixed; top: 194px; left: 12px; padding: 6px 11px; font-size: 11.5px; font-weight: 800;
+      color: var(--safe); display: none; align-items: center; gap: 5px; z-index: 16;
+      pointer-events: auto; cursor: pointer; touch-action: manipulation;
     }
     .tutorial-collapsed-pill.visible { display: inline-flex; }
+    body[data-device="mobile"] .tutorial-collapsed-pill {
+      top: auto; left: max(8px, env(safe-area-inset-left));
+      bottom: calc(max(6px, env(safe-area-inset-bottom)) + 226px);
+      background: rgba(14, 17, 16, 0.84);
+    }
+    @media (orientation: landscape) and (max-height: 520px) {
+      body[data-device="mobile"] .tutorial-collapsed-pill {
+        top: calc(max(8px, env(safe-area-inset-top)) + 126px);
+        bottom: auto;
+      }
+    }
 
     /* Build Placement Banner */
     #build-banner {
@@ -276,6 +288,19 @@
     .toast-bubble.warn { border-color: rgba(240, 138, 60, 0.8); color: #ffe4c4; }
     .toast-bubble.danger { border-color: rgba(235, 87, 87, 0.85); color: #ffd4d4; background: #261414; }
     .toast-bubble.info { border-color: rgba(91, 192, 248, 0.7); color: #d9f3ff; }
+    #hit-flash-fx {
+      position: fixed; inset: 0; pointer-events: none; z-index: 21; opacity: 0;
+      background: radial-gradient(ellipse at center, transparent 52%, rgba(255, 210, 120, 0.32) 100%);
+      transition: opacity 0.06s linear;
+    }
+    #hit-flash-fx.crit { background: radial-gradient(ellipse at center, transparent 48%, rgba(255, 196, 61, 0.44) 100%); }
+    #hit-flash-fx.parry { background: radial-gradient(ellipse at center, transparent 44%, rgba(56, 189, 248, 0.48) 100%); }
+    #hit-flash-fx.kill { background: radial-gradient(ellipse at center, transparent 48%, rgba(255, 92, 92, 0.40) 100%); }
+    .purif-badge {
+      display: none; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 900;
+      color: #fde68a; text-shadow: 0 0 8px rgba(251, 191, 36, 0.55); white-space: nowrap;
+    }
+    .purif-badge.active { display: inline-flex; }
     @keyframes toastPop {
       from { opacity: 0; transform: translateY(-8px) scale(0.96); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -314,11 +339,12 @@
 
     .bottom-dock {
       position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
-      display: flex; align-items: center; gap: 8px; padding: 5px 7px; z-index: 14;
+      display: flex; align-items: center; gap: 8px; padding: 5px 7px; z-index: 20;
       background: rgba(17, 25, 31, 0.92);
       border: 2px solid #596973;
       box-shadow: inset 0 2px 0 rgba(255,255,255,0.14), inset 0 -2px 0 rgba(0,0,0,0.55), 0 10px 26px rgba(0,0,0,0.55);
       border-radius: 8px;
+      pointer-events: auto;
     }
     .mc-hotbar-tray {
       display: grid; grid-template-columns: repeat(9, 52px); gap: 3px;
@@ -413,7 +439,7 @@
       font-size: clamp(1.65rem, 3.1vw, 2.35rem); font-weight: 900;
       letter-spacing: 0.05em; color: #fff4df; white-space: nowrap;
     }
-    .title-sub { margin: 0 0 18px; font-size: 13px; font-weight: 600; color: var(--ink-muted); line-height: 1.5; }
+    .title-sub { margin: 0 0 14px; font-size: 13px; font-weight: 600; color: var(--ink-muted); line-height: 1.4; }
     .primary-cta {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       padding: 12px 32px; border-radius: 12px; background: var(--accent); color: #191007;
@@ -425,10 +451,10 @@
     .primary-cta:active { transform: translateY(1px); }
 
     .title-keyguide {
-      pointer-events: auto; background: rgba(14, 25, 32, 0.88);
-      border: 1.5px solid var(--border); border-radius: 12px; padding: 9px 18px;
+      pointer-events: auto; background: rgba(14, 25, 32, 0.84);
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 8px 16px;
       box-shadow: var(--shadow-sm); display: flex; flex-wrap: wrap;
-      align-items: center; justify-content: center; gap: 7px 14px; max-width: min(980px, 95vw);
+      align-items: center; justify-content: center; gap: 6px 14px; max-width: min(760px, 92vw);
     }
     .keyguide-item { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
 
@@ -635,7 +661,7 @@
     .tut-shield-tag {
       font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 5px;
       background: rgba(62, 138, 102, 0.28); border: 1px solid rgba(107, 196, 162, 0.55);
-      color: #bcebd7; letter-spacing: 0.02em;
+      color: #bcebd7; letter-spacing: 0.02em; white-space: nowrap; flex-shrink: 0;
     }
     .settings-note {
       font-size: 12px; line-height: 1.55; color: var(--ink-muted);
@@ -1083,11 +1109,377 @@
       margin-top: 2px; padding: 3px 8px; border-radius: 5px; border: 1px solid rgba(248,113,113,0.5);
       background: rgba(185,28,28,0.28); color: #fecaca; font-size: 10.5px; font-weight: 800; cursor: pointer;
     }
+
+    /* Responsive HUD overrides placed last so they win cascade over base .combat-panel / .drill-card */
+    @media (max-width: 1140px) {
+      .top-center-stack { top: 50px; width: min(350px, 50vw); }
+      .resources-bar { max-width: 340px; }
+    }
+    @media (max-width: 960px) {
+      .combat-panel { display: none; }
+    }
+    @media (max-height: 660px) {
+      .stats-cluster { padding: 7px 9px; gap: 3px; }
+      .tutorial-card { top: auto; bottom: 72px; left: 10px; width: 222px; padding: 7px 9px; }
+      .tutorial-desc { font-size: 10.5px; line-height: 1.32; margin-bottom: 4px; }
+      .tut-lock-note { display: none; }
+      .drill-card { left: 242px; bottom: 72px; width: 214px; padding: 6px 8px; }
+      .combat-panel { display: none; }
+      .minimap-box { bottom: 72px; right: 10px; }
+      #minimap-canvas { width: 116px; height: 116px; }
+    }
+    @media (max-width: 820px) {
+      .top-center-stack { top: 48px; width: min(310px, 46vw); }
+      .stats-cluster { width: 176px; }
+      .summary-stats { grid-template-columns: repeat(2, 1fr); }
+      .minimap-box { bottom: 68px; right: 10px; }
+      #minimap-canvas { width: 108px; height: 108px; }
+      .combat-panel { display: none; }
+      .resources-bar { max-width: 280px; font-size: 10px; }
+    }
+    @media (max-width: 820px) and (max-height: 520px) {
+      .stats-cluster { padding: 5px 8px; gap: 2px; font-size: 10px; }
+      .status-meta-line { font-size: 9.5px; margin-top: 1px; padding-top: 3px; }
+      .top-center-stack { top: 10px; left: 374px; transform: translateX(-50%); width: min(296px, 37vw); }
+      .compass-bar { padding: 4px 8px; gap: 6px; font-size: 10.5px; }
+      .compass-biome-tag, .compass-quest-dist { font-size: 10px; }
+      .compass-strip { min-width: 72px; }
+      .tutorial-card { top: auto; bottom: 74px; left: 8px; width: 218px; padding: 6px 8px; }
+      .tutorial-card .tutorial-desc, .tutorial-card .tut-lock-note { display: none; }
+      .drill-card { display: none !important; }
+      .minimap-box { bottom: 64px; right: 8px; }
+      #minimap-canvas { width: 96px; height: 96px; }
+      .resources-bar { display: none; }
+      .title-plaque { padding: 14px 28px 18px; }
+      .title-keyguide { padding: 6px 12px; }
+    }
+
+    /* ================= Mobile Touch Polish (Portrait & Landscape, Safe Areas) ================= */
+    body[data-device="mobile"] .title-keyguide,
+    body[data-device="mobile"] .resources-bar,
+    body[data-device="mobile"] .combat-panel,
+    body[data-device="mobile"] .drill-card,
+    body[data-device="mobile"] #btn-stealth,
+    body[data-device="mobile"] #btn-view-toggle,
+    body[data-device="mobile"] .dock-action-btn small,
+    body[data-device="mobile"] .top-controls-bar .keycap,
+    body[data-device="mobile"] #mob-btn-view small,
+    body[data-device="mobile"] #mob-btn-crouch small,
+    body[data-device="mobile"] #mob-btn-heal small,
+    body[data-device="mobile"] #mob-btn-interact small,
+    body[data-device="mobile"] .hp-head-icons,
+    body[data-device="mobile"] .status-meta-line,
+    body[data-device="mobile"] #hud-phase,
+    body[data-device="mobile"] #minimap-threat,
+    body[data-device="mobile"] .minimap-caption [data-bind-key="map"] {
+      display: none !important;
+    }
+
+    body[data-device="mobile"] #title-screen {
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+    body[data-device="mobile"] .title-plaque {
+      width: min(340px, 90vw);
+      padding: 18px 20px 20px;
+      border-radius: 16px;
+    }
+    body[data-device="mobile"] .title-heading { font-size: 1.85rem; }
+    body[data-device="mobile"] .primary-cta { padding: 11px 24px; font-size: 15px; }
+
+    /* Compact Survival Bars on Mobile (column 3 fits 100/100 cleanly) */
+    body[data-device="mobile"] .stats-cluster {
+      top: max(8px, env(safe-area-inset-top));
+      left: max(8px, env(safe-area-inset-left));
+      width: 156px;
+      padding: 6px 8px;
+      gap: 3px;
+      border-radius: 10px;
+      background: rgba(14, 17, 16, 0.78);
+    }
+    body[data-device="mobile"] .stat-row {
+      grid-template-columns: 28px 1fr 40px;
+      gap: 4px;
+      font-size: 10px;
+    }
+    body[data-device="mobile"] .stat-track { height: 5.5px; }
+    body[data-device="mobile"] .stat-val { font-size: 9.5px; white-space: nowrap; }
+    body[data-device="mobile"] .status-strip { margin-top: 1px; }
+
+    /* Clean Top-Right Status Bar + Single Flashlight Pill */
+    body[data-device="mobile"] .top-right-stack {
+      top: max(8px, env(safe-area-inset-top));
+      right: max(8px, env(safe-area-inset-right));
+      gap: 5px;
+    }
+    body[data-device="mobile"] .top-controls-bar {
+      padding: 3px 6px;
+      gap: 4px;
+      border-radius: 10px;
+      background: rgba(14, 17, 16, 0.78);
+    }
+    body[data-device="mobile"] .day-readout {
+      gap: 5px;
+      padding-right: 5px;
+      font-size: 10.5px;
+    }
+    body[data-device="mobile"] .weather-text,
+    body[data-device="mobile"] .phase-text { font-size: 10px; }
+    body[data-device="mobile"] .ctrl-btn {
+      height: 24px;
+      padding: 0 7px;
+      font-size: 10.5px;
+      border-radius: 7px;
+    }
+    body[data-device="mobile"] .ctrl-btn-icon { width: 24px; padding: 0; font-size: 12px; }
+    body[data-device="mobile"] .top-right-stack > .top-controls-bar:nth-child(2) {
+      margin-right: 92px;
+      padding: 2px 5px;
+    }
+
+    /* Crisp Unclipped Top-Right Minimap (No transform scale overflow!) */
+    body[data-device="mobile"] .minimap-box {
+      top: calc(max(8px, env(safe-area-inset-top)) + 36px);
+      right: max(8px, env(safe-area-inset-right));
+      bottom: auto;
+      padding: 3px;
+      border-radius: 10px;
+      transform: none;
+      background: rgba(14, 17, 16, 0.80);
+    }
+    body[data-device="mobile"] #minimap-canvas {
+      width: 78px;
+      height: 78px;
+      border-radius: 7px;
+    }
+    body[data-device="mobile"] .minimap-caption {
+      font-size: 9px;
+      gap: 3px;
+      padding: 2px 2px 0;
+    }
+
+    /* Full-Width Centered Mobile Hotbar + Actions (z-index 27 guarantees taps never get blocked by touch pad) */
+    body[data-device="mobile"] .bottom-dock {
+      bottom: max(6px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(560px, calc(100vw - 12px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+      padding: 3px 4px;
+      gap: 4px;
+      border-radius: 9px;
+      z-index: 27;
+      pointer-events: auto;
+    }
+    body[data-device="mobile"] .mc-hotbar-tray {
+      flex: 1;
+      min-width: 0;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 2px;
+      padding: 2px;
+    }
+    body[data-device="mobile"] .mc-slot {
+      width: 100%;
+      height: 36px;
+      touch-action: manipulation;
+    }
+    body[data-device="mobile"] .mc-slot-key { display: none; }
+    body[data-device="mobile"] .mc-slot-icon { width: 22px; height: 22px; }
+    body[data-device="mobile"] .mc-slot-icon svg { width: 20px; height: 20px; }
+    body[data-device="mobile"] .mc-slot-qty { font-size: 9.5px; bottom: 1px; right: 2px; }
+    body[data-device="mobile"] .dock-actions-group { gap: 3px; flex-shrink: 0; }
+    body[data-device="mobile"] .dock-action-btn {
+      height: 38px;
+      padding: 0 7px;
+      font-size: 10.5px;
+      border-radius: 5px;
+      touch-action: manipulation;
+    }
+
+    /* Translucent Ergonomic Touch Controls (lifted cleanly above bottom-dock) */
+    body[data-device="mobile"] .mob-joy-zone {
+      left: max(14px, env(safe-area-inset-left));
+      bottom: calc(max(6px, env(safe-area-inset-bottom)) + 68px);
+      width: 104px;
+      height: 104px;
+      background: rgba(12, 16, 15, 0.34);
+      border-color: rgba(226, 200, 156, 0.45);
+    }
+    body[data-device="mobile"] .mob-joy-knob { width: 42px; height: 42px; }
+    body[data-device="mobile"] .mob-action-pad {
+      right: max(12px, env(safe-area-inset-right));
+      bottom: calc(max(6px, env(safe-area-inset-bottom)) + 66px);
+      grid-template-columns: repeat(3, 48px);
+      grid-auto-rows: 42px;
+      gap: 6px;
+    }
+    body[data-device="mobile"] .mob-btn {
+      border-radius: 12px;
+      font-size: 11px;
+      background: rgba(14, 18, 17, 0.56);
+      transition: transform 0.08s ease, background 0.1s ease, box-shadow 0.1s ease;
+    }
+    body[data-device="mobile"] .mob-btn.active,
+    body[data-device="mobile"] .mob-btn:active {
+      transform: scale(0.92);
+      background: rgba(242, 193, 78, 0.28);
+      box-shadow: 0 0 12px rgba(242, 193, 78, 0.42);
+    }
+    body[data-device="mobile"] .mob-btn-primary {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      font-size: 12px;
+      background: rgba(192, 74, 42, 0.78);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    body[data-device="mobile"] .mob-btn-primary.active,
+    body[data-device="mobile"] .mob-btn-primary:active {
+      background: rgba(235, 96, 52, 0.94);
+      box-shadow: 0 0 18px rgba(255, 138, 76, 0.65);
+    }
+    body[data-device="mobile"] .mob-joy-zone.active {
+      border-color: rgba(255, 224, 138, 0.78);
+      box-shadow: inset 0 0 22px rgba(242, 193, 78, 0.18), 0 0 12px rgba(242, 193, 78, 0.25);
+    }
+    body[data-device="mobile"] .mob-btn small { font-size: 8.5px; margin-top: 1px; }
+
+    /* Compact Mobile Modals */
+    body[data-device="mobile"] .overlay-backdrop { padding: 8px; }
+    body[data-device="mobile"] .modal-card {
+      width: 96vw;
+      max-height: 92vh;
+      border-radius: 14px;
+    }
+    body[data-device="mobile"] .modal-header { padding: 10px 14px; }
+    body[data-device="mobile"] .modal-header h2 { font-size: 15px; }
+    body[data-device="mobile"] .modal-body { padding: 10px 12px; -webkit-overflow-scrolling: touch; }
+    body[data-device="mobile"] .modal-footer { padding: 8px 12px; flex-wrap: wrap; gap: 6px; }
+    body[data-device="mobile"] #toast-stack {
+      top: calc(max(8px, env(safe-area-inset-top)) + 166px);
+      bottom: auto;
+      max-width: min(300px, 82vw);
+      gap: 4px;
+    }
+    body[data-device="mobile"] .toast-bubble {
+      padding: 5px 11px;
+      font-size: 11px;
+      border-radius: 10px;
+      background: rgba(14, 18, 17, 0.88);
+    }
+
+    /* Mobile Portrait (e.g. 390x844) */
+    @media (orientation: portrait), (max-width: 560px) {
+      body[data-device="mobile"] .top-center-stack {
+        top: calc(max(8px, env(safe-area-inset-top)) + 124px);
+        left: max(8px, env(safe-area-inset-left));
+        transform: none;
+        width: calc(100vw - 104px - env(safe-area-inset-left) - env(safe-area-inset-right));
+        align-items: flex-start;
+      }
+      body[data-device="mobile"] .compass-bar {
+        width: 100%;
+        padding: 4px 8px;
+        gap: 6px;
+        font-size: 10px;
+        background: rgba(14, 17, 16, 0.78);
+      }
+      body[data-device="mobile"] .compass-biome-tag,
+      body[data-device="mobile"] .compass-quest-dist { font-size: 9.5px; }
+      body[data-device="mobile"] .compass-strip { min-width: 60px; height: 18px; }
+      body[data-device="mobile"] .compass-target-pin { font-size: 9.5px; top: 1px; }
+      body[data-device="mobile"] .tutorial-card {
+        top: auto;
+        left: max(8px, env(safe-area-inset-left));
+        right: max(8px, env(safe-area-inset-right));
+        bottom: calc(max(6px, env(safe-area-inset-bottom)) + 226px);
+        width: auto;
+        padding: 6px 10px;
+        background: rgba(14, 17, 16, 0.80);
+      }
+      body[data-device="mobile"] .tutorial-card .tutorial-desc,
+      body[data-device="mobile"] .tutorial-card .tut-lock-note {
+        display: none !important;
+      }
+      body[data-device="mobile"] .tutorial-title-row { margin-bottom: 3px; }
+      body[data-device="mobile"] .tutorial-title { font-size: 12px; }
+      body[data-device="mobile"] .tutorial-progress-box { padding: 4px 7px; font-size: 10px; gap: 3px; }
+      body[data-device="mobile"] #build-banner { bottom: 266px; font-size: 11px; padding: 6px 10px; }
+      body[data-device="mobile"] #mc-held-banner { bottom: 204px; font-size: 10.5px; }
+    }
+
+    /* Mobile Landscape (e.g. 844x390) */
+    @media (orientation: landscape) and (max-height: 520px) {
+      body[data-device="mobile"] .top-center-stack {
+        top: max(8px, env(safe-area-inset-top));
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(296px, 37vw);
+      }
+      body[data-device="mobile"] .compass-bar {
+        width: 100%;
+        padding: 4px 8px;
+        gap: 6px;
+        font-size: 10.5px;
+        background: rgba(14, 17, 16, 0.78);
+      }
+      body[data-device="mobile"] .compass-biome-tag,
+      body[data-device="mobile"] .compass-quest-dist { font-size: 10px; }
+      body[data-device="mobile"] .compass-strip { min-width: 68px; height: 18px; }
+      body[data-device="mobile"] .tutorial-card {
+        top: calc(max(8px, env(safe-area-inset-top)) + 126px);
+        left: max(8px, env(safe-area-inset-left));
+        bottom: auto;
+        width: 180px;
+        padding: 5px 8px;
+        background: rgba(14, 17, 16, 0.78);
+      }
+      body[data-device="mobile"] .tutorial-card .tutorial-desc,
+      body[data-device="mobile"] .tutorial-card .tut-lock-note {
+        display: none !important;
+      }
+      body[data-device="mobile"] .tutorial-title { font-size: 11.5px; }
+      body[data-device="mobile"] .tutorial-progress-box { padding: 3px 6px; font-size: 9.5px; gap: 3px; }
+      body[data-device="mobile"] .mob-joy-zone {
+        width: 94px;
+        height: 94px;
+        bottom: calc(max(6px, env(safe-area-inset-bottom)) + 48px);
+      }
+      body[data-device="mobile"] .mob-action-pad {
+        grid-template-columns: repeat(3, 46px);
+        grid-auto-rows: 38px;
+        gap: 5px;
+        bottom: calc(max(6px, env(safe-area-inset-bottom)) + 48px);
+      }
+      body[data-device="mobile"] .mob-btn { font-size: 10.5px; border-radius: 10px; }
+      body[data-device="mobile"] .mob-btn-primary { width: 52px; height: 52px; border-radius: 50%; font-size: 11.5px; }
+      body[data-device="mobile"] .bottom-dock {
+        bottom: max(5px, env(safe-area-inset-bottom));
+        width: min(460px, calc(100vw - 290px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+      }
+      body[data-device="mobile"] .mc-slot { height: 32px; }
+      body[data-device="mobile"] .dock-action-btn { height: 34px; padding: 0 5px; font-size: 9.5px; }
+      body[data-device="mobile"] #toast-stack {
+        top: calc(max(8px, env(safe-area-inset-top)) + 36px);
+        bottom: auto;
+        max-width: min(296px, 38vw);
+      }
+      body[data-device="mobile"] #build-banner { bottom: 48px; font-size: 10.5px; padding: 5px 10px; }
+      body[data-device="mobile"] #mc-held-banner { bottom: 48px; font-size: 10px; }
+      body[data-device="mobile"] .mob-joy-zone {
+        left: max(12px, env(safe-area-inset-left));
+        bottom: calc(max(5px, env(safe-area-inset-bottom)) + 44px);
+      }
+      body[data-device="mobile"] .mob-action-pad {
+        right: max(10px, env(safe-area-inset-right));
+        bottom: calc(max(5px, env(safe-area-inset-bottom)) + 44px);
+      }
+    }
   </style>
 </head>
 <body data-state="title" data-view="first" data-locked="false">
   <canvas id="game-canvas" data-testid="game-canvas" aria-label="末世荒原 3D 開放世界畫面"></canvas>
   <div id="vignette" aria-hidden="true"></div>
+  <div id="hit-flash-fx" aria-hidden="true"></div>
   <div id="sleep-fade" aria-live="polite">夜幕低垂，在營地裡短暫休整至天明…</div>
 
   <!-- Title Screen (Gritty Post-Apocalyptic Survival Emblem + Layer 1 Keycaps) -->
@@ -1100,35 +1492,26 @@
         <line x1="20" y1="44" x2="76" y2="44" stroke="#994b30" stroke-width="1.4" stroke-dasharray="4 3"/>
         <path d="M14 53H82" stroke="#8a8272" stroke-width="2" stroke-linecap="round"/>
       </svg>
-      <h1 class="title-heading">廢土孤境：寫實末日求生</h1>
-      <p class="title-sub">三段連擊彈反對戰 · 四類槍弩弱點爆頭 · 四層複合血量醫療 · 屋內搜刮與 10 大 Boss</p>
+      <h1 class="title-heading">廢土孤境</h1>
+      <p class="title-sub">隨機開放世界 · 末日求生</p>
       <div class="diff-row" role="radiogroup" aria-label="難度模式">
-        <button id="btn-diff-standard" class="diff-btn active" type="button" data-diff="standard">標準末世（保留物資）</button>
-        <button id="btn-diff-hardcore" class="diff-btn" type="button" data-diff="hardcore">硬核廢土（紅光掉包）</button>
+        <button id="btn-diff-standard" class="diff-btn active" type="button" data-diff="standard">標準模式</button>
+        <button id="btn-diff-hardcore" class="diff-btn" type="button" data-diff="hardcore">硬核模式</button>
       </div>
-      <p id="title-diff-desc" class="diff-desc">標準末世：死亡後於木床／營火／避難所重生（70% 血量）並保留隨身物資。</p>
-      <div class="seed-row" aria-label="世界種子碼設定">
-        <label class="seed-label" for="world-seed-input">世界種子碼</label>
-        <input id="world-seed-input" class="seed-input tabular" type="text" maxlength="24" placeholder="留空隨機生成" autocomplete="off" aria-label="輸入 Minecraft 風格世界種子碼" />
-        <button id="btn-seed-random" class="seed-chip-btn" type="button" aria-label="產生隨機世界種子碼">🎲 隨機</button>
-      </div>
+      <p id="title-diff-desc" class="diff-desc">死亡保留物資</p>
       <div class="title-cta-row">
-        <button id="start-btn" class="primary-cta" type="button" data-start="true">進入隔離廢土</button>
-        <button id="btn-title-settings" class="secondary-btn" type="button">⚙ 按鍵與難度設定</button>
+        <button id="start-btn" class="primary-cta" type="button" data-start="true">開始遊戲</button>
+        <button id="btn-title-settings" class="secondary-btn" type="button">⚙ 設定</button>
       </div>
     </div>
 
     <div class="title-keyguide" aria-label="快速按鍵導覽">
       <span class="keyguide-item"><span class="keycap" data-bind-move="1">WASD</span> 移動</span>
-      <span class="keyguide-item"><span class="keycap">左鍵</span> 連擊/長按蓄力</span>
-      <span class="keyguide-item"><span class="keycap">Q / 右鍵</span> 格擋彈反/開鏡</span>
-      <span class="keyguide-item"><span class="keycap" data-bind-key="dodge">C</span> 完美閃避</span>
-      <span class="keyguide-item"><span class="keycap"><span data-bind-key="crouch">Z</span> / 中鍵</span> 鎖定目標</span>
-      <span class="keyguide-item"><span class="keycap">R / Y</span> 換彈/切彈種</span>
-      <span class="keyguide-item"><span class="keycap">T / G</span> 急救/投擲</span>
-      <span class="keyguide-item"><span class="keycap" data-bind-key="interact">E</span> 互動搜刮</span>
-      <span class="keyguide-item"><span class="keycap" data-bind-key="craft">B</span> 建房製作</span>
-      <span class="keyguide-item"><span class="keycap" data-bind-key="toggleView">V</span> 視角</span>
+      <span class="keyguide-item"><span class="keycap">左鍵</span> 攻擊</span>
+      <span class="keyguide-item"><span class="keycap">Q / 右鍵</span> 格擋</span>
+      <span class="keyguide-item"><span class="keycap" data-bind-key="dodge">C</span> 閃避</span>
+      <span class="keyguide-item"><span class="keycap" data-bind-key="interact">E</span> 互動</span>
+      <span class="keyguide-item"><span class="keycap" data-bind-key="craft">B</span> 建造</span>
     </div>
   </section>
 
@@ -1147,7 +1530,7 @@
         <span id="val-hp" class="stat-val tabular">100</span>
       </div>
       <div class="hp-head-icons" id="hud-hp-meta">
-        <span id="hud-osp-icon" class="osp-badge" title="一擊保護（HP>30% 時單次致死保留 1 HP，冷卻 45 秒）">🛡 防秒殺就緒</span>
+        <span id="hud-osp-icon" class="osp-badge" title="單次致死保留 1 HP">🛡 防秒殺</span>
         <span id="hud-hp-sources"></span>
       </div>
       <div class="stat-row" id="row-hunger"><span class="stat-label">飽食</span><div class="stat-track"><div id="bar-hunger" class="stat-fill fill-hunger"></div></div><span id="val-hunger" class="stat-val tabular">100</span></div>
@@ -1172,7 +1555,7 @@
           <div class="compass-center-tick"></div>
           <div id="compass-pin" class="compass-target-pin">▲ 關卡1</div>
         </div>
-        <span id="compass-dist" class="compass-quest-dist tabular">關卡1 · 95m</span>
+        <span id="compass-dist" class="compass-quest-dist tabular">95m</span>
       </div>
 
       <div id="boss-hud" role="status" aria-live="polite">
@@ -1200,8 +1583,10 @@
           <span id="hud-phase" class="phase-text">北境白晝</span>
           <span id="hud-weather" class="weather-text">晴朗</span>
           <span id="hud-cleared" class="phase-text tabular" style="color:#57ca97;">0/10</span>
+          <span id="hud-purif-badge" class="purif-badge" title=""></span>
         </div>
         <button id="btn-creator-badge" class="ctrl-btn creator-badge-btn" type="button" tabindex="-1" aria-label="開啟作者創造模式" title="作者創造模式">★ 創造</button>
+        <button id="btn-audio-toggle" class="ctrl-btn ctrl-btn-icon" type="button" tabindex="-1" aria-label="切換環境音與音效靜音" title="音效開關">🔊</button>
         <button id="btn-settings" class="ctrl-btn ctrl-btn-icon" type="button" tabindex="-1" aria-label="開啟按鍵與操作設定" title="按鍵設定">⚙</button>
         <button id="btn-manual" class="ctrl-btn ctrl-btn-icon" type="button" tabindex="-1" aria-label="開啟教學手冊" title="求生手冊">?</button>
       </div>
@@ -1229,24 +1614,24 @@
     <aside id="tutorial-card" class="hud-box tutorial-card" aria-label="新手引導任務">
       <div class="tutorial-header">
         <div style="display:flex;align-items:center;gap:6px;">
-          <span id="tut-step-tag" class="tutorial-step-tag tabular">新手引導 1 / 6</span>
-          <span id="tut-shield-tag" class="tut-shield-tag" title="教學期間大幅減傷、血量不低於 25 且減緩飢渴失溫">保護中</span>
+          <span id="tut-step-tag" class="tutorial-step-tag tabular">教學 1/6</span>
+          <span id="tut-shield-tag" class="tut-shield-tag" title="安全區保護中">保護中</span>
         </div>
         <div class="tutorial-header-actions">
-          <button id="btn-tut-collapse" class="mini-link-btn" type="button" tabindex="-1" style="display:none;">收合</button>
-          <button id="btn-tut-skip" class="mini-link-btn tut-skip-cta" type="button" tabindex="-1">跳過教學</button>
+          <button id="btn-tut-collapse" class="mini-link-btn" type="button" tabindex="-1">收合</button>
+          <button id="btn-tut-skip" class="mini-link-btn tut-skip-cta" type="button" tabindex="-1">跳過</button>
         </div>
       </div>
       <div class="tutorial-title-row">
         <span id="tut-check" class="tutorial-check" aria-hidden="true">1</span>
         <h2 id="tut-title" class="tutorial-title">偵察避難所</h2>
       </div>
-      <p id="tut-desc" class="tutorial-desc">轉動視角（滑鼠或按住拖曳）並用 WASD 移動，按 V 可隨時切換第一／第三人稱。</p>
+      <p id="tut-desc" class="tutorial-desc">轉動視角並移動 3m，按 V 切換視角。</p>
       <div class="tutorial-progress-box">
         <div id="tut-progress-text" class="tabular">視角：待轉動 · 移動：0.0 / 3.0m</div>
         <div class="tutorial-bar-track"><div id="tut-bar-fill" class="tutorial-bar-fill"></div></div>
       </div>
-      <div id="tut-lock-note" class="tut-lock-note">安全區保護中：完成 6 項基礎操作教學或點「跳過教學」即可離開安全區挑戰 Boss</div>
+      <div id="tut-lock-note" class="tut-lock-note">完成或跳過即可離區</div>
     </aside>
     <button id="tut-expand-btn" class="hud-box tutorial-collapsed-pill" type="button" tabindex="-1">展開教學 <span id="tut-mini-step" class="tabular">(1/6)</span></button>
 
@@ -1398,11 +1783,8 @@
       </div>
       <div class="modal-body">
         <div class="map-seed-bar">
-          <span>地圖 960×960 · 世界種子碼：<span id="map-seed-code" class="map-seed-code tabular">--</span></span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button id="btn-copy-seed" class="seed-chip-btn" type="button">複製種子</button>
-            <button id="btn-new-seed-world" class="seed-chip-btn" type="button">🎲 換新隨機種子重生</button>
-          </div>
+          <span>地圖 960×960 · 隨機生成</span>
+          <button id="btn-new-seed-world" class="seed-chip-btn" type="button">🎲 隨機新地圖</button>
         </div>
         <div class="map-layout">
           <div>
@@ -2091,12 +2473,12 @@
       ];
 
       const TUTORIAL_STEPS = [
-        { id: 'move_view', title: '偵察與視角', desc: '在安全區轉動視角並移動 3m，按 [V]（或手機「視角」鍵）切換第一/三人稱。', toast: '行動與視角已就緒！接下來先學習攻擊方式吧。' },
-        { id: 'attack_styles', title: '攻擊方式教學', desc: '連續點擊左鍵/攻擊鍵 2 次打出輕連擊，並長按 0.3s 以上施展蓄力重擊（可搭配跳劈與武器切換 [1]/[2]）。', toast: '攻擊招式熟悉了！接著練習格擋、彈反與翻滾保命。' },
-        { id: 'block_parry', title: '格擋與彈反教學', desc: '按住右鍵/[Q]/格擋鍵維持防禦 0.45 秒（或抓時機完美彈反木樁），再按 [C]/翻滾鍵閃避一次。', toast: '防禦與閃避到位！現在在安全區內蒐集物資吧。' },
-        { id: 'gather', title: '安全區蒐集物資', desc: '在安全區內靠近物資按 [E]/互動鍵拾取，或徒手採集樹木石塊（按 [Tab] 開背包）。', toast: '物資入袋！試試按 [B] 在安全區建造營火或木屋吧。' },
-        { id: 'build_fire', title: '建造房屋或營火', desc: '按 [B] 選擇營火或木屋地基／牆壁，並在安全區空地放置完成！', toast: '據點動工了！最後確認戰術地圖與夜間手電筒。' },
-        { id: 'open_map', title: '地圖與手電筒準備', desc: '按 [M] 開啟十域大地圖確認區域分布，並按 [F] 切換手電筒。', toast: '新手教學全部完成！安全區邊界已解除，自由探索廢土與挑戰 Boss 吧！' },
+        { id: 'move_view', title: '偵察與視角', desc: '轉動視角並移動 3m，按 [V] 切換視角。', toast: '行動就緒！接著練習攻擊。' },
+        { id: 'attack_styles', title: '攻擊方式', desc: '左鍵連擊 2 次，長按 0.3s 蓄力重擊。', toast: '攻擊完成！接著練習格擋閃避。' },
+        { id: 'block_parry', title: '格擋與閃避', desc: '右鍵/[Q] 格擋 0.45s，按 [C] 閃避一次。', toast: '防禦到位！接著蒐集物資。' },
+        { id: 'gather', title: '蒐集物資', desc: '按 [E] 拾取物資或採集樹木石塊。', toast: '物資入袋！試試建造營火或木屋。' },
+        { id: 'build_fire', title: '建造營火', desc: '按 [B] 在空地放置營火或木屋。', toast: '據點完成！最後確認地圖與電筒。' },
+        { id: 'open_map', title: '地圖與電筒', desc: '按 [M] 開啟地圖，按 [F] 切換電筒。', toast: '教學完成！安全區已解除。' },
       ];
 
       function clamp(v, min, max) { return v < min ? min : v > max ? max : v; }
@@ -3718,12 +4100,12 @@
       // Tutorial stays strictly inside the 17m shelter safe zone (covers starter resources & training dummy).
       // Combat & movement are open from Step 0, while Boss arenas & fast travel unlock after completion or skip.
       const TUTORIAL_STEP_ALLOWED = {
-        move_view:     ['move', 'look', 'toggleView', 'settings', 'pause', 'hotbar', 'crouch', 'attack', 'block', 'parry', 'dodge', 'heal', 'reload', 'throwable', 'lockOn', 'ammoSwitch'],
+        move_view:     ['move', 'look', 'toggleView', 'settings', 'pause', 'hotbar', 'crouch', 'attack', 'block', 'parry', 'dodge', 'heal', 'reload', 'throwable', 'lockOn', 'ammoSwitch', 'bag', 'map', 'manual', 'flashlight'],
         attack_styles: [],
         block_parry:   [],
-        gather:        ['gather', 'interact', 'bag'],
+        gather:        ['gather', 'interact'],
         build_fire:    ['craft', 'build'],
-        open_map:      ['map', 'flashlight'],
+        open_map:      [],
       };
 
       function isTutorialActive(tutState) {
@@ -3987,8 +4369,8 @@
       };
 
       const DIFFICULTY_MODES = {
-        standard: { id: 'standard', label: '標準末世', dmgMult: 1.0, enemyDmgMult: 1.0, enemyHpMult: 1.0, bossHpMult: 1.0, respawnHpRatio: 0.70, respawnHpPct: 0.70, keepLoot: true, dropLootOnDeath: false, desc: '重生於床／營火／避難所（70% HP）且保留隨身物資' },
-        hardcore: { id: 'hardcore', label: '硬核廢土', dmgMult: 1.28, enemyDmgMult: 1.32, enemyHpMult: 1.15, bossHpMult: 1.35, respawnHpRatio: 0.55, respawnHpPct: 0.55, keepLoot: false, dropLootOnDeath: true, desc: '死亡時部分物資掉落現地（紅光柱標記）並重置戰區 Boss' },
+        standard: { id: 'standard', label: '標準模式', dmgMult: 1.0, enemyDmgMult: 1.0, enemyHpMult: 1.0, bossHpMult: 1.0, respawnHpRatio: 0.70, respawnHpPct: 0.70, keepLoot: true, dropLootOnDeath: false, desc: '死亡保留物資' },
+        hardcore: { id: 'hardcore', label: '硬核模式', dmgMult: 1.28, enemyDmgMult: 1.32, enemyHpMult: 1.15, bossHpMult: 1.35, respawnHpRatio: 0.55, respawnHpPct: 0.55, keepLoot: false, dropLootOnDeath: true, desc: '死亡掉落裝備' },
       };
 
       // 3-Hit Melee Combo + Charge / Sprint / Plunge Attack Profiles
@@ -4211,6 +4593,106 @@
         if (ownedGear && ownedGear.heavyArmor) maxHp += 30;
         if (clearedCount && clearedCount > 0) maxHp += Math.min(20, clearedCount * 2);
         return maxHp;
+      }
+
+      const OUTPOST_COSMETIC_TIERS = [
+        { min: 0,  id: 'nomad',    icon: '',  color: 0x000000, label: '荒原旅人', hasMantle: false, hasHalo: false, hasAura: false },
+        { min: 1,  id: 'scout',    icon: '✦', color: 0x38bdf8, label: '斥候微光', hasMantle: false, hasHalo: false, hasAura: false },
+        { min: 3,  id: 'ranger',   icon: '◈', color: 0xf59e0b, label: '先鋒披風', hasMantle: true,  hasHalo: false, hasAura: false },
+        { min: 5,  id: 'warden',   icon: '❖', color: 0x34d399, label: '守護徽章', hasMantle: true,  hasHalo: false, hasAura: false },
+        { min: 7,  id: 'vanguard', icon: '♛', color: 0xfbbf24, label: '破曉光環', hasMantle: true,  hasHalo: true,  hasAura: true  },
+        { min: 10, id: 'ark',      icon: '☀', color: 0x7dd3fc, label: '方舟聖輝', hasMantle: true,  hasHalo: true,  hasAura: true  },
+      ];
+
+      function computePurificationRewards(clearedCount) {
+        const c = Math.max(0, Math.min(10, Math.floor(clearedCount || 0)));
+        let tier = OUTPOST_COSMETIC_TIERS[0];
+        for (let i = 0; i < OUTPOST_COSMETIC_TIERS.length; i++) {
+          if (c >= OUTPOST_COSMETIC_TIERS[i].min) tier = OUTPOST_COSMETIC_TIERS[i];
+        }
+        return {
+          cleared: c,
+          atkMult: 1 + c * 0.04,
+          moveMult: 1 + c * 0.015,
+          armorBonus: c * 2,
+          hpBonus: Math.min(20, c * 2),
+          cosmetic: tier,
+        };
+      }
+
+      function didUnlockCosmeticTier(prevCount, nextCount) {
+        const prev = computePurificationRewards(prevCount).cosmetic;
+        const next = computePurificationRewards(nextCount).cosmetic;
+        return next.id !== prev.id && next.min > prev.min ? next : null;
+      }
+
+      function computeHitFeedback(opts) {
+        const o = opts || {};
+        const isCrit = !!o.isCrit;
+        const isParry = !!o.isParry;
+        const isKill = !!o.isKill;
+        const isCharge = !!o.isCharge;
+        const isBoss = !!o.isBoss;
+        if (isParry) {
+          return { hitstop: 0.075, shake: 0.30, fovKick: 3.2, flashKind: 'parry', flashAlpha: 0.72, sparkCount: 16, sparkColor: 0x38bdf8, arcScale: 1.35 };
+        }
+        if (isKill) {
+          return { hitstop: isBoss ? 0.11 : 0.065, shake: isBoss ? 0.55 : 0.28, fovKick: isBoss ? 5.2 : 2.6, flashKind: 'kill', flashAlpha: isBoss ? 0.85 : 0.52, sparkCount: isBoss ? 24 : 14, sparkColor: 0xfbbf24, arcScale: isBoss ? 2.1 : 1.35 };
+        }
+        if (isCrit) {
+          return { hitstop: isCharge ? 0.07 : 0.052, shake: isCharge ? 0.34 : 0.22, fovKick: isCharge ? 3.5 : 2.2, flashKind: 'crit', flashAlpha: 0.58, sparkCount: 14, sparkColor: 0xffd166, arcScale: isCharge ? 1.55 : 1.25 };
+        }
+        if (isCharge) {
+          return { hitstop: 0.062, shake: 0.26, fovKick: 2.4, flashKind: '', flashAlpha: 0.34, sparkCount: 11, sparkColor: 0xfb923c, arcScale: 1.45 };
+        }
+        return { hitstop: 0.04, shake: isBoss ? 0.15 : 0.11, fovKick: 1.0, flashKind: '', flashAlpha: 0.18, sparkCount: 7, sparkColor: o.isMech ? 0xfbbf24 : 0xef4444, arcScale: 1.0 };
+      }
+
+      function computeAmbientAudioState(opts) {
+        const o = opts || {};
+        const weather = o.weather || 'clear';
+        const isNight = !!o.isNight;
+        const inBoss = !!o.inBossCombat;
+        const nearFire = !!o.nearCampfire;
+        let windVol = isNight ? 0.065 : 0.042;
+        let windFreq = isNight ? 320 : 420;
+        let rainVol = 0;
+        if (weather === 'rain') { rainVol = 0.085; windVol = 0.058; windFreq = 360; }
+        else if (weather === 'acidRain') { rainVol = 0.095; windVol = 0.065; windFreq = 300; }
+        else if (weather === 'sandstorm') { windVol = 0.135; windFreq = 560; }
+        else if (weather === 'blizzard') { windVol = 0.145; windFreq = 680; rainVol = 0.025; }
+        const musicMode = inBoss ? 'boss' : (isNight ? 'night' : 'calm');
+        const musicTension = inBoss ? 1.0 : (isNight ? 0.45 : 0.15);
+        return {
+          windVol: windVol,
+          windFreq: windFreq,
+          rainVol: rainVol,
+          fireVol: nearFire ? 0.075 : 0,
+          musicMode: musicMode,
+          musicTension: musicTension,
+        };
+      }
+
+      function getBossPhaseTransition(prevRatio, nextRatio) {
+        if (typeof prevRatio !== 'number' || typeof nextRatio !== 'number') return null;
+        if (prevRatio > 0.25 && nextRatio <= 0.25 && nextRatio > 0) {
+          return { phase: 3, label: 'III', color: 0xff3b3b, burstScale: 2.8, shake: 0.52, fovKick: 4.8 };
+        }
+        if (prevRatio > 0.50 && nextRatio <= 0.50 && nextRatio > 0) {
+          return { phase: 2, label: 'II', color: 0xff8c2b, burstScale: 2.3, shake: 0.42, fovKick: 3.6 };
+        }
+        return null;
+      }
+
+      function isPointInHudExclusionRect(x, y, rects, pad) {
+        if (!rects || !rects.length) return false;
+        const p = pad || 0;
+        for (let i = 0; i < rects.length; i++) {
+          const r = rects[i];
+          if (!r || r.width <= 0 || r.height <= 0) continue;
+          if (x >= r.left - p && x <= r.right + p && y >= r.top - p && y <= r.bottom + p) return true;
+        }
+        return false;
       }
 
       function getPlayerArmorStats(ownedGear, armorDurability) {
@@ -5274,6 +5756,13 @@
         computeCombatDamage: computeCombatDamage,
         getRadCappedMaxHp: getRadCappedMaxHp,
         getPlayerEffectiveMaxHp: getPlayerEffectiveMaxHp,
+        OUTPOST_COSMETIC_TIERS: OUTPOST_COSMETIC_TIERS,
+        computePurificationRewards: computePurificationRewards,
+        didUnlockCosmeticTier: didUnlockCosmeticTier,
+        computeHitFeedback: computeHitFeedback,
+        computeAmbientAudioState: computeAmbientAudioState,
+        getBossPhaseTransition: getBossPhaseTransition,
+        isPointInHudExclusionRect: isPointInHudExclusionRect,
         getPlayerArmorStats: getPlayerArmorStats,
         applyLayeredPlayerDamage: applyLayeredPlayerDamage,
         applyPoiseDamage: applyPoiseDamage,
@@ -5299,6 +5788,7 @@
       /* ======================================================================
        * 1. Procedural Web Audio API Sound Synthesizer
        * ====================================================================== */
+      const SoundFX_state = { init: false, muted: false, unlocked: false, master: null, pulseAcc: 0 };
       const SoundFX = (function () {
         let ctx = null;
         function ensure() {
@@ -5311,6 +5801,7 @@
           return ctx;
         }
         function tone(type, f1, f2, dur, vol, delay) {
+          if (SoundFX_state.muted) return;
           const ac = ensure(); if (!ac) return;
           const t0 = ac.currentTime + (delay || 0);
           const o = ac.createOscillator();
@@ -5325,6 +5816,7 @@
           o.start(t0); o.stop(t0 + dur + 0.02);
         }
         function noise(dur, freq, vol, delay) {
+          if (SoundFX_state.muted) return;
           const ac = ensure(); if (!ac) return;
           const t0 = ac.currentTime + (delay || 0);
           const len = Math.max(1, Math.floor(ac.sampleRate * dur));
@@ -5339,7 +5831,7 @@
           src.start(t0); src.stop(t0 + dur + 0.02);
         }
         return {
-          unlock: ensure,
+          unlock: function () { SoundFX_state.unlocked = true; return ensure(); },
           swing: function () { noise(0.09, 950, 0.12, 0); tone('triangle', 260, 110, 0.09, 0.14, 0); },
           hit: function () { tone('triangle', 190, 75, 0.12, 0.22, 0); noise(0.06, 1200, 0.11, 0); },
           gunshot: function () { noise(0.14, 1800, 0.22, 0); tone('sawtooth', 320, 65, 0.14, 0.18, 0); },
@@ -5379,6 +5871,113 @@
           perfectDodge: function () { tone('sine', 520, 260, 0.24, 0.18, 0); tone('triangle', 1040, 740, 0.18, 0.14, 0.03); },
           guardUp: function () { tone('square', 420, 290, 0.06, 0.11, 0); noise(0.05, 1600, 0.08, 0); },
           heavySlam: function () { noise(0.28, 280, 0.28, 0); tone('sawtooth', 135, 36, 0.28, 0.26, 0); },
+          critCrunch: function () {
+            tone('sawtooth', 190, 48, 0.16, 0.28, 0);
+            noise(0.09, 1400, 0.22, 0);
+            tone('sine', 1320, 1760, 0.18, 0.18, 0.015);
+          },
+          killConfirm: function () {
+            tone('triangle', 587, 880, 0.14, 0.20, 0);
+            tone('sine', 1175, 1568, 0.22, 0.16, 0.05);
+            noise(0.08, 2100, 0.12, 0);
+          },
+          bossHitHeavy: function () {
+            tone('sawtooth', 120, 34, 0.22, 0.30, 0);
+            noise(0.14, 620, 0.24, 0);
+            tone('square', 280, 90, 0.12, 0.14, 0);
+          },
+          cosmeticUnlock: function () {
+            [392, 494, 587, 784, 988].forEach(function (n, i) { tone('sine', n, n * 1.02, 0.36, 0.15, i * 0.065); });
+          },
+          bossPhaseRoar: function () {
+            noise(0.55, 220, 0.32, 0);
+            tone('sawtooth', 140, 38, 0.58, 0.30, 0);
+            tone('triangle', 98, 42, 0.68, 0.24, 0.06);
+            tone('sine', 440, 180, 0.42, 0.16, 0.12);
+          },
+          setMuted: function (m) {
+            SoundFX_state.muted = !!m;
+            if (SoundFX_state.master && ctx) {
+              SoundFX_state.master.gain.setTargetAtTime(SoundFX_state.muted ? 0 : 1, ctx.currentTime, 0.06);
+            }
+          },
+          isMuted: function () { return !!SoundFX_state.muted; },
+          isUnlocked: function () { return !!SoundFX_state.unlocked; },
+          updateAmbient: function (st, dt) {
+            if (!SoundFX_state.unlocked) return;
+            const ac = ensure();
+            if (!ac || SoundFX_state.muted) {
+              if (SoundFX_state.master && ac) SoundFX_state.master.gain.setTargetAtTime(0, ac.currentTime, 0.08);
+              return;
+            }
+            if (!SoundFX_state.init) {
+              SoundFX_state.init = true;
+              const master = ac.createGain();
+              master.gain.setValueAtTime(1, ac.currentTime);
+              master.connect(ac.destination);
+              SoundFX_state.master = master;
+
+              const nLen = ac.sampleRate * 2;
+              const nBuf = ac.createBuffer(1, nLen, ac.sampleRate);
+              const nd = nBuf.getChannelData(0);
+              for (let i = 0; i < nLen; i++) nd[i] = (Math.random() * 2 - 1);
+
+              // Wind bed
+              const windSrc = ac.createBufferSource(); windSrc.buffer = nBuf; windSrc.loop = true;
+              const windFlt = ac.createBiquadFilter(); windFlt.type = 'bandpass'; windFlt.Q.value = 1.1; windFlt.frequency.value = 400;
+              const windGain = ac.createGain(); windGain.gain.value = 0;
+              windSrc.connect(windFlt); windFlt.connect(windGain); windGain.connect(master); windSrc.start();
+              SoundFX_state.windFlt = windFlt; SoundFX_state.windGain = windGain;
+
+              // Rain patter bed
+              const rainSrc = ac.createBufferSource(); rainSrc.buffer = nBuf; rainSrc.loop = true;
+              const rainFlt = ac.createBiquadFilter(); rainFlt.type = 'highpass'; rainFlt.frequency.value = 1900;
+              const rainGain = ac.createGain(); rainGain.gain.value = 0;
+              rainSrc.connect(rainFlt); rainFlt.connect(rainGain); rainGain.connect(master); rainSrc.start();
+              SoundFX_state.rainGain = rainGain;
+
+              // Warm campfire low bed
+              const fireSrc = ac.createBufferSource(); fireSrc.buffer = nBuf; fireSrc.loop = true;
+              const fireFlt = ac.createBiquadFilter(); fireFlt.type = 'lowpass'; fireFlt.frequency.value = 260;
+              const fireGain = ac.createGain(); fireGain.gain.value = 0;
+              fireSrc.connect(fireFlt); fireFlt.connect(fireGain); fireGain.connect(master); fireSrc.start();
+              SoundFX_state.fireGain = fireGain;
+
+              // Subtle adaptive music chord pad (calm fifth vs dark boss tension)
+              const pad1 = ac.createOscillator(); pad1.type = 'triangle'; pad1.frequency.value = 110;
+              const pad2 = ac.createOscillator(); pad2.type = 'sine'; pad2.frequency.value = 164.8;
+              const padFlt = ac.createBiquadFilter(); padFlt.type = 'lowpass'; padFlt.frequency.value = 340;
+              const padGain = ac.createGain(); padGain.gain.value = 0;
+              pad1.connect(padFlt); pad2.connect(padFlt); padFlt.connect(padGain); padGain.connect(master);
+              pad1.start(); pad2.start();
+              SoundFX_state.pad1 = pad1; SoundFX_state.pad2 = pad2; SoundFX_state.padFlt = padFlt; SoundFX_state.padGain = padGain;
+            }
+            const t = ac.currentTime;
+            SoundFX_state.master.gain.setTargetAtTime(1, t, 0.12);
+            SoundFX_state.windFlt.frequency.setTargetAtTime(st.windFreq || 400, t, 0.45);
+            SoundFX_state.windGain.gain.setTargetAtTime(st.windVol || 0, t, 0.45);
+            SoundFX_state.rainGain.gain.setTargetAtTime(st.rainVol || 0, t, 0.45);
+            SoundFX_state.fireGain.gain.setTargetAtTime(st.fireVol || 0, t, 0.30);
+
+            SoundFX_state.pulseAcc = (SoundFX_state.pulseAcc || 0) + (dt || 0.016);
+            if (st.musicMode === 'boss') {
+              const beat = Math.sin(SoundFX_state.pulseAcc * 5.2) * 0.5 + 0.5;
+              SoundFX_state.pad1.frequency.setTargetAtTime(82.4, t, 0.35);
+              SoundFX_state.pad2.frequency.setTargetAtTime(123.5, t, 0.35);
+              SoundFX_state.padFlt.frequency.setTargetAtTime(280 + beat * 320, t, 0.08);
+              SoundFX_state.padGain.gain.setTargetAtTime(0.042 + beat * 0.028, t, 0.12);
+            } else if (st.musicMode === 'night') {
+              SoundFX_state.pad1.frequency.setTargetAtTime(98.0, t, 0.8);
+              SoundFX_state.pad2.frequency.setTargetAtTime(146.8, t, 0.8);
+              SoundFX_state.padFlt.frequency.setTargetAtTime(240, t, 0.5);
+              SoundFX_state.padGain.gain.setTargetAtTime(0.024, t, 0.5);
+            } else {
+              SoundFX_state.pad1.frequency.setTargetAtTime(110.0, t, 0.8);
+              SoundFX_state.pad2.frequency.setTargetAtTime(164.8, t, 0.8);
+              SoundFX_state.padFlt.frequency.setTargetAtTime(320, t, 0.5);
+              SoundFX_state.padGain.gain.setTargetAtTime(0.020, t, 0.5);
+            }
+          },
         };
       })();
 
@@ -8838,6 +9437,48 @@
         tpTorch.visible = false;
         handR.add(tpTorch);
 
+        // Outpost Purification Cosmetic Unlocks (r128-safe emissive trim, mantle, pack lantern, halo & aura ring)
+        const cosGlowMat = new THREE.MeshBasicMaterial({ color: srgb(0x38bdf8), transparent: true, opacity: 0.92 });
+        const cosMantleMat = stdMat(0x5f382e, 0.88, 0.06);
+        const shoulderGlowL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.028, 0.26), cosGlowMat);
+        shoulderGlowL.position.set(-0.155, 0.535, 0);
+        shoulderGlowL.visible = false;
+        torsoPivot.add(shoulderGlowL);
+        const shoulderGlowR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.028, 0.26), cosGlowMat);
+        shoulderGlowR.position.set(0.155, 0.535, 0);
+        shoulderGlowR.visible = false;
+        torsoPivot.add(shoulderGlowR);
+
+        const mantlePivot = new THREE.Group();
+        mantlePivot.position.set(0, 0.50, 0.14);
+        const mantleMesh = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.68, 0.035), cosMantleMat);
+        mantleMesh.position.set(0, -0.34, 0.03);
+        mantleMesh.rotation.x = 0.14;
+        mantlePivot.add(mantleMesh);
+        const mantleTrim = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.045, 0.042), cosGlowMat);
+        mantleTrim.position.set(0, -0.66, 0.075);
+        mantlePivot.add(mantleTrim);
+        mantlePivot.visible = false;
+        torsoPivot.add(mantlePivot);
+
+        const packLantern = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 6), cosGlowMat);
+        packLantern.position.set(0.16, 0.16, 0.18);
+        packLantern.visible = false;
+        packGroup.add(packLantern);
+
+        const crownHaloMat = new THREE.MeshBasicMaterial({ color: srgb(0xfbbf24), transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false });
+        const crownHalo = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.30, 24), crownHaloMat);
+        crownHalo.position.set(0, 0.62, 0.18);
+        crownHalo.visible = false;
+        torsoPivot.add(crownHalo);
+
+        const auraRingMat = new THREE.MeshBasicMaterial({ color: srgb(0x38bdf8), transparent: true, opacity: 0.36, side: THREE.DoubleSide, depthWrite: false });
+        const auraRing = new THREE.Mesh(new THREE.RingGeometry(0.56, 0.70, 28), auraRingMat);
+        auraRing.rotation.x = -Math.PI / 2;
+        auraRing.position.set(0, 0.04, 0);
+        auraRing.visible = false;
+        root.add(auraRing);
+
         root.userData = {
           body: body,
           pelvisPivot: pelvisPivot,
@@ -8869,6 +9510,18 @@
           rfPlasma: rfPlasma,
           tpTorch: tpTorch,
           tpFlame: tpFlame,
+          cosmetics: {
+            glowMat: cosGlowMat,
+            mantleMat: cosMantleMat,
+            shoulderGlowL: shoulderGlowL,
+            shoulderGlowR: shoulderGlowR,
+            mantlePivot: mantlePivot,
+            packLantern: packLantern,
+            crownHalo: crownHalo,
+            crownHaloMat: crownHaloMat,
+            auraRing: auraRing,
+            auraRingMat: auraRingMat,
+          },
         };
         return root;
       }
@@ -9045,9 +9698,9 @@
         renderer.shadowMap.enabled = !isSoftwareGl;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-        // Apply maximum GPU anisotropic filtering to all procedural textures for razor-sharp oblique surfaces
+        // Apply anisotropic filtering safely (cap at 1 on software WebGL to avoid stalls)
         if (renderer.capabilities && renderer.capabilities.getMaxAnisotropy && Mod.TEX) {
-          const maxAniso = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+          const maxAniso = isSoftwareGl ? 1 : Math.min(8, renderer.capabilities.getMaxAnisotropy());
           Object.keys(Mod.TEX).forEach(function (k) {
             if (Mod.TEX[k] && Mod.TEX[k].isTexture && k !== 'contactShadow') {
               Mod.TEX[k].anisotropy = maxAniso;
@@ -9060,31 +9713,25 @@
         scene.background = new THREE.Color(0x5d5b54);
         scene.fog = new THREE.FogExp2(0x636159, 0.0038);
 
-        // Zero-dependency procedural outdoor IBL via PMREMGenerator (Three.js r128 compatible)
+        // Zero-dependency procedural outdoor IBL via PMREMGenerator (Three.js r128 safe, zero custom GLSL NaN risk)
         try {
           if (typeof THREE.PMREMGenerator === 'function') {
             const pmrem = new THREE.PMREMGenerator(renderer);
-            pmrem.compileEquirectangularShader && pmrem.compileEquirectangularShader();
             const envScene = new THREE.Scene();
-            const envSkyGeo = new THREE.SphereGeometry(20, 16, 12);
-            const envSkyMat = new THREE.ShaderMaterial({
-              side: THREE.BackSide,
-              uniforms: {
-                uTop: { value: new THREE.Color(0x466275) },
-                uHor: { value: new THREE.Color(0x9a9c92) },
-                uGnd: { value: new THREE.Color(0x3a372f) },
-              },
-              vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-              fragmentShader: 'uniform vec3 uTop,uHor,uGnd; varying vec3 vD; void main(){ float h=vD.y; vec3 c=h>0.0 ? mix(uHor,uTop,smoothstep(0.0,0.75,h)) : mix(uHor,uGnd,smoothstep(0.0,-0.45,h)); gl_FragColor=vec4(c,1.0); }',
-            });
-            envScene.add(new THREE.Mesh(envSkyGeo, envSkyMat));
-            const envSun = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshBasicMaterial({ color: 0xffe4b8, side: THREE.DoubleSide }));
-            envSun.position.set(10, 8, 6); envSun.lookAt(0, 0, 0); envScene.add(envSun);
-            const envFill = new THREE.Mesh(new THREE.PlaneGeometry(10, 6), new THREE.MeshBasicMaterial({ color: 0x7ea6be, side: THREE.DoubleSide }));
+            envScene.background = srgb(0x8fa0a8);
+            const envDomeGeo = new THREE.SphereGeometry(20, 12, 8);
+            const envDomeMat = new THREE.MeshBasicMaterial({ color: srgb(0x6d8290), side: THREE.BackSide });
+            envScene.add(new THREE.Mesh(envDomeGeo, envDomeMat));
+            const envGnd = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: srgb(0x4a4538), side: THREE.DoubleSide }));
+            envGnd.rotation.x = -Math.PI / 2; envGnd.position.y = -4; envScene.add(envGnd);
+            const envSun = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ color: srgb(0xffe8c2), side: THREE.DoubleSide }));
+            envSun.position.set(10, 9, 6); envSun.lookAt(0, 0, 0); envScene.add(envSun);
+            const envFill = new THREE.Mesh(new THREE.PlaneGeometry(12, 7), new THREE.MeshBasicMaterial({ color: srgb(0x9ec0d4), side: THREE.DoubleSide }));
             envFill.position.set(-10, 6, -8); envFill.lookAt(0, 0, 0); envScene.add(envFill);
             const envRT = pmrem.fromScene(envScene, 0.04);
-            scene.environment = envRT.texture;
-            envSkyGeo.dispose(); envSkyMat.dispose();
+            if (envRT && envRT.texture) scene.environment = envRT.texture;
+            envDomeGeo.dispose(); envDomeMat.dispose();
+            envGnd.geometry.dispose(); envGnd.material.dispose();
             envSun.geometry.dispose(); envSun.material.dispose();
             envFill.geometry.dispose(); envFill.material.dispose();
             pmrem.dispose();
@@ -9194,7 +9841,7 @@
               '  col = mix(col, uTopColor, smoothstep(0.24, 0.88, h));',
               '  float horMist = exp(-abs(d.y) * 9.5) * 0.22;',
               '  col = mix(col, uHorizonColor * 1.12, horMist);',
-              '  float sunDot = max(dot(d, normalize(uSunDir)), 0.0);',
+              '  float sunDot = max(dot(d, normalize(uSunDir)), 0.0001);',
               '  float mieWide = pow(sunDot, 6.0) * 0.14;',
               '  float mieTight = pow(sunDot, 36.0) * 0.24;',
               '  float sunCore = smoothstep(0.9982, 0.9994, sunDot) * 0.85;',
@@ -9217,33 +9864,33 @@
         const spawnX = R.SPAWN_X, spawnZ = R.SPAWN_Z;
         const rand = createSeededRandom(R.WORLD_SEED_INT);
 
-        // Multi-Layer Atmospheric Clouds (Sunlit Upper Puffs + Cooler Underside Banks)
+        // Multi-Layer Atmospheric Clouds (Soft Overcast Upper Puffs + Subtle Underside Banks)
         const cloudsGroup = new THREE.Group();
-        const cloudMat = new THREE.MeshBasicMaterial({ color: 0x4b5356, transparent: true, opacity: 0.34, fog: false, depthWrite: false });
-        const cloudLightMat = new THREE.MeshBasicMaterial({ color: 0x767d7e, transparent: true, opacity: 0.28, fog: false, depthWrite: false });
-        const cloudPuffGeo = new THREE.IcosahedronGeometry(1, 1);
-        for (let ci = 0; ci < 22; ci++) {
+        const cloudMat = new THREE.MeshBasicMaterial({ color: 0x4b5356, transparent: true, opacity: 0.16, fog: false, depthWrite: false });
+        const cloudLightMat = new THREE.MeshBasicMaterial({ color: 0x767d7e, transparent: true, opacity: 0.12, fog: false, depthWrite: false });
+        const cloudPuffGeo = new THREE.IcosahedronGeometry(1, 2);
+        for (let ci = 0; ci < 20; ci++) {
           const cg = new THREE.Group();
-          const puffs = 4 + Math.floor(rand() * 3);
+          const puffs = 3 + Math.floor(rand() * 3);
           for (let p = 0; p < puffs; p++) {
-            const rad = 6.2 + rand() * 5.8;
-            const px = (p - puffs * 0.5) * 9.2;
-            const py = (rand() - 0.5) * 2.1;
-            const pz = (rand() - 0.5) * 5.4;
+            const rad = 7.5 + rand() * 6.5;
+            const px = (p - puffs * 0.5) * 14.5;
+            const py = (rand() - 0.5) * 1.8;
+            const pz = (rand() - 0.5) * 6.5;
             const pm = new THREE.Mesh(cloudPuffGeo, cloudMat);
-            pm.scale.set(rad * 1.95, rad * 0.42, rad * 1.25);
+            pm.scale.set(rad * 2.15, rad * 0.34, rad * 1.35);
             pm.position.set(px, py, pz);
             cg.add(pm);
-            if (p % 2 === 0) {
+            if (p === 1) {
               const topP = new THREE.Mesh(cloudPuffGeo, cloudLightMat);
-              topP.scale.set(rad * 1.5, rad * 0.48, rad * 1.02);
-              topP.position.set(px + 1.2, py + rad * 0.24, pz + 0.6);
+              topP.scale.set(rad * 2.0, rad * 0.32, rad * 1.25);
+              topP.position.set(px + 2.5, py + 3.2, pz);
               cg.add(topP);
             }
           }
-          const ang = (ci / 22) * Math.PI * 2 + rand() * 0.28;
-          const dist = 110 + rand() * 170;
-          cg.position.set(Math.cos(ang) * dist, 76 + rand() * 28, Math.sin(ang) * dist);
+          const ang = (ci / 20) * Math.PI * 2 + rand() * 0.32;
+          const dist = 135 + rand() * 165;
+          cg.position.set(Math.cos(ang) * dist, 82 + rand() * 28, Math.sin(ang) * dist);
           cg.rotation.y = rand() * Math.PI;
           cloudsGroup.add(cg);
         }
@@ -9259,8 +9906,20 @@
           dustPos[di * 3 + 2] = (rand() - 0.5) * 34;
         }
         dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+        // Soft radial circular sprite texture so dust, ash, weather & stars never render as hard squares
+        const _dustC = document.createElement('canvas');
+        _dustC.width = 32; _dustC.height = 32;
+        const _dustCtx = _dustC.getContext('2d');
+        const _dustG = _dustCtx.createRadialGradient(16, 16, 1, 16, 16, 15);
+        _dustG.addColorStop(0, 'rgba(255,248,224,0.95)');
+        _dustG.addColorStop(0.5, 'rgba(232,222,192,0.45)');
+        _dustG.addColorStop(1, 'rgba(232,222,192,0)');
+        _dustCtx.fillStyle = _dustG;
+        _dustCtx.fillRect(0, 0, 32, 32);
+        const _dustTex = new THREE.CanvasTexture(_dustC);
         const dustMat = new THREE.PointsMaterial({
           color: srgb(0xe8dec0),
+          map: _dustTex,
           size: 0.14,
           transparent: true,
           opacity: 0.42,
@@ -9304,6 +9963,7 @@
         weatherGeo.setAttribute('position', new THREE.BufferAttribute(weatherPos, 3));
         const weatherMat = new THREE.PointsMaterial({
           color: srgb(0xdff4ff),
+          map: _dustTex,
           size: 0.42,
           transparent: true,
           opacity: 0,
@@ -9340,7 +10000,7 @@
           starPos[i * 3 + 2] = Math.sin(th) * Math.cos(ph) * rr;
         }
         starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-        const starMat = new THREE.PointsMaterial({ color: srgb(0xfff1d6), size: 2.3, transparent: true, opacity: 0, fog: false });
+        const starMat = new THREE.PointsMaterial({ color: srgb(0xfff1d6), map: _dustTex, size: 2.3, transparent: true, opacity: 0, fog: false, depthWrite: false });
         const stars = new THREE.Points(starGeo, starMat);
         scene.add(stars);
 
@@ -9489,7 +10149,7 @@
         terrGeo.computeVertexNormals();
 
         if (Mod.TEX.terrain && renderer.capabilities && renderer.capabilities.getMaxAnisotropy) {
-          Mod.TEX.terrain.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+          Mod.TEX.terrain.anisotropy = isSoftwareGl ? 1 : Math.min(8, renderer.capabilities.getMaxAnisotropy());
         }
         const terrain = new THREE.Mesh(
           terrGeo,
@@ -10609,6 +11269,19 @@
           rift:    [0xe06020, 0xb8862e, 0x8c5a2c],
         };
 
+        function setInstColorSRGB(outCol, hex, dh, ds, dl) {
+          outCol.setHex(hex);
+          const hsl = { h: 0, s: 0, l: 0 };
+          outCol.getHSL(hsl);
+          outCol.setHSL(
+            (hsl.h + dh + 1) % 1,
+            R.clamp(hsl.s + ds, 0, 1),
+            R.clamp(hsl.l + dl, 0.22, 0.88)
+          );
+          outCol.convertSRGBToLinear();
+          return outCol;
+        }
+
         function canPlaceGroundFoliage(gx, gz, allowNearSpawn) {
           const d0 = Math.hypot(gx - spawnX, gz - spawnZ);
           if (!allowNearSpawn && d0 < 1.8) return false;
@@ -10641,8 +11314,7 @@
           _fDummy.scale.set(sx, sy, sx);
           _fDummy.updateMatrix();
           grassInst.setMatrixAt(grassIdx, _fDummy.matrix);
-          _fCol.copy(srgb(pal[Math.floor(rand() * pal.length)]));
-          _fCol.offsetHSL((rand() - 0.5) * 0.03, (rand() - 0.5) * 0.05, (rand() - 0.5) * 0.07);
+          setInstColorSRGB(_fCol, pal[Math.floor(rand() * pal.length)], (rand() - 0.5) * 0.03, (rand() - 0.5) * 0.05, (rand() - 0.5) * 0.07);
           grassInst.setColorAt(grassIdx, _fCol);
           grassIdx++;
         }
@@ -10662,8 +11334,7 @@
           _fDummy.scale.set(sx, sy, sx);
           _fDummy.updateMatrix();
           grassInst.setMatrixAt(grassIdx, _fDummy.matrix);
-          _fCol.copy(srgb(pal[Math.floor(rand() * pal.length)]));
-          _fCol.offsetHSL((rand() - 0.5) * 0.03, (rand() - 0.5) * 0.05, (rand() - 0.5) * 0.06);
+          setInstColorSRGB(_fCol, pal[Math.floor(rand() * pal.length)], (rand() - 0.5) * 0.03, (rand() - 0.5) * 0.05, (rand() - 0.5) * 0.06);
           grassInst.setColorAt(grassIdx, _fCol);
           grassIdx++;
         }
@@ -10696,8 +11367,7 @@
           _fDummy.scale.set(sc, sc * (0.85 + rand() * 0.5), sc);
           _fDummy.updateMatrix();
           scrubInst.setMatrixAt(scrubIdx, _fDummy.matrix);
-          _fCol.copy(srgb(pal[Math.floor(rand() * pal.length)]));
-          _fCol.offsetHSL(0, 0.03, -0.04 + (rand() - 0.5) * 0.06);
+          setInstColorSRGB(_fCol, pal[Math.floor(rand() * pal.length)], 0, 0.03, -0.04 + (rand() - 0.5) * 0.06);
           scrubInst.setColorAt(scrubIdx, _fCol);
           scrubIdx++;
         }
@@ -10731,8 +11401,7 @@
           _fDummy.scale.set(ps * (0.9 + rand() * 0.55), ps * 0.42, ps * (0.8 + rand() * 0.55));
           _fDummy.updateMatrix();
           pebbleInst.setMatrixAt(pebbleIdx, _fDummy.matrix);
-          _fCol.copy(srgb(rPal[Math.floor(rand() * rPal.length)]));
-          _fCol.offsetHSL(0, 0, (rand() - 0.5) * 0.06);
+          setInstColorSRGB(_fCol, rPal[Math.floor(rand() * rPal.length)], 0, 0, (rand() - 0.5) * 0.06);
           pebbleInst.setColorAt(pebbleIdx, _fCol);
           pebbleIdx++;
         }
@@ -10970,6 +11639,16 @@
       let hordeSpawnedDay = 0;
       let darkFogTimer = 0;
       let screenShake = 0;
+      let shakeDirX = 0, shakeDirY = 0;
+      let cameraFovKick = 0;
+      let hitFlashAlpha = 0;
+      let unlockedCosmeticId = 'nomad';
+      let maxPurifiedCount = 0;
+      function getEffectivePurifiedCount() {
+        const cur = (typeof countClearedStages === 'function') ? countClearedStages() : 0;
+        if (cur > maxPurifiedCount) maxPurifiedCount = cur;
+        return maxPurifiedCount;
+      }
       let minimapTimer = 0;
       let currentWeather = 'clear';
       let weatherTimer = 58;
@@ -11085,16 +11764,21 @@
       let dmgIndTimer = 0;
       let dmgIndSrcX = 0, dmgIndSrcZ = 0;
 
-      // Pooled 3D Slash Arcs (6 meshes, zero per-frame allocation)
+      // Pooled 3D Dual-Layer Slash Arcs (8 meshes, zero per-frame allocation)
       const slashArcPool = [];
       (function initSlashPool() {
-        const arcGeo = new THREE.RingGeometry(1.15, 2.25, 16, 1, -Math.PI * 0.42, Math.PI * 0.84);
-        for (let i = 0; i < 6; i++) {
+        const arcGeo = new THREE.RingGeometry(1.08, 2.30, 18, 1, -Math.PI * 0.45, Math.PI * 0.90);
+        const coreGeo = new THREE.RingGeometry(1.42, 1.92, 18, 1, -Math.PI * 0.36, Math.PI * 0.72);
+        for (let i = 0; i < 8; i++) {
           const mat = new THREE.MeshBasicMaterial({ color: srgb(0xffefc2), transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
+          const coreMat = new THREE.MeshBasicMaterial({ color: srgb(0xffffff), transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
           const mesh = new THREE.Mesh(arcGeo, mat);
+          const core = new THREE.Mesh(coreGeo, coreMat);
+          core.position.z = 0.015;
+          mesh.add(core);
           mesh.visible = false;
           scene.add(mesh);
-          slashArcPool.push({ mesh: mesh, mat: mat, life: 0, maxLife: 0.18, rotVel: 0 });
+          slashArcPool.push({ mesh: mesh, mat: mat, coreMat: coreMat, life: 0, maxLife: 0.22, rotVel: 0, baseScale: 1.0, baseTiltZ: 0, baseYaw: 0 });
         }
       })();
 
@@ -11148,13 +11832,19 @@
         for (let i = 0; i < slashArcPool.length; i++) {
           if (slashArcPool[i].life <= 0) { slot = slashArcPool[i]; break; }
         }
-        slot.life = 0.20;
-        slot.maxLife = 0.20;
+        const bScale = scale || 1.0;
+        slot.life = 0.22;
+        slot.maxLife = 0.22;
+        slot.baseScale = bScale;
+        slot.baseYaw = yaw || 0;
+        slot.baseTiltZ = tiltZ || 0;
+        slot.rotVel = (tiltZ >= 0 ? 1 : -1) * 2.6;
         slot.mat.color.copy(srgb(colorHex || 0xffefc2));
-        slot.mat.opacity = 0.85;
+        slot.mat.opacity = 0.90;
+        if (slot.coreMat) slot.coreMat.opacity = 0.95;
         slot.mesh.position.set(x, y, z);
         slot.mesh.rotation.set(Math.PI * 0.5 + (tiltZ || 0) * 0.35, yaw, tiltZ || 0, 'YXZ');
-        slot.mesh.scale.setScalar(scale || 1.0);
+        slot.mesh.scale.setScalar(bScale);
         slot.mesh.visible = true;
       }
 
@@ -11266,6 +11956,68 @@
         hitmarkerTimer = kind === 'kill' ? 0.24 : 0.14;
       }
 
+      function pulseHaptic(ms) {
+        try {
+          if (detectedDeviceMode === 'mobile' && navigator && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(ms || 12);
+          }
+        } catch (e) {}
+      }
+
+      function triggerHitFeedback(opts) {
+        const fb = R.computeHitFeedback(opts);
+        player.hitstopTimer = Math.max(player.hitstopTimer || 0, fb.hitstop);
+        screenShake = Math.max(screenShake, fb.shake);
+        const ang = (Math.random() - 0.5) * Math.PI * 2;
+        shakeDirX = Math.cos(ang) * fb.shake * 0.35;
+        shakeDirY = (opts && opts.isParry ? 0.22 : Math.sin(ang) * 0.25) * fb.shake;
+        cameraFovKick = Math.max(cameraFovKick, fb.fovKick);
+        hitFlashAlpha = Math.max(hitFlashAlpha, fb.flashAlpha);
+        const fxEl = $('hit-flash-fx');
+        if (fxEl) {
+          fxEl.className = fb.flashKind || '';
+          fxEl.style.opacity = String(hitFlashAlpha.toFixed(2));
+        }
+        if (opts && opts.isParry) pulseHaptic(22);
+        else if (opts && opts.isKill) pulseHaptic(28);
+        else if (opts && opts.isCrit) pulseHaptic(16);
+        else if (opts && opts.isCharge) pulseHaptic(14);
+        return fb;
+      }
+
+      function applyPlayerPurificationCosmetics(clearedCount, announceUnlock) {
+        const rw = R.computePurificationRewards(clearedCount);
+        const cos = rw.cosmetic;
+        const pm = W && W.playerModel && W.playerModel.userData && W.playerModel.userData.cosmetics;
+        if (pm) {
+          const hasGlow = cos.min >= 1;
+          pm.shoulderGlowL.visible = hasGlow;
+          pm.shoulderGlowR.visible = hasGlow;
+          pm.packLantern.visible = hasGlow;
+          pm.mantlePivot.visible = !!cos.hasMantle;
+          pm.crownHalo.visible = !!cos.hasHalo;
+          pm.auraRing.visible = !!cos.hasAura;
+          if (hasGlow) {
+            const c = srgb(cos.color);
+            pm.glowMat.color.copy(c);
+            pm.crownHaloMat.color.copy(c);
+            pm.auraRingMat.color.copy(c);
+            const mantleHex = cos.id === 'ark' ? 0x1e3a5f : (cos.id === 'vanguard' ? 0x6b2f24 : (cos.id === 'warden' ? 0x1f4d40 : 0x5f382e));
+            pm.mantleMat.color.copy(srgb(mantleHex));
+          }
+        }
+        if (announceUnlock && cos.id !== unlockedCosmeticId && cos.min > 0) {
+          unlockedCosmeticId = cos.id;
+          if (SFX.cosmeticUnlock) SFX.cosmeticUnlock();
+          spawnSlashArc(player.x, player.y + 1.1, player.z, player.yaw, 0.08, cos.color, 1.85);
+          spawnSparks(player.x, player.y + 1.35, player.z, cos.color, 18, 6.2, 4.5);
+          showToast(cos.icon + ' 外觀解鎖：' + cos.label, 'info', true);
+        } else {
+          unlockedCosmeticId = cos.id;
+        }
+        return rw;
+      }
+
       function triggerDamageIndicator(srcX, srcZ) {
         if (typeof srcX !== 'number' || typeof srcZ !== 'number') return;
         dmgIndSrcX = srcX; dmgIndSrcZ = srcZ;
@@ -11289,7 +12041,7 @@
           if (el) el.classList.toggle('active', el.dataset.diff === m);
         });
         const desc = $('title-diff-desc');
-        if (desc) desc.textContent = def.label + '：' + def.desc;
+        if (desc) desc.textContent = def.desc;
         W.stages.forEach(function (st) {
           if (!st.activeCombat && !st.cleared) {
             const ngScale = Math.pow(1.45, ngLevel);
@@ -11399,15 +12151,37 @@
         }
 
         const maxHp = R.BUILDING_HP[id] || 120;
+        let healRing = null;
+        if (id === 'campfire' || id === 'thermoFire') {
+          const hRad = id === 'thermoFire' ? 6.8 : 4.8;
+          const hColor = id === 'thermoFire' ? 0x6ce5ff : 0xff9f43;
+          const hMat = new THREE.MeshBasicMaterial({ color: srgb(hColor), transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false });
+          healRing = new THREE.Mesh(new THREE.RingGeometry(hRad - 0.14, hRad, 40), hMat);
+          healRing.rotation.x = -Math.PI / 2;
+          healRing.position.set(x, y + 0.10, z);
+          const innerMat = new THREE.MeshBasicMaterial({ color: srgb(hColor), transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false });
+          const innerDisc = new THREE.Mesh(new THREE.CircleGeometry(hRad - 0.14, 36), innerMat);
+          innerDisc.position.z = -0.01;
+          healRing.add(innerDisc);
+          healRing.userData = { ringMat: hMat, innerMat: innerMat, radius: hRad };
+          scene.add(healRing);
+        }
         const b = {
           id: id, x: x, y: y, z: z, ry: rotY, radius: rad, hp: maxHp, maxHp: maxHp,
-          fuel: 100, doorOpen: false, doorAngle: 0, mesh: mesh, light: light, cd: 0, obstacle: ob,
+          fuel: 100, doorOpen: false, doorAngle: 0, mesh: mesh, light: light, healRing: healRing, cd: 0, obstacle: ob,
+          isShelterHearth: !countAsBuild && (id === 'campfire' || id === 'thermoFire'),
         };
         buildings.push(b);
         if (id === 'houseBed') bedRespawn = { x: x, z: z };
         if (countAsBuild) totalBuilds++;
         return b;
       }
+
+      // Place an interactive welcoming hearth campfire right in the Shelter clearing
+      (function spawnShelterHearth() {
+        const fx = R.SPAWN_X - 4.0, fz = R.SPAWN_Z - 3.4;
+        placeStructure('campfire', fx, fz, 0, false);
+      })();
 
       // Walkable Surface Height combining Terrain + Built Wooden Floors, Roofs, Stairs & Standable Props
       function getWalkableHeight(x, z, curY) {
@@ -11475,6 +12249,7 @@
 
       function tryPointerLock() {
         if (gameState !== 'playing' || activeModal) return;
+        if (document.body.dataset.device === 'mobile') return;
         setCursorHidden(true);
         if (!canvas.requestPointerLock) return;
         try {
@@ -11955,8 +12730,7 @@
             // Perfect Parry Window (0.22s) against parryable attacks!
             if ((fsm.state === R.COMBAT_STATE.PARRY || fsm.parryWindow > 0) && o.parryable !== false) {
               player.stats.stamina = R.clamp(player.stats.stamina + 18, 0, 100);
-              player.hitstopTimer = 0.065;
-              screenShake = Math.max(screenShake, 0.22);
+              triggerHitFeedback({ isParry: true });
               SFX.parryBell();
               spawnSparks(player.x + fwdX * 1.1, player.y + 1.35, player.z + fwdZ * 1.1, 0xffd166, 18, 8.2, 10);
               spawnFloatingText(player.x + fwdX * 1.2, player.y + 1.9, player.z + fwdZ * 1.2, '★ 完美彈反！', 'parry');
@@ -11999,7 +12773,9 @@
 
         const diff = R.DIFFICULTY_MODES[player.difficulty] || R.DIFFICULTY_MODES.standard;
         const ngMult = (1 + ngLevel * 0.35) * diff.enemyDmgMult * gameConfig.enemyDmgMult;
+        const purifArmor = R.computePurificationRewards(getEffectivePurifiedCount()).armorBonus;
         const armorInfo = R.getPlayerArmorStats(player.ownedGear, player.armorDurability);
+        armorInfo.armor += purifArmor;
         const elemRes = o.elem ? (armorInfo.res[o.elem] || 0) : (armorInfo.res.phys || 0);
         const dmgRes = o.env
           ? { dmg: Math.max(1, Math.round(rawAmount * (1 - elemRes))) }
@@ -12249,8 +13025,12 @@
           if (st10 && st10.sealGateMesh) st10.sealGateMesh.visible = false;
         }
 
+        const nextCleared = getEffectivePurifiedCount();
+        const purif = applyPlayerPurificationCosmetics(nextCleared, true);
+        const atkPct = Math.round((purif.atkMult - 1) * 100);
         SFX.bossClear();
-        showToast('淨化成功！擊敗「' + st.def.boss.name + '」，獲得【' + drop.name + '】！', 'info');
+        triggerHitFeedback({ isKill: true, isBoss: true });
+        showToast('✦ 淨化 ' + nextCleared + '/10 · ⚔+' + atkPct + '% · ' + drop.name, 'info', true);
 
         // Stage 10 Victory Settlement Modal!
         if (st.def.id === 10) {
@@ -12287,31 +13067,73 @@
           });
           resetStageCombat(st);
         });
+        applyPlayerPurificationCosmetics(getEffectivePurifiedCount(), false);
         setGameState('playing');
-        showToast('進入無盡強化週目 NG+' + ngLevel + '！10 隻 Boss 全面強化再生，裝備與基地完整保留！', 'warn');
+        showToast('進入無盡強化週目 NG+' + ngLevel + '！Boss 強化再生，淨化加成與外觀保留！', 'warn', true);
       }
 
       // Reusable VFX & Telegraph Spawners
       function spawnTelegraph(opts) {
         const col = opts.color || 0xff4444;
-        const mesh = new THREE.Mesh(
-          new THREE.RingGeometry(0.15, opts.radius, 28),
-          new THREE.MeshBasicMaterial({ color: srgb(col), transparent: true, opacity: 0.45, side: THREE.DoubleSide })
-        );
-        mesh.rotation.x = -Math.PI / 2;
-        mesh.position.set(opts.x, R.getTerrainHeight(opts.x, opts.z) + 0.14, opts.z);
-        scene.add(mesh);
+        const rad = Math.max(0.5, opts.radius || 2.5);
+        const grp = new THREE.Group();
+        grp.position.set(opts.x, R.getTerrainHeight(opts.x, opts.z) + 0.14, opts.z);
+        const outerMat = new THREE.MeshBasicMaterial({ color: srgb(col), transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false });
+        const outer = new THREE.Mesh(new THREE.RingGeometry(Math.max(0.12, rad - 0.16), rad, 36), outerMat);
+        outer.rotation.x = -Math.PI / 2;
+        grp.add(outer);
+        const fillMat = new THREE.MeshBasicMaterial({ color: srgb(col), transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
+        const fill = new THREE.Mesh(new THREE.CircleGeometry(rad, 32), fillMat);
+        fill.rotation.x = -Math.PI / 2;
+        fill.position.y = -0.01;
+        fill.scale.setScalar(0.12);
+        grp.add(fill);
+        scene.add(grp);
         telegraphs.push({
           type: opts.type,
           x: opts.x, z: opts.z,
-          radius: opts.radius,
+          radius: rad,
           timer: opts.windup,
-          maxTimer: opts.windup,
+          maxTimer: Math.max(0.1, opts.windup),
           dmg: opts.dmg || 20,
           hazardType: opts.hazardType || 'fire',
           stage: opts.stage || null,
-          mesh: mesh,
+          mesh: grp,
+          outerMat: outerMat,
+          fill: fill,
+          fillMat: fillMat,
         });
+      }
+
+      function applyBossHitFlash(b, active) {
+        if (!b || !b.mesh) return;
+        const on = !!active;
+        if (b._hitFlashing === on) return;
+        b._hitFlashing = on;
+        if (!b._flashMats) {
+          b._flashMats = [];
+          b.mesh.traverse(function (child) {
+            if (child.isMesh && child.material && child.material.emissive && !child.material._flashSaved) {
+              child.material = child.material.clone();
+              child.material._flashSaved = true;
+              b._flashMats.push({
+                mat: child.material,
+                baseEmissive: child.material.emissive.clone(),
+                baseIntensity: child.material.emissiveIntensity != null ? child.material.emissiveIntensity : 0,
+              });
+            }
+          });
+        }
+        for (let i = 0; i < b._flashMats.length; i++) {
+          const fm = b._flashMats[i];
+          if (on) {
+            fm.mat.emissive.setHex(0xffe9c2);
+            fm.mat.emissiveIntensity = 0.85;
+          } else {
+            fm.mat.emissive.copy(fm.baseEmissive);
+            fm.mat.emissiveIntensity = fm.baseIntensity;
+          }
+        }
       }
 
       function spawnHazardPool(x, z, radius, dps, duration, kind) {
@@ -12411,9 +13233,10 @@
           forcedCrit: forcedCrit,
         });
         if (forcedCrit && player.perfectCritTimer > 0 && !o.dot) player.perfectCritTimer = 0;
+        const purifAtk = R.computePurificationRewards(getEffectivePurifiedCount()).atkMult;
         const finalDmg = (isCreatorActive('oneHit') && mob.kind !== 'dummy')
           ? 99999
-          : Math.max(1, Math.round(dmgRes.dmg * (forcedCrit ? 1.35 : 1.0) * gameConfig.playerDmgMult));
+          : Math.max(1, Math.round(dmgRes.dmg * (forcedCrit ? 1.35 : 1.0) * gameConfig.playerDmgMult * purifAtk));
 
         mob.ghostHp = Math.max(mob.ghostHp || mob.hp, mob.hp);
         mob.ghostLag = 0.4;
@@ -12452,16 +13275,18 @@
             spawnFloatingText(mob.x, mob.y + 1.9, mob.z, finalDmg + ' 護甲', 'armor');
             triggerHitmarker('');
           } else if (dmgRes.isCrit) {
-            SFX.headshotDing();
-            spawnSparks(mob.x, mob.y + 1.5, mob.z, 0xffd166, 10, 6.5, 10);
+            if (SFX.critCrunch) SFX.critCrunch(); else SFX.headshotDing();
+            spawnSparks(mob.x, mob.y + 1.5, mob.z, 0xffd166, 14, 7.2, 10);
             spawnFloatingText(mob.x, mob.y + 2.0, mob.z, finalDmg + (o.hitZone === 'head' ? ' 爆頭!' : ' 暴擊!'), 'crit');
             triggerHitmarker('crit');
+            triggerHitFeedback({ isCrit: true, isMech: !!mob.isMech });
             if (mob.kind === 'dummy' && (o.hitZone === 'head' || o.hitZone === 'weakpoint')) markDrill('weak', '爆頭／弱點暴擊');
           } else {
             if (mob.isMech) SFX.hitMetal(); else SFX.hitFlesh();
-            spawnSparks(mob.x, mob.y + 1.2, mob.z, mob.isMech ? 0xfbbf24 : 0xdc2626, 6, 5.0, 12);
+            spawnSparks(mob.x, mob.y + 1.2, mob.z, mob.isMech ? 0xfbbf24 : 0xdc2626, 8, 5.5, 12);
             spawnFloatingText(mob.x, mob.y + 1.8, mob.z, String(finalDmg), o.status ? 'status' : '');
             triggerHitmarker('');
+            triggerHitFeedback({ isMech: !!mob.isMech });
           }
         } else {
           spawnFloatingText(mob.x, mob.y + 1.6, mob.z, '-' + finalDmg, 'status');
@@ -12476,7 +13301,9 @@
           mob.alive = false;
           mob.mesh.visible = false;
           if (player.lockOnTarget === mob) player.lockOnTarget = null;
+          if (SFX.killConfirm) SFX.killConfirm();
           triggerHitmarker('kill');
+          triggerHitFeedback({ isKill: true, isMech: !!mob.isMech });
           totalKills++;
           player.inventory.scrap += 1;
           if (mob.kind === 'wild') {
@@ -12542,9 +13369,10 @@
           forcedCrit: forcedCrit,
         });
         if (forcedCrit && player.perfectCritTimer > 0 && !o.dot) player.perfectCritTimer = 0;
+        const purifAtkB = R.computePurificationRewards(getEffectivePurifiedCount()).atkMult;
         let finalDmg = isCreatorActive('oneHit')
           ? 99999
-          : Math.max(1, Math.round(dmgRes.dmg * (forcedCrit ? 1.35 : 1.0) * gameConfig.playerDmgMult));
+          : Math.max(1, Math.round(dmgRes.dmg * (forcedCrit ? 1.35 : 1.0) * gameConfig.playerDmgMult * purifAtkB));
 
         // Mechanical / Energy Shield Layer (Shredded 2.2x by EMP/elec!)
         if (b.shield > 0) {
@@ -12565,10 +13393,25 @@
           }
         }
 
+        const prevHpRatio = b.hp / Math.max(1, b.maxHp);
         b.ghostHp = Math.max(b.ghostHp || b.hp, b.hp);
         b.ghostLag = 0.45;
         b.hp -= finalDmg;
         b.hitFlash = 0.14;
+        applyBossHitFlash(b, true);
+        const nextHpRatio = b.hp / Math.max(1, b.maxHp);
+        const phaseTr = R.getBossPhaseTransition(prevHpRatio, nextHpRatio);
+        if (phaseTr && (!b._triggeredPhases || !b._triggeredPhases[phaseTr.phase])) {
+          if (!b._triggeredPhases) b._triggeredPhases = {};
+          b._triggeredPhases[phaseTr.phase] = true;
+          if (SFX.bossPhaseRoar) SFX.bossPhaseRoar();
+          screenShake = Math.max(screenShake, phaseTr.shake);
+          cameraFovKick = Math.max(cameraFovKick, phaseTr.fovKick);
+          spawnSlashArc(b.x, b.y + 1.4, b.z, b.yaw, 0.05, phaseTr.color, phaseTr.burstScale);
+          spawnSparks(b.x, b.y + 2.0, b.z, phaseTr.color, 24, 9.0, 6.0);
+          spawnFloatingText(b.x, b.y + 3.6, b.z, '⚠ 階段 ' + phaseTr.label, 'crit');
+          showToast('⚠ ' + b.name + ' 進入階段 ' + phaseTr.label + '！', 'danger', true);
+        }
 
         if (o.poiseDmg && !o.dot) {
           const pr = R.applyPoiseDamage(b, o.poiseDmg);
@@ -12587,15 +13430,17 @@
             spawnFloatingText(b.x, b.y + 2.4, b.z, finalDmg + ' 彈甲', 'armor');
             triggerHitmarker('');
           } else if (dmgRes.isCrit) {
-            SFX.headshotDing();
-            spawnSparks(b.x, b.y + 2.2, b.z, 0xffd166, 12, 7.5, 10);
+            if (SFX.critCrunch) SFX.critCrunch(); else SFX.headshotDing();
+            spawnSparks(b.x, b.y + 2.2, b.z, 0xffd166, 16, 8.2, 10);
             spawnFloatingText(b.x, b.y + 2.6, b.z, finalDmg + ' 弱點!', 'crit');
             triggerHitmarker('crit');
+            triggerHitFeedback({ isCrit: true, isBoss: true, isMech: !!b.isMech });
           } else {
-            if (b.isMech) SFX.hitMetal(); else SFX.hitFlesh();
-            spawnSparks(b.x, b.y + 1.8, b.z, 0xff922b, 7, 6.0, 12);
+            if (SFX.bossHitHeavy) SFX.bossHitHeavy(); else if (b.isMech) SFX.hitMetal(); else SFX.hitFlesh();
+            spawnSparks(b.x, b.y + 1.8, b.z, 0xff922b, 11, 6.8, 12);
             spawnFloatingText(b.x, b.y + 2.3, b.z, String(finalDmg), '');
             triggerHitmarker('');
+            triggerHitFeedback({ isBoss: true, isMech: !!b.isMech });
           }
         }
 
@@ -12713,7 +13558,12 @@
         }
         $('boss-hint').textContent = st.def.gimmickHint;
 
-        if (b.hitFlash > 0) b.hitFlash -= dt;
+        if (b.hitFlash > 0) {
+          b.hitFlash = Math.max(0, b.hitFlash - dt);
+          if (b.hitFlash <= 0) applyBossHitFlash(b, false);
+        } else if (b._hitFlashing) {
+          applyBossHitFlash(b, false);
+        }
         if (b.shieldBrokenTimer > 0) b.shieldBrokenTimer -= dt;
 
         // Heal Cocoon State
@@ -13370,8 +14220,7 @@
         });
 
         if (hitSomething) {
-          player.hitstopTimer = (spec.kind === 'charge' || spec.step === 3) ? 0.06 : 0.04;
-          screenShake = Math.max(screenShake, spec.kind === 'charge' ? 0.24 : 0.10);
+          triggerHitFeedback({ isCharge: (spec.kind === 'charge' || spec.step === 3) });
           if (hitDummy) {
             if (spec.kind === 'combo' && spec.step === 3) markDrill('combo', '三段輕攻擊連擊');
             if (spec.kind === 'charge') markDrill('charge', '長按蓄力破甲重擊');
@@ -15129,9 +15978,6 @@
           ctx.fill();
         });
 
-        const mapSeedEl = $('map-seed-code');
-        if (mapSeedEl) mapSeedEl.textContent = R.WORLD_SEED;
-
         const sx = toPx(R.SPAWN_X), sy = toPx(R.SPAWN_Z);
         if (R.isTutorialActive(tut)) {
           ctx.save();
@@ -15401,7 +16247,7 @@
         if (document.activeElement && document.activeElement !== document.body && typeof document.activeElement.blur === 'function') {
           try { document.activeElement.blur(); } catch (err) {}
         }
-        setCursorHidden(true);
+        if (document.body.dataset.device !== 'mobile') setCursorHidden(true);
         if (e.button === 1) {
           e.preventDefault();
           toggleLockOn(false);
@@ -15501,41 +16347,16 @@
         tut.lookAmount += (Math.abs(dx) + Math.abs(dy)) * 0.003;
       });
 
-      // UI Button Wiring & Seed Controls
-      if ($('world-seed-input')) $('world-seed-input').value = R.WORLD_SEED;
-      if ($('map-seed-code')) $('map-seed-code').textContent = R.WORLD_SEED;
-      if ($('btn-seed-random')) $('btn-seed-random').addEventListener('click', function () {
-        if ($('world-seed-input')) $('world-seed-input').value = R.generateRandomSeedCode();
-        SFX.click();
-      });
-      if ($('btn-copy-seed')) $('btn-copy-seed').addEventListener('click', function () {
-        const seed = R.WORLD_SEED;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(seed).then(function () {
-            showToast('已複製世界種子碼：' + seed, 'info');
-          }).catch(function () {
-            showToast('世界種子碼：' + seed, 'info');
-          });
-        } else {
-          showToast('世界種子碼：' + seed, 'info');
-        }
-        SFX.click();
-      });
+      // UI Button Wiring & Random Map Action (no manual seed input clutter)
       if ($('btn-new-seed-world')) $('btn-new-seed-world').addEventListener('click', function () {
         const nextSeed = R.generateRandomSeedCode();
         SFX.click();
         window.location.search = '?seed=' + encodeURIComponent(nextSeed) + '&autostart=1';
       });
       $('start-btn').addEventListener('click', function () {
-        const inp = $('world-seed-input');
-        const typed = inp ? R.normalizeWorldSeed(inp.value) : '';
-        if (typed && typed !== R.WORLD_SEED) {
-          window.location.search = '?seed=' + encodeURIComponent(typed) + '&autostart=1';
-          return;
-        }
         SFX.unlock(); SFX.click();
         setGameState('playing');
-        showToast('世界種子碼【' + R.WORLD_SEED + '】已載入！安全區跟隨隨機出生點且無 Boss，可先至避難所右側【戰術演練人偶】練習攻擊與格擋！', 'info');
+        showToast('已生成隨機地圖，安全區內無 Boss。', 'info');
       });
       if ($('btn-diff-standard')) $('btn-diff-standard').addEventListener('click', function () { setDifficulty('standard'); SFX.click(); });
       if ($('btn-diff-hardcore')) $('btn-diff-hardcore').addEventListener('click', function () { setDifficulty('hardcore'); SFX.click(); });
@@ -15773,6 +16594,8 @@
       $('btn-open-craft').addEventListener('click', function () { openModal('craft'); });
       $('btn-open-map').addEventListener('click', function () { openModal('map'); });
       if ($('minimap-canvas')) $('minimap-canvas').addEventListener('click', function () { openModal('map'); });
+      const _mmBox = document.querySelector('.minimap-box');
+      if (_mmBox) _mmBox.addEventListener('click', function (e) { if (e.target !== $('minimap-canvas')) openModal('map'); });
       $('btn-close-craft').addEventListener('click', closeAllModals);
       $('btn-close-craft-footer').addEventListener('click', closeAllModals);
       if ($('btn-close-chest')) $('btn-close-chest').addEventListener('click', closeAllModals);
@@ -15826,15 +16649,19 @@
         renderBagModal();
       });
 
-      // Tutorial Collapse / Skip / Reset
+      // Tutorial Collapse / Skip / Reset (one-tap collapse always available for cleaner view!)
       $('btn-tut-collapse').addEventListener('click', function () {
-        if (R.isTutorialActive(tut)) {
-          showToast('新手教學強制進行中，無法收合；若不想進行可點「跳過教學」。', 'warn');
-          return;
-        }
         tut.collapsed = true;
         $('tutorial-card').classList.add('hidden');
         $('tut-expand-btn').classList.add('visible');
+        SFX.click();
+      });
+      if ($('btn-audio-toggle')) $('btn-audio-toggle').addEventListener('click', function () {
+        const nextMuted = !(SFX.isMuted && SFX.isMuted());
+        if (SFX.setMuted) SFX.setMuted(nextMuted);
+        if (!nextMuted && SFX.unlock) SFX.unlock();
+        $('btn-audio-toggle').textContent = nextMuted ? '🔇' : '🔊';
+        $('btn-audio-toggle').classList.toggle('on', !nextMuted);
       });
       $('tut-expand-btn').addEventListener('click', function () {
         tut.collapsed = false;
@@ -15946,6 +16773,7 @@
           joyEl.addEventListener('touchstart', function (e) {
             e.preventDefault();
             SFX.unlock();
+            joyEl.classList.add('active');
             if (mobileJoy.touchId !== null) return;
             const t = e.changedTouches[0];
             mobileJoy.touchId = t.identifier;
@@ -15962,10 +16790,14 @@
           }, { passive: false });
           joyEl.addEventListener('touchend', function (e) {
             for (let i = 0; i < e.changedTouches.length; i++) {
-              if (e.changedTouches[i].identifier === mobileJoy.touchId) { resetJoy(); break; }
+              if (e.changedTouches[i].identifier === mobileJoy.touchId) {
+                joyEl.classList.remove('active');
+                resetJoy();
+                break;
+              }
             }
           });
-          joyEl.addEventListener('touchcancel', resetJoy);
+          joyEl.addEventListener('touchcancel', function () { joyEl.classList.remove('active'); resetJoy(); });
         }
 
         // Canvas touch-look (single finger drag outside joystick & buttons)
@@ -16011,6 +16843,7 @@
             e.preventDefault(); e.stopPropagation();
             SFX.unlock();
             el.classList.add('active');
+            pulseHaptic(8);
             if (onDown) onDown();
           }, { passive: false });
           const endFn = function (e) {
@@ -16452,7 +17285,8 @@
               const canSprint = !player.crouching && (isFlying || (!encumbered && !isHealing && !isGuarding && player.adsRatio < 0.25 && player.stats.sprainTimer <= 0 && player.stats.stamina > 6));
               isSprinting = !!keys[keybinds.sprint] && canSprint;
               if (isSprinting && !isFlying) player.noiseTimer = Math.max(player.noiseTimer, 1.4);
-              let spd = (isFlying ? (isSprinting ? 26 : 16) : (isSprinting ? 10.6 : 6.8)) * gameConfig.moveSpeedMult;
+              const purifMove = R.computePurificationRewards(getEffectivePurifiedCount()).moveMult;
+              let spd = (isFlying ? (isSprinting ? 26 : 16) : (isSprinting ? 10.6 : 6.8)) * gameConfig.moveSpeedMult * (isFlying ? 1.0 : purifMove);
               if (player.crouching) spd *= 0.58;
               if (encumbered) spd *= 0.72;
               if (player.stats.sprainTimer > 0) spd *= 0.72;
@@ -16482,10 +17316,10 @@
             player.onGround = false;
           } else {
             if ((keys[keybinds.jump] || mobileJumpHeld) && player.onGround && fsm.state !== R.COMBAT_STATE.HEAL) {
-              player.vy = (player.stats.sprainTimer > 0 ? 6.4 : 8.4) * gameConfig.jumpMult;
+              player.vy = (player.stats.sprainTimer > 0 ? 5.2 : 6.5) * gameConfig.jumpMult;
               player.onGround = false;
             }
-            player.vy -= 21 * dt;
+            player.vy -= 25 * dt;
             player.y += player.vy * dt;
           }
 
@@ -16604,6 +17438,7 @@
         player.inForest = !!R.isInForestCover(player.x, player.z);
         player.indoors = roofAbove || (nearbyWalls >= 2 && underShelter) || player.inHouseCover;
 
+        player.nearCampfireHeal = false;
         buildings.forEach(function (b) {
           const d = Math.hypot(b.x - player.x, b.z - player.z);
           if (b.id === 'campfire' || b.id === 'thermoFire') {
@@ -16614,6 +17449,7 @@
                 fireSheltered = true; break;
               }
             }
+            if (b.isShelterHearth && b.fuel < 35) b.fuel = 100;
             const wetWeather = currentWeather === 'rain' || currentWeather === 'acidRain' || currentWeather === 'blizzard';
             const fuelRate = (b.id === 'thermoFire' ? 0.22 : 0.42) * (wetWeather && !fireSheltered ? 2.6 : 1.0);
             b.fuel = Math.max(0, (b.fuel != null ? b.fuel : 100) - fuelRate * simDt);
@@ -16622,8 +17458,29 @@
               b.mesh.userData.flame.visible = lit;
               if (lit) b.mesh.userData.flame.scale.y = (0.55 + 0.45 * (b.fuel / 100)) + Math.sin(playSeconds * 11 + b.x) * 0.14;
             }
-            if (b.light) b.light.intensity = lit ? (b.id === 'thermoFire' ? 2.1 : 1.8) * (0.45 + 0.55 * (b.fuel / 100)) : 0;
+            if (b.light) b.light.intensity = lit ? (b.id === 'thermoFire' ? 2.2 : 1.9) * (0.45 + 0.55 * (b.fuel / 100)) + Math.sin(playSeconds * 13 + b.z) * 0.16 : 0;
+            const hRad = b.id === 'thermoFire' ? 6.8 : 4.8;
+            if (b.healRing) {
+              b.healRing.visible = lit;
+              if (lit) {
+                const pulse = 0.96 + Math.sin(playSeconds * 2.8 + b.x) * 0.04;
+                b.healRing.scale.set(pulse, pulse, 1);
+                if (b.healRing.userData.ringMat) b.healRing.userData.ringMat.opacity = 0.20 + Math.sin(playSeconds * 3.1) * 0.08;
+                if (Math.random() < simDt * 3.2) {
+                  spawnSparks(b.x + (Math.random() - 0.5) * 0.55, b.y + 0.55, b.z + (Math.random() - 0.5) * 0.55, b.id === 'thermoFire' ? 0x7dd3fc : 0xffaa33, 1, 1.4, -1.8);
+                }
+              }
+            }
             if (lit && d < (b.id === 'thermoFire' ? 13.0 : 7.5)) nearHeat = true;
+            if (lit && d < hRad) {
+              player.nearCampfireHeal = true;
+              const radCapFire = R.getRadCappedMaxHp(player.maxHp, player.stats.rad);
+              if (player.stats.hp < radCapFire) {
+                player.stats.hp = Math.min(radCapFire, player.stats.hp + (b.id === 'thermoFire' ? 5.0 : 3.5) * simDt);
+              }
+              player.stats.warmth = Math.min(100, player.stats.warmth + 14 * simDt);
+              if (player.stats.bleeding && Math.random() < simDt * 0.08) player.stats.bleeding = false;
+            }
           } else {
             if (b.id === 'furnace' && d < 7.5) nearHeat = true;
             if (b.id === 'purifier' && d < 8.5) nearPurifier = true;
@@ -17023,8 +17880,10 @@
           sl.life -= dt;
           if (sl.life <= 0) { sl.mesh.visible = false; continue; }
           const t = sl.life / sl.maxLife;
-          sl.mat.opacity = t * 0.85;
-          sl.mesh.scale.setScalar((1.0 + (1 - t) * 0.28));
+          sl.mat.opacity = t * 0.90;
+          if (sl.coreMat) sl.coreMat.opacity = Math.min(1, t * 1.15);
+          sl.mesh.scale.setScalar((sl.baseScale || 1.0) * (1.0 + (1 - t) * 0.30));
+          sl.mesh.rotation.z = (sl.baseTiltZ || 0) + (1 - t) * (sl.rotVel || 0) * 0.14;
         }
         for (let i = 0; i < sparkPool.length; i++) {
           const sp = sparkPool[i];
@@ -17063,12 +17922,19 @@
           const tg = telegraphs[i];
           tg.timer -= simDt;
           const prog = 1 - Math.max(0, tg.timer / tg.maxTimer);
-          tg.mesh.scale.setScalar(0.35 + prog * 0.65);
+          if (tg.fill) {
+            tg.fill.scale.setScalar(0.10 + prog * 0.90);
+            if (tg.fillMat) tg.fillMat.opacity = 0.20 + prog * 0.36;
+          }
+          if (tg.outerMat) {
+            tg.outerMat.opacity = 0.58 + Math.sin(playSeconds * (12 + prog * 14)) * 0.30;
+          }
           if (tg.timer <= 0) {
             scene.remove(tg.mesh);
             telegraphs.splice(i, 1);
             if (tg.type === 'slam') {
               SFX.explode();
+              spawnSparks(tg.x, R.getTerrainHeight(tg.x, tg.z) + 0.4, tg.z, 0xff7b29, 14, 7.0, 12);
               if (Math.hypot(player.x - tg.x, player.z - tg.z) < tg.radius) damagePlayer(tg.dmg, '被 Boss 重擊震波擊中', { srcX: tg.x, srcZ: tg.z, parryable: false, fromBoss: true });
             } else if (tg.type === 'pool') {
               spawnHazardPool(tg.x, tg.z, tg.radius, 12, 7.0, tg.hazardType);
@@ -17286,10 +18152,10 @@
           W.cloudsGroup.position.set(player.x, 0, player.z);
           W.cloudsGroup.rotation.y += simDt * 0.0042;
           W.cloudMat.color.copy(cMid).lerp(cTop, 0.25);
-          W.cloudMat.opacity = phase.isNight ? 0.14 : 0.34;
+          W.cloudMat.opacity = phase.isNight ? 0.08 : 0.16;
           if (W.cloudLightMat) {
-            W.cloudLightMat.color.copy(cHor).lerp(new THREE.Color(0xe6dcc8), phase.isNight ? 0.08 : 0.28);
-            W.cloudLightMat.opacity = phase.isNight ? 0.08 : 0.26;
+            W.cloudLightMat.color.copy(cHor).lerp(new THREE.Color(0xe6dcc8), phase.isNight ? 0.06 : 0.22);
+            W.cloudLightMat.opacity = phase.isNight ? 0.05 : 0.12;
           }
         }
         if (W.dustMotes && W.dustMat) {
@@ -17451,6 +18317,14 @@
         updateCameraAndModels(dt, isMoving);
         updateInteractDetection();
         updateHUD(biome, phase, carryWeight, maxCarryWeight, dt);
+        if (SFX.updateAmbient) {
+          SFX.updateAmbient(R.computeAmbientAudioState({
+            weather: currentWeather,
+            isNight: phase.isNight,
+            inBossCombat: !!activeStage,
+            nearCampfire: !!player.nearCampfireHeal,
+          }), dt);
+        }
 
         minimapTimer -= dt;
         if (minimapTimer <= 0) {
@@ -17605,14 +18479,21 @@
         const wantsAds = !!(player.holdingGuard && rk && player.ownedGear[rk] && fsm.state !== R.COMBAT_STATE.RELOAD && fsm.state !== R.COMBAT_STATE.HEAL && !activeModal && !buildMode);
         player.adsRatio = damp(player.adsRatio, wantsAds ? 1 : 0, 12, dt);
         const adsFov = (rk && R.RANGED_WEAPONS[rk]) ? R.RANGED_WEAPONS[rk].adsFov : 50;
-        const targetFov = 70 - (70 - adsFov) * player.adsRatio;
+        cameraFovKick = damp(cameraFovKick, 0, 14, dt);
+        const targetFov = 70 - (70 - adsFov) * player.adsRatio + cameraFovKick;
         if (Math.abs(camera.fov - targetFov) > 0.08) {
           camera.fov = damp(camera.fov, targetFov, 14, dt);
           camera.updateProjectionMatrix();
         }
-
-        const shakeX = screenShake > 0 ? (Math.random() - 0.5) * screenShake * 0.4 : 0;
-        const shakeY = screenShake > 0 ? (Math.random() - 0.5) * screenShake * 0.4 : 0;
+        if (hitFlashAlpha > 0) {
+          hitFlashAlpha = Math.max(0, hitFlashAlpha - dt * 3.8);
+          const fxEl = $('hit-flash-fx');
+          if (fxEl) fxEl.style.opacity = hitFlashAlpha > 0.01 ? hitFlashAlpha.toFixed(2) : '0';
+        }
+        shakeDirX = damp(shakeDirX, 0, 16, dt);
+        shakeDirY = damp(shakeDirY, 0, 16, dt);
+        const shakeX = (screenShake > 0 ? (Math.random() - 0.5) * screenShake * 0.4 : 0) + shakeDirX;
+        const shakeY = (screenShake > 0 ? (Math.random() - 0.5) * screenShake * 0.4 : 0) + shakeDirY;
         const eyeH = player.crouching ? 1.12 : (fsm.state === R.COMBAT_STATE.DODGE ? 1.05 : 1.62);
         const held = getActiveHotbarItem();
         const heldMeta = held ? R.MC_ITEM_META[held.id] : null;
@@ -17729,6 +18610,19 @@
           if (u.tpTorch) {
             u.tpTorch.visible = isTorchHeld;
             if (isTorchHeld && u.tpFlame) u.tpFlame.scale.y = 0.88 + Math.sin(playSeconds * 16) * 0.16;
+          }
+          if (u.cosmetics) {
+            if (u.cosmetics.mantlePivot && u.cosmetics.mantlePivot.visible) {
+              u.cosmetics.mantlePivot.rotation.x = 0.12 + (isMoving ? Math.sin(player.walkPhase) * 0.14 + 0.16 : Math.sin(playSeconds * 2.2) * 0.04);
+            }
+            if (u.cosmetics.crownHalo && u.cosmetics.crownHalo.visible) {
+              u.cosmetics.crownHalo.rotation.z = playSeconds * 0.7;
+              u.cosmetics.crownHalo.position.y = 0.62 + Math.sin(playSeconds * 2.8) * 0.035;
+            }
+            if (u.cosmetics.auraRing && u.cosmetics.auraRing.visible) {
+              const ap = 1.0 + Math.sin(playSeconds * 3.0) * 0.06;
+              u.cosmetics.auraRing.scale.set(ap, ap, 1);
+            }
           }
           if (u.quiverGroup) u.quiverGroup.visible = isCrossbow;
           if (u.tpTool) u.tpTool.visible = false;
@@ -18053,6 +18947,7 @@
           if (player.adrenalineTimer > 0) chips.push('<span class="status-chip shock">腎上腺 ' + player.adrenalineTimer.toFixed(0) + 's</span>');
           if (player.perfectCritTimer > 0) chips.push('<span class="status-chip crit">★必爆 ' + player.perfectCritTimer.toFixed(1) + 's</span>');
           if (player.hotTimer > 0) chips.push('<span class="status-chip hot">持續回血 ' + player.hotTimer.toFixed(0) + 's</span>');
+          if (player.nearCampfireHeal) chips.push('<span class="status-chip hot">🔥 營火休憩</span>');
           const sig = chips.join('');
           if (stripEl.dataset.sig !== sig) { stripEl.dataset.sig = sig; stripEl.innerHTML = sig; }
         }
@@ -18097,7 +18992,19 @@
         $('hud-phase').textContent = (phase.isNight && R.isHordeNight(day)) ? '屍潮黑夜' : phase.label;
         const wthEl = $('hud-weather');
         if (wthEl) wthEl.textContent = (R.WEATHER_DEFS[currentWeather] || R.WEATHER_DEFS.clear).label;
-        $('hud-cleared').textContent = countClearedStages() + '/10';
+        const clearedNow = countClearedStages();
+        const effPurif = getEffectivePurifiedCount();
+        $('hud-cleared').textContent = clearedNow + '/10';
+        const pBadge = $('hud-purif-badge');
+        if (pBadge) {
+          const rw = R.computePurificationRewards(effPurif);
+          const active = effPurif > 0 && rw.cosmetic.icon;
+          pBadge.classList.toggle('active', !!active);
+          if (active) {
+            pBadge.textContent = rw.cosmetic.icon + ' +' + Math.round((rw.atkMult - 1) * 100) + '%';
+            pBadge.title = rw.cosmetic.label + ' · 攻擊 +' + Math.round((rw.atkMult - 1) * 100) + '% · 移速 +' + Math.round((rw.moveMult - 1) * 100) + '% · 護甲 +' + rw.armorBonus;
+          }
+        }
         const batEl = $('hud-battery');
         if (batEl) batEl.textContent = Math.round(player.battery) + '%';
 
@@ -18200,13 +19107,18 @@
             if (show) shownTargets.push({ e: e, d: d });
           }
           shownTargets.sort(function (a, b) { return a.d - b.d; });
+          const hudExclRects = [];
+          ['.minimap-box', '.stats-cluster', '.bottom-dock', '.top-right-stack'].forEach(function (sel) {
+            const el = document.querySelector(sel);
+            if (el) hudExclRects.push(el.getBoundingClientRect());
+          });
           for (let i = 0; i < enemyBarPool.length; i++) {
             const slot = enemyBarPool[i];
             const entry = shownTargets[i];
             if (!entry) { slot.wrap.style.display = 'none'; continue; }
             const e = entry.e;
             const sc = projectToScreen(e.x, e.y + (e.kind === 'dummy' ? 2.2 : 2.15), e.z);
-            if (!sc || sc.x < 40 || sc.x > window.innerWidth - 40 || sc.y < 40 || sc.y > window.innerHeight - 60) {
+            if (!sc || sc.x < 40 || sc.x > window.innerWidth - 40 || sc.y < 40 || sc.y > window.innerHeight - 60 || R.isPointInHudExclusionRect(sc.x, sc.y, hudExclRects, 22)) {
               slot.wrap.style.display = 'none'; continue;
             }
             slot.wrap.style.display = 'block';
@@ -18324,10 +19236,10 @@
           const dist = Math.round(Math.hypot(dx, dz));
           const targetYaw = Math.atan2(-dx, -dz);
           let rel = ((targetYaw - player.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-          const pct = R.clamp(50 - (rel / (Math.PI * 0.7)) * 45, 6, 94);
+          const pct = R.clamp(50 - (rel / (Math.PI * 0.7)) * 45, 18, 82);
           $('compass-pin').style.left = pct.toFixed(1) + '%';
           $('compass-pin').textContent = '▲ 關卡' + nextSt.id;
-          $('compass-dist').textContent = '關卡' + nextSt.id + ' · ' + dist + 'm';
+          $('compass-dist').textContent = dist + 'm';
         } else {
           $('compass-pin').style.left = '50%';
           $('compass-pin').textContent = '★ 全十域淨化';
@@ -18357,7 +19269,7 @@
         if (!tut.skipped && !tut.completed) {
           const ev = R.evaluateTutorialStep(tut.stepIdx, tut);
           const stepObj = R.TUTORIAL_STEPS[tut.stepIdx];
-          $('tut-step-tag').textContent = '強制教學 ' + (tut.stepIdx + 1) + ' / ' + R.TUTORIAL_STEPS.length;
+          $('tut-step-tag').textContent = '教學 ' + (tut.stepIdx + 1) + '/' + R.TUTORIAL_STEPS.length;
           $('tut-mini-step').textContent = '(' + (tut.stepIdx + 1) + '/' + R.TUTORIAL_STEPS.length + ')';
           $('tut-check').textContent = ev.done ? '✓' : String(tut.stepIdx + 1);
           $('tut-title').textContent = R.formatKeyHintText(stepObj.title, keybinds);
