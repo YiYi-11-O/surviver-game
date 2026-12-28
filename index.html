@@ -44,6 +44,13 @@
 
     #game-canvas {
       position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair;
+      filter: contrast(1.07) saturate(0.76) brightness(1.03);
+    }
+    #film-grain {
+      position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: 0.042;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+      background-size: 160px 160px;
+      mix-blend-mode: overlay;
     }
     body[data-locked="true"] #game-canvas,
     body[data-state="playing"][data-modal="none"][data-cursor-hidden="true"] #game-canvas { cursor: none; }
@@ -63,6 +70,63 @@
       transition: opacity 0.55s ease;
     }
     #sleep-fade.active { opacity: 1; }
+
+    /* Pre-Apocalypse Opening Cinematic */
+    #intro-cutscene {
+      position: fixed; inset: 0; z-index: 60; background: #05070a;
+      display: none; opacity: 0; pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+    #intro-cutscene.visible { display: block; pointer-events: auto; }
+    #intro-cutscene.active { opacity: 1; }
+    #intro-cutscene::before,
+    #intro-cutscene::after {
+      content: ""; position: absolute; left: 0; right: 0; height: 8.5vh; max-height: 76px;
+      background: #040507; pointer-events: none; z-index: 2;
+      box-shadow: 0 0 28px rgba(0, 0, 0, 0.85);
+    }
+    #intro-cutscene::before { top: 0; }
+    #intro-cutscene::after { bottom: 0; }
+    #intro-canvas { width: 100%; height: 100%; display: block; }
+    .intro-hud-top {
+      position: absolute; top: max(14px, env(safe-area-inset-top));
+      left: max(18px, env(safe-area-inset-left)); right: max(18px, env(safe-area-inset-right));
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      pointer-events: none; z-index: 4;
+    }
+    .intro-kicker {
+      font-size: 12px; font-weight: 800; letter-spacing: 0.24em;
+      color: rgba(255, 214, 158, 0.82); text-transform: uppercase;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+    }
+    #btn-intro-skip {
+      pointer-events: auto; padding: 7px 16px; border-radius: 999px;
+      background: rgba(14, 21, 27, 0.84); border: 1.5px solid rgba(224, 179, 118, 0.58);
+      color: #f7ebd2; font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em;
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+    #btn-intro-skip:hover { background: rgba(224, 179, 118, 0.26); transform: translateY(-1px); }
+    #btn-intro-skip:active { transform: translateY(1px); }
+    .intro-caption-wrap {
+      position: absolute; left: 20px; right: 20px;
+      bottom: calc(max(18px, env(safe-area-inset-bottom)) + 12px);
+      display: flex; justify-content: center; pointer-events: none; z-index: 4;
+    }
+    #intro-caption {
+      margin: 0; font-family: var(--font-display);
+      font-size: clamp(19px, 3.2vw, 31px); font-weight: 900;
+      letter-spacing: 0.18em; color: #fff6e4; text-align: center;
+      text-shadow: 0 0 24px rgba(245, 112, 36, 0.55), 0 3px 18px rgba(0, 0, 0, 0.96);
+      transition: opacity 0.28s ease;
+    }
+    .intro-progress-track {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+      background: rgba(255, 255, 255, 0.12); pointer-events: none;
+    }
+    #intro-progress-fill {
+      width: 0%; height: 100%;
+      background: linear-gradient(90deg, #d97706, #f59e0b, #fde68a);
+    }
 
     /* HUD Wrapper */
     #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
@@ -126,6 +190,7 @@
       height: 11px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden;
     }
     .boss-fill {
+      position: relative; z-index: 2;
       height: 100%; width: 100%; transform-origin: left center;
       background: linear-gradient(90deg, #eb5e65, #f09c4a);
       transition: transform 0.12s ease-out;
@@ -138,7 +203,7 @@
       display: flex; flex-direction: column; gap: 5px; pointer-events: none;
     }
     .stat-row {
-      display: grid; grid-template-columns: 38px 1fr 48px; align-items: center; gap: 6px;
+      display: grid; grid-template-columns: 34px 1fr minmax(52px, auto); align-items: center; gap: 6px;
       font-size: 11px; font-weight: 800;
     }
     .stat-label { color: var(--ink-muted); white-space: nowrap; }
@@ -146,6 +211,7 @@
       height: 7px; background: rgba(255, 255, 255, 0.12); border-radius: 999px; overflow: hidden;
     }
     .stat-fill {
+      position: relative; z-index: 2;
       height: 100%; width: 100%; border-radius: 999px; transform-origin: left center;
       transition: transform 0.16s ease-out;
     }
@@ -155,7 +221,7 @@
     .fill-stamina { background: linear-gradient(90deg, #c7a22c, #f5dc73); }
     .fill-warmth { background: linear-gradient(90deg, #4da8e0, #f59c42); }
     .fill-rad { background: linear-gradient(90deg, #74b816, #d8f542); }
-    .stat-val { text-align: right; font-size: 11px; color: var(--ink); }
+    .stat-val { text-align: right; font-size: 11px; color: var(--ink); white-space: nowrap; }
     .stat-row.danger .stat-label, .stat-row.danger .stat-val { color: #ff858c; }
 
     .status-meta-line {
@@ -824,17 +890,17 @@
     /* 4-Layer Compound Player HP Track */
     .hp-compound-track { position: relative; overflow: hidden; background: rgba(16,12,12,0.88); }
     .hp-ghost-fill {
-      position: absolute; inset: 0; transform-origin: left center;
+      position: absolute; inset: 0; z-index: 1; transform-origin: left center;
       background: linear-gradient(90deg, #f3e4b8, #ffffff); opacity: 0.85;
-      transition: none;
+      transform: scaleX(1); transition: none;
     }
     .hp-shield-fill {
-      position: absolute; inset: 0; transform-origin: left center;
-      background: linear-gradient(90deg, rgba(56,189,248,0.85), rgba(125,211,252,0.95));
+      position: absolute; left: 0; right: 0; bottom: 0; height: 42%; z-index: 3; transform-origin: left center;
+      background: linear-gradient(90deg, rgba(56,189,248,0.88), rgba(125,211,252,0.95));
       pointer-events: none;
     }
     .hp-radcap-mask {
-      position: absolute; top: 0; bottom: 0; right: 0; width: 0%;
+      position: absolute; inset: 0; z-index: 4; width: 100%; transform-origin: right center; transform: scaleX(0);
       background: repeating-linear-gradient(135deg, rgba(72,48,88,0.94) 0 5px, rgba(54,84,42,0.94) 5px 10px);
       border-left: 1.5px solid #a855f7; pointer-events: none;
     }
@@ -845,7 +911,7 @@
       display: inline-flex; align-items: center; gap: 2px; padding: 1px 5px; border-radius: 4px;
       background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.45); color: #7dd3fc; font-size: 10px;
     }
-    .osp-badge.cooldown { opacity: 0.48; border-color: rgba(148,163,184,0.3); color: #94a3b8; }
+    .osp-badge.cd, .osp-badge.cooldown { opacity: 0.48; border-color: rgba(148,163,184,0.3); color: #94a3b8; }
     .hp-src-tag {
       padding: 1px 4px; border-radius: 3px; background: rgba(239,68,68,0.22);
       border: 1px solid rgba(239,68,68,0.5); color: #fca5a5; font-size: 10px;
@@ -858,11 +924,21 @@
       background: rgba(12,14,16,0.85); border: 1px solid rgba(255,255,255,0.18);
       font-size: 10px; font-weight: 800; color: #f5efe6;
     }
+    .status-chip.burn { border-color: rgba(249,115,22,0.72); color: #fdba74; }
+    .status-chip.bleed { border-color: rgba(239,68,68,0.75); color: #fca5a5; }
+    .status-chip.poison { border-color: rgba(132,204,22,0.72); color: #bef264; }
+    .status-chip.shock { border-color: rgba(56,189,248,0.75); color: #7dd3fc; }
+    .status-chip.crit { border-color: rgba(250,204,21,0.78); color: #fde047; }
+    .status-chip.hot { border-color: rgba(74,222,128,0.72); color: #86efac; }
+    .status-chip.frost { border-color: rgba(125,211,252,0.75); color: #bae6fd; }
+    .status-chip.rad { border-color: rgba(163,230,53,0.72); color: #d9f99d; }
+    .status-chip.wet { border-color: rgba(96,165,250,0.72); color: #bfdbfe; }
+    .status-chip.stun { border-color: rgba(251,191,36,0.78); color: #fde68a; }
 
     /* Upgraded Boss HUD: Ghost HP, Shield, Phase Ticks, Poise & Attack Telegraph Warning */
     .boss-track { position: relative; overflow: hidden; }
     .boss-ghost-fill {
-      position: absolute; inset: 0; transform-origin: left center;
+      position: absolute; inset: 0; z-index: 1; transform-origin: left center;
       background: rgba(255,246,214,0.82);
     }
     .boss-shield-track {
@@ -874,7 +950,7 @@
       width: 100%; height: 100%; transform-origin: left center;
       background: linear-gradient(90deg, #0284c7, #38bdf8);
     }
-    .boss-phase-ticks { position: absolute; inset: 0; pointer-events: none; }
+    .boss-phase-ticks { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
     .boss-phase-tick {
       position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(10,12,14,0.88);
     }
@@ -978,12 +1054,16 @@
       position: relative; height: 6px; border-radius: 3px; background: rgba(12,14,16,0.88);
       border: 1px solid rgba(255,255,255,0.18); overflow: hidden;
     }
-    .enemy-bar-hp-ghost { position: absolute; inset: 0; background: #fff3c4; transform-origin: left; }
-    .enemy-bar-hp-fill { position: absolute; inset: 0; background: #dc2626; transform-origin: left; }
+    .enemy-bar-hp-ghost, .enemy-bar-ghost { position: absolute; inset: 0; z-index: 1; background: #fff3c4; transform-origin: left; }
+    .enemy-bar-hp-fill, .enemy-bar-fill { position: absolute; inset: 0; z-index: 2; background: #dc2626; transform-origin: left; }
     .enemy-bar-poise {
       height: 3.5px; margin-top: 2px; border-radius: 2px; background: rgba(16,14,10,0.85); overflow: hidden;
     }
     .enemy-bar-poise-fill { width: 100%; height: 100%; background: #f59e0b; transform-origin: left; transform: scaleX(0); }
+    .enemy-bar-stagger {
+      display: none; text-align: center; font-size: 9.5px; font-weight: 900;
+      color: #fde047; text-shadow: 0 1px 2px #000; margin-top: 1px; white-space: nowrap;
+    }
     .enemy-bar-meta {
       display: flex; justify-content: center; gap: 3px; margin-top: 2px; font-size: 10px; font-weight: 900;
     }
@@ -1198,7 +1278,7 @@
       background: rgba(14, 17, 16, 0.78);
     }
     body[data-device="mobile"] .stat-row {
-      grid-template-columns: 28px 1fr 40px;
+      grid-template-columns: 28px 1fr minmax(42px, auto);
       gap: 4px;
       font-size: 10px;
     }
@@ -1478,9 +1558,25 @@
 </head>
 <body data-state="title" data-view="first" data-locked="false">
   <canvas id="game-canvas" data-testid="game-canvas" aria-label="末世荒原 3D 開放世界畫面"></canvas>
+  <div id="film-grain" aria-hidden="true"></div>
   <div id="vignette" aria-hidden="true"></div>
   <div id="hit-flash-fx" aria-hidden="true"></div>
-  <div id="sleep-fade" aria-live="polite">夜幕低垂，在營地裡短暫休整至天明…</div>
+  <div id="sleep-fade" aria-live="polite" aria-hidden="true">夜幕低垂，在營地裡短暫休整至天明…</div>
+
+  <!-- Pre-Apocalypse Opening Cinematic -->
+  <section id="intro-cutscene" role="dialog" aria-modal="true" aria-label="世界末日前序章動畫" aria-hidden="true">
+    <canvas id="intro-canvas" aria-hidden="true"></canvas>
+    <div class="intro-hud-top">
+      <span class="intro-kicker">序章</span>
+      <button id="btn-intro-skip" type="button">跳過</button>
+    </div>
+    <div class="intro-caption-wrap">
+      <p id="intro-caption">末日前最後一個黃昏</p>
+    </div>
+    <div class="intro-progress-track" aria-hidden="true">
+      <div id="intro-progress-fill"></div>
+    </div>
+  </section>
 
   <!-- Title Screen (Gritty Post-Apocalyptic Survival Emblem + Layer 1 Keycaps) -->
   <section id="title-screen" aria-label="開始畫面">
@@ -1720,7 +1816,7 @@
     </aside>
 
     <!-- Bottom-Right Live Terrain & Threat Minimap -->
-    <aside class="minimap-box" aria-label="即時地形與怪物雷達小地圖">
+    <aside id="minimap-box" class="minimap-box" aria-label="即時地形與怪物雷達小地圖">
       <canvas id="minimap-canvas" width="168" height="168" title="點擊或按地圖鍵開啟完整地形地圖"></canvas>
       <div class="minimap-caption">
         <span id="minimap-terrain">避難所平地</span>
@@ -1798,7 +1894,7 @@
               <span><strong style="color:#38bdf8;">✓ 已淨化前哨</strong></span>
               <span><strong style="color:#f85149;">● 道路/野生怪物</strong></span>
               <span><strong style="color:#f6d55c;">◆ 野生獵物/搜刮車</strong></span>
-              <span><strong style="color:#4b8cb0;">■ 河谷水域</strong> · <strong style="color:#9ca3af;">━ 荒原公路</strong></span>
+              <span><strong style="color:#4b8cb0;">■ 河谷水域</strong></span>
             </div>
           </div>
           <div class="map-sidebar" id="map-stage-list"></div>
@@ -1952,6 +2048,15 @@
           </div>
         </div>
         <div class="settings-group">
+          <h3>畫面品質（目前生效：<span id="gfx-quality-label">平衡</span>）</h3>
+          <div class="diff-row" style="justify-content:flex-start;margin-bottom:4px;flex-wrap:wrap;">
+            <button id="btn-gfx-auto" class="diff-btn active" type="button" data-gfx="auto">自動</button>
+            <button id="btn-gfx-low" class="diff-btn" type="button" data-gfx="low">流暢</button>
+            <button id="btn-gfx-balanced" class="diff-btn" type="button" data-gfx="balanced">平衡</button>
+            <button id="btn-gfx-cinematic" class="diff-btn" type="button" data-gfx="cinematic">電影級</button>
+          </div>
+        </div>
+        <div class="settings-group">
           <h3>生存難度與死亡懲罰模式</h3>
           <div class="diff-row" style="justify-content:flex-start;margin-bottom:4px;">
             <button id="btn-set-diff-standard" class="diff-btn active" type="button" data-diff="standard">標準末世（70% HP 重生、保留物資）</button>
@@ -1999,9 +2104,9 @@
             </div>
             <div class="creator-sublabel">時間控制</div>
             <div class="creator-tp-grid">
-              <button class="creator-btn" type="button" data-cm-time="0.08">清晨</button>
+              <button class="creator-btn" type="button" data-cm-time="0.03">清晨</button>
               <button class="creator-btn" type="button" data-cm-time="0.25">正午</button>
-              <button class="creator-btn" type="button" data-cm-time="0.58">黃昏</button>
+              <button class="creator-btn" type="button" data-cm-time="0.47">黃昏</button>
               <button class="creator-btn" type="button" data-cm-time="0.76">黑夜</button>
             </div>
             <div class="creator-sublabel">瞬移至避難所或 10 大關卡</div>
@@ -2234,16 +2339,8 @@
         { id: 'rift', tier: 5, name: 'T5 焦土玄武裂谷', color: '#472c24', beacon: '#ef4444', radRate: 2.8, coldRate: -1.5 },
       ];
 
-      // Radiating Wasteland Road Segments connecting Shelter to major routes
-      const ROAD_SEGMENTS = [
-        { ax: 0, az: 0, bx: 76, bz: -54 },     // Shelter -> Stage 1 (NE Highway)
-        { ax: 76, az: -54, bx: 146, bz: -92 }, // Stage 1 -> Stage 2
-        { ax: 0, az: 0, bx: 138, bz: 58 },     // Shelter -> Stage 3 (SE River Road)
-        { ax: 0, az: 0, bx: -22, bz: 158 },    // Shelter -> Stage 5 (South Overpass Road)
-        { ax: -22, az: 158, bx: -118, bz: 132 }, // Stage 5 -> Stage 6
-        { ax: 0, az: 0, bx: -158, bz: -76 },   // Shelter -> Stage 8 (NW Mountain Pass)
-        { ax: 0, az: 0, bx: 0, bz: -196 },     // Shelter -> Stage 10 (North Rift Highway)
-      ];
+      // Radiating boss-connecting highways removed so the wasteland stays fully open & exploratory
+      const ROAD_SEGMENTS = [];
 
       // Roaming Wild Road & Wilderness Monster Archetypes (Hardcore tuned)
       const WILD_MONSTER_DEFS = [
@@ -2824,12 +2921,182 @@
         return _rawBiomeAt(x, z);
       }
 
+      const DAY_PHASE_SECONDS = 480;   // Fixed 8 minutes daytime
+      const NIGHT_PHASE_SECONDS = 480; // Fixed 8 minutes nighttime
+      const DAY_CYCLE_SECONDS = DAY_PHASE_SECONDS + NIGHT_PHASE_SECONDS; // 960s (16 min total)
+      // Realistic grounded human jump (~0.65m peak, ~0.45s hang time; sprained ~0.41m)
+      const PLAYER_JUMP_VEL = 5.8;
+      const PLAYER_JUMP_VEL_SPRAINED = 4.6;
+      const PLAYER_GRAVITY = 26;
+      const SHOCKWAVE_CLEAR_H = 0.36;
+
+      // Pre-apocalypse opening cutscene timing (10.5s across 4 scenes)
+      const INTRO_DURATION_SEC = 10.5;
+      function getIntroSceneState(elapsed) {
+        const t = Math.max(0, Number(elapsed) || 0);
+        const progress = clamp(t / INTRO_DURATION_SEC, 0, 1);
+        const done = t >= INTRO_DURATION_SEC;
+        let sceneIdx = 0, localT = 0, caption = '末日前最後一個黃昏';
+        if (t < 2.8) {
+          sceneIdx = 0; localT = t / 2.8; caption = '末日前最後一個黃昏';
+        } else if (t < 5.6) {
+          sceneIdx = 1; localT = (t - 2.8) / 2.8; caption = '天際裂開，訊號相繼中斷';
+        } else if (t < 8.2) {
+          sceneIdx = 2; localT = (t - 5.6) / 2.6; caption = '文明在火光中陷入寂靜';
+        } else {
+          sceneIdx = 3; localT = clamp((t - 8.2) / 2.3, 0, 1); caption = '而你，在北境廢土醒來';
+        }
+        const captionAlpha = Math.min(1, localT / 0.14, (1 - localT) / 0.14);
+        const impactAge = t - 5.6;
+        // Pre-impact rising rumble shake as meteor swarm plunges down
+        const preShake = (t > 2.8 && t < 5.6) ? Math.pow((t - 2.8) / 2.8, 2.2) * 7.5 : 0;
+        const impactShake = (impactAge >= 0 && impactAge < 1.85) ? Math.pow(1 - impactAge / 1.85, 1.5) * 22 : 0;
+        const shake = Math.max(preShake, impactShake);
+        // Blinding detonation flash + secondary thermal pulse
+        const mainFlash = (impactAge >= 0 && impactAge < 1.15) ? Math.pow(1 - impactAge / 1.15, 2.1) * 0.96 : 0;
+        const secondaryPulse = (impactAge >= 0.42 && impactAge < 1.05) ? Math.sin(((impactAge - 0.42) / 0.63) * Math.PI) * 0.28 : 0;
+        const flashAlpha = clamp(mainFlash + secondaryPulse, 0, 0.98);
+        // Sudden camera zoom punch on impact
+        const zoomPunch = (impactAge >= 0 && impactAge < 1.6) ? Math.pow(1 - impactAge / 1.6, 2.0) * 0.11 : 0;
+        // EMP signal glitch bursts during sky tear (2.9s - 5.55s)
+        const glitchAmt = (t > 2.95 && t < 5.58) ? clamp(((t - 2.95) / 2.6) * 0.85, 0, 0.9) : (impactAge >= 0 && impactAge < 0.38 ? 0.95 : 0);
+        // Eyelid awakening aperture in final scene
+        const blinkOpen = t >= 8.2 ? clamp((t - 8.2) / 1.05, 0, 1) : 1;
+        const fadeOut = t > INTRO_DURATION_SEC - 0.72 ? clamp((t - (INTRO_DURATION_SEC - 0.72)) / 0.72, 0, 1) : 0;
+        return {
+          done: done,
+          progress: progress,
+          sceneIdx: sceneIdx,
+          sceneT: clamp(localT, 0, 1),
+          caption: caption,
+          captionAlpha: clamp(captionAlpha, 0, 1),
+          flashAlpha: flashAlpha,
+          shake: shake,
+          zoomPunch: zoomPunch,
+          glitchAmt: glitchAmt,
+          blinkOpen: blinkOpen,
+          fadeOut: fadeOut,
+        };
+      }
+
+      // Dynamic water surface response to weather choppiness and day/night lighting
+      function computeWaterVisualProfile(opts) {
+        const o = opts || {};
+        const w = o.weather || 'clear';
+        const dark = clamp(Number(o.darkFactor) || 0, 0, 1);
+        const t = Number(o.time) || 0;
+        const stormy = (w === 'rain' || w === 'acidRain' || w === 'blizzard' || w === 'sandstorm');
+        const speedMult = w === 'blizzard' ? 1.55 : (stormy ? 1.38 : 1.0);
+        const chop = w === 'blizzard' ? 1.45 : (stormy ? 1.32 : 1.0);
+        return {
+          speedMult: speedMult,
+          bumpScale: 0.16 * chop,
+          normalScale: 0.70 * chop,
+          swellAmp: 0.042 * chop,
+          envMapIntensity: 1.72 * (1 - dark * 0.56),
+          detailOpacity: (0.34 + Math.sin(t * 1.9) * 0.05) * (stormy ? 1.24 : 1.0) * (1 - dark * 0.62),
+        };
+      }
+
+      // Grounded Graphics Quality Presets, Adaptive Hysteresis & Storm Lightning Scheduler
+      const QUALITY_ORDER = ['low', 'balanced', 'cinematic'];
+      const QUALITY_PRESETS = {
+        low: {
+          id: 'low', label: '流暢', fogCards: 4, dustScale: 0.45,
+          decalMax: 20, shellMax: 8, rainRippleRate: 3, smokeRate: 0.45,
+          filmGrain: false, flashlightConeOpacity: 0.042, swayScale: 0.55,
+        },
+        balanced: {
+          id: 'balanced', label: '平衡', fogCards: 8, dustScale: 1.0,
+          decalMax: 48, shellMax: 18, rainRippleRate: 8, smokeRate: 1.0,
+          filmGrain: true, flashlightConeOpacity: 0.064, swayScale: 1.0,
+        },
+        cinematic: {
+          id: 'cinematic', label: '電影級', fogCards: 14, dustScale: 1.45,
+          decalMax: 80, shellMax: 30, rainRippleRate: 14, smokeRate: 1.5,
+          filmGrain: true, flashlightConeOpacity: 0.084, swayScale: 1.35,
+        },
+      };
+
+      function resolveGraphicsQuality(pref, opts) {
+        const p = (pref === 'low' || pref === 'balanced' || pref === 'cinematic') ? pref : 'auto';
+        if (p !== 'auto') return QUALITY_PRESETS[p];
+        const o = opts || {};
+        if (o.isSoftwareGl) return QUALITY_PRESETS.low;
+        if (o.isMobile && (o.dpr || 1) <= 1.5) return QUALITY_PRESETS.low;
+        return QUALITY_PRESETS.balanced;
+      }
+
+      function stepQualityHysteresis(state, frameMs, dt) {
+        const st = state || { emaMs: 16.7, slowSec: 0, tierIdx: 1 };
+        const ms = clamp(Number(frameMs) || 16.7, 4, 250);
+        const stepDt = clamp(Number(dt) || 0, 0, 0.25);
+        st.emaMs = st.emaMs * 0.92 + ms * 0.08;
+        let downgraded = false;
+        if (st.emaMs > 34 && st.tierIdx > 0) {
+          st.slowSec += stepDt;
+          if (st.slowSec >= 4.0) {
+            st.tierIdx -= 1;
+            st.slowSec = 0;
+            downgraded = true;
+          }
+        } else {
+          st.slowSec = Math.max(0, st.slowSec - stepDt * 0.6);
+        }
+        return {
+          emaMs: st.emaMs,
+          slowSec: st.slowSec,
+          tierIdx: st.tierIdx,
+          tierId: QUALITY_ORDER[st.tierIdx] || 'balanced',
+          downgraded: downgraded,
+        };
+      }
+
+      function stepLightningState(state, weather, darkFactor, dt, randVal) {
+        const st = state || { cooldown: 9.0, flash: 0, thunderDelay: -1 };
+        const stepDt = clamp(Number(dt) || 0, 0, 0.25);
+        const r = typeof randVal === 'number' ? randVal : Math.random();
+        const stormy = (weather === 'rain' || weather === 'acidRain' || (weather === 'blizzard' && darkFactor > 0.35));
+        let shouldThunder = false;
+
+        if (st.flash > 0) st.flash = Math.max(0, st.flash - stepDt * 4.8);
+        if (st.thunderDelay >= 0) {
+          st.thunderDelay -= stepDt;
+          if (st.thunderDelay <= 0) {
+            st.thunderDelay = -1;
+            shouldThunder = true;
+          }
+        }
+        if (stormy) {
+          st.cooldown -= stepDt;
+          if (st.cooldown <= 0) {
+            st.flash = 0.65 + r * 0.35;
+            st.thunderDelay = 0.45 + r * 1.1;
+            st.cooldown = 7.5 + r * 11.5;
+          }
+        } else {
+          st.cooldown = Math.max(st.cooldown, 6.0);
+        }
+        return {
+          cooldown: st.cooldown,
+          flash: st.flash,
+          thunderDelay: st.thunderDelay,
+          shouldThunder: shouldThunder,
+        };
+      }
+
+      function nextRingIndex(curIdx, maxCount) {
+        const cap = Math.max(1, Math.floor(Number(maxCount) || 1));
+        return ((Math.floor(Number(curIdx) || 0) % cap) + cap) % cap;
+      }
+
       function getDayPhase(timeOfDay) {
         const t = ((timeOfDay % 1) + 1) % 1;
-        if (t < 0.56) return { id: 'day', label: '荒原白晝', isNight: false, canSleep: false };
-        if (t < 0.70) return { id: 'dusk', label: '赤紅黃昏', isNight: false, canSleep: true };
-        if (t < 0.92) return { id: 'night', label: '危險黑夜', isNight: true, canSleep: true };
-        return { id: 'dawn', label: '微亮黎明', isNight: false, canSleep: false };
+        // Fixed 8-min day half [0.00, 0.50) and 8-min night half [0.50, 1.00)
+        if (t < 0.06) return { id: 'dawn', label: '微亮黎明', isNight: false, canSleep: false };
+        if (t < 0.44) return { id: 'day', label: '荒原白晝', isNight: false, canSleep: false };
+        if (t < 0.50) return { id: 'dusk', label: '赤紅黃昏', isNight: false, canSleep: true };
+        return { id: 'night', label: '危險黑夜', isNight: true, canSleep: true };
       }
 
       // Non-boss monsters (wild predators, stage guards, horde raiders) only emerge at night; Bosses stay active day & night.
@@ -4989,17 +5256,8 @@
           placedStages.push(st);
         }
 
-        // 4. Reconnect highway roads from random (SPAWN_X, SPAWN_Z) to key stage corridors
+        // 4. Keep boss-connecting highway roads disabled across all world seeds
         ROAD_SEGMENTS.length = 0;
-        ROAD_SEGMENTS.push(
-          { ax: SPAWN_X, az: SPAWN_Z, bx: STAGE_DEFS[0].x, bz: STAGE_DEFS[0].z },
-          { ax: STAGE_DEFS[0].x, az: STAGE_DEFS[0].z, bx: STAGE_DEFS[1].x, bz: STAGE_DEFS[1].z },
-          { ax: SPAWN_X, az: SPAWN_Z, bx: STAGE_DEFS[2].x, bz: STAGE_DEFS[2].z },
-          { ax: SPAWN_X, az: SPAWN_Z, bx: STAGE_DEFS[4].x, bz: STAGE_DEFS[4].z },
-          { ax: STAGE_DEFS[4].x, az: STAGE_DEFS[4].z, bx: STAGE_DEFS[5].x, bz: STAGE_DEFS[5].z },
-          { ax: SPAWN_X, az: SPAWN_Z, bx: STAGE_DEFS[7].x, bz: STAGE_DEFS[7].z },
-          { ax: SPAWN_X, az: SPAWN_Z, bx: STAGE_DEFS[9].x, bz: STAGE_DEFS[9].z }
-        );
 
         // Helper for safe world prop scatter avoiding spawn safe zone, water & boss arenas
         function pickSafePoint(targetBiome, minD, maxD, extraPad, allowWet) {
@@ -5685,7 +5943,23 @@
         getTerrainHeight: getTerrainHeight,
         getTerrainType: getTerrainType,
         getBiomeAt: getBiomeAt,
+        INTRO_DURATION_SEC: INTRO_DURATION_SEC,
+        getIntroSceneState: getIntroSceneState,
+        DAY_PHASE_SECONDS: DAY_PHASE_SECONDS,
+        NIGHT_PHASE_SECONDS: NIGHT_PHASE_SECONDS,
+        DAY_CYCLE_SECONDS: DAY_CYCLE_SECONDS,
+        PLAYER_JUMP_VEL: PLAYER_JUMP_VEL,
+        PLAYER_JUMP_VEL_SPRAINED: PLAYER_JUMP_VEL_SPRAINED,
+        PLAYER_GRAVITY: PLAYER_GRAVITY,
+        SHOCKWAVE_CLEAR_H: SHOCKWAVE_CLEAR_H,
         getDayPhase: getDayPhase,
+        computeWaterVisualProfile: computeWaterVisualProfile,
+        QUALITY_ORDER: QUALITY_ORDER,
+        QUALITY_PRESETS: QUALITY_PRESETS,
+        resolveGraphicsQuality: resolveGraphicsQuality,
+        stepQualityHysteresis: stepQualityHysteresis,
+        stepLightningState: stepLightningState,
+        nextRingIndex: nextRingIndex,
         areNightMonstersActive: areNightMonstersActive,
         isEnemyActiveAtTime: isEnemyActiveAtTime,
         isHordeNight: isHordeNight,
@@ -5894,6 +6168,35 @@
             tone('sawtooth', 140, 38, 0.58, 0.30, 0);
             tone('triangle', 98, 42, 0.68, 0.24, 0.06);
             tone('sine', 440, 180, 0.42, 0.16, 0.12);
+          },
+          introSiren: function () {
+            tone('triangle', 460, 690, 0.62, 0.09, 0);
+            tone('triangle', 690, 440, 0.68, 0.08, 0.62);
+            tone('sine', 120, 92, 0.85, 0.10, 0);
+          },
+          introMeteorWhoosh: function () {
+            noise(1.55, 900, 0.18, 0);
+            tone('sawtooth', 620, 88, 1.55, 0.16, 0);
+            tone('sine', 96, 44, 1.75, 0.24, 0.15);
+            noise(0.95, 2200, 0.13, 0.65);
+          },
+          introCataclysm: function () {
+            noise(1.4, 180, 0.42, 0);
+            noise(0.85, 620, 0.26, 0.04);
+            tone('sawtooth', 125, 28, 1.15, 0.38, 0);
+            tone('triangle', 84, 24, 1.45, 0.34, 0.02);
+            tone('sine', 58, 22, 1.8, 0.36, 0.05);
+            tone('sine', 1480, 210, 0.48, 0.14, 0.01);
+          },
+          introHeartbeat: function () {
+            tone('sine', 66, 36, 0.16, 0.24, 0);
+            tone('sine', 58, 32, 0.18, 0.18, 0.24);
+          },
+          thunder: function (vol) {
+            const v = Math.max(0.08, Math.min(0.42, vol || 0.26));
+            noise(2.1, 120, v, 0);
+            noise(1.4, 240, v * 0.6, 0.08);
+            tone('triangle', 62, 26, 1.85, v * 0.72, 0.02);
           },
           setMuted: function (m) {
             SoundFX_state.muted = !!m;
@@ -6182,25 +6485,31 @@
         return tex;
       }
 
-      // Seamless tileable water capillary ripple bump texture (scrolls in render loop)
+      // Seamless tileable multi-octave water capillary ripple heightfield (scrolls in render loop)
+      function sampleWaterHeightTile(u, v) {
+        const tau = Math.PI * 2;
+        return (
+          Math.sin((u * 3 + v * 2) * tau) * 0.30 +
+          Math.cos((u * 5 - v * 4) * tau) * 0.22 +
+          Math.sin((u * 7 + v * 7) * tau) * 0.15 +
+          Math.cos((u * 11 - v * 9) * tau) * 0.10 +
+          Math.sin((u * 2 - v * 6) * tau) * 0.14 +
+          Math.cos((u * 15 + v * 13) * tau) * 0.05 +
+          Math.sin((u * 19 - v * 17) * tau) * 0.04
+        );
+      }
+
       function makeWaterRippleTex(size) {
         const c = document.createElement('canvas');
         c.width = size; c.height = size;
         const ctx = c.getContext('2d');
         const img = ctx.createImageData(size, size);
         const data = img.data;
-        const tau = Math.PI * 2;
         for (let y = 0; y < size; y++) {
           const v = y / size;
           for (let x = 0; x < size; x++) {
             const u = x / size;
-            // Exact integer-frequency trig harmonics so borders wrap with zero seam
-            const w1 = Math.sin((u * 3 + v * 2) * tau) * 0.34;
-            const w2 = Math.cos((u * 5 - v * 4) * tau) * 0.24;
-            const w3 = Math.sin((u * 7 + v * 7) * tau) * 0.16;
-            const w4 = Math.cos((u * 11 - v * 9) * tau) * 0.10;
-            const w5 = Math.sin((u * 2 - v * 6) * tau) * 0.16;
-            const h = Math.max(0, Math.min(255, Math.round(128 + (w1 + w2 + w3 + w4 + w5) * 118)));
+            const h = Math.max(0, Math.min(255, Math.round(128 + sampleWaterHeightTile(u, v) * 120)));
             const idx = (y * size + x) * 4;
             data[idx] = h; data[idx + 1] = h; data[idx + 2] = h; data[idx + 3] = 255;
           }
@@ -6211,7 +6520,111 @@
         tex.wrapT = THREE.RepeatWrapping;
         tex.minFilter = THREE.LinearMipmapLinearFilter;
         tex.magFilter = THREE.LinearFilter;
-        tex.repeat.set(34, 34);
+        tex.repeat.set(36, 36);
+        return tex;
+      }
+
+      // Seamless tangent-space RGB normal map derived from water heightfield for crisp specular sun glints
+      function makeWaterNormalTex(size) {
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const ctx = c.getContext('2d');
+        const img = ctx.createImageData(size, size);
+        const data = img.data;
+        const eps = 1 / size;
+        const strength = 3.2;
+        for (let y = 0; y < size; y++) {
+          const v = y / size;
+          for (let x = 0; x < size; x++) {
+            const u = x / size;
+            const dx = (sampleWaterHeightTile(u + eps, v) - sampleWaterHeightTile(u - eps, v)) * strength;
+            const dy = (sampleWaterHeightTile(u, v + eps) - sampleWaterHeightTile(u, v - eps)) * strength;
+            const nx = -dx, ny = -dy, nz = 1.0;
+            const inv = 1 / Math.hypot(nx, ny, nz);
+            const idx = (y * size + x) * 4;
+            data[idx] = Math.round((nx * inv * 0.5 + 0.5) * 255);
+            data[idx + 1] = Math.round((ny * inv * 0.5 + 0.5) * 255);
+            data[idx + 2] = Math.round((nz * inv * 0.5 + 0.5) * 255);
+            data[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.repeat.set(42, 42);
+        return tex;
+      }
+
+      // Seamless shimmering caustic web texture (tints shallow & mid water with dancing light patterns)
+      function makeWaterCausticTex(size) {
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const ctx = c.getContext('2d');
+        const img = ctx.createImageData(size, size);
+        const data = img.data;
+        const tau = Math.PI * 2;
+        for (let y = 0; y < size; y++) {
+          const v = y / size;
+          for (let x = 0; x < size; x++) {
+            const u = x / size;
+            const a = Math.sin((u * 4 + v * 3) * tau + Math.sin(v * 6 * tau) * 0.8);
+            const b = Math.sin((u * 5 - v * 4) * tau + Math.cos(u * 5 * tau) * 0.8);
+            const e = Math.cos((u * 7 + v * 2) * tau);
+            const ridge = Math.pow(Math.max(0, 1 - Math.abs(a * b)), 4.0) * 0.72 + Math.max(0, e) * 0.10;
+            const k = Math.min(1, ridge);
+            const idx = (y * size + x) * 4;
+            data[idx] = Math.round(182 + k * 70);
+            data[idx + 1] = Math.round(218 + k * 37);
+            data[idx + 2] = Math.round(220 + k * 35);
+            data[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.encoding = THREE.sRGBEncoding;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.repeat.set(38, 38);
+        return tex;
+      }
+
+      // Seamless lacy organic foam texture for animated shoreline surf & river current streaks
+      function makeWaterFoamTex(size) {
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const ctx = c.getContext('2d');
+        const img = ctx.createImageData(size, size);
+        const data = img.data;
+        const tau = Math.PI * 2;
+        for (let y = 0; y < size; y++) {
+          const v = y / size;
+          for (let x = 0; x < size; x++) {
+            const u = x / size;
+            const n1 = Math.sin((u * 5 + v * 3) * tau) * Math.cos((u * 3 - v * 5) * tau);
+            const n2 = Math.sin((u * 9 - v * 7) * tau) * 0.45;
+            const n3 = Math.cos((u * 13 + v * 11) * tau) * 0.25;
+            const lace = Math.max(0, Math.min(1, (n1 + n2 + n3 + 0.55) * 0.95));
+            const crisp = Math.pow(lace, 1.8);
+            const idx = (y * size + x) * 4;
+            data[idx] = Math.round(205 + crisp * 50);
+            data[idx + 1] = Math.round(234 + crisp * 21);
+            data[idx + 2] = Math.round(238 + crisp * 17);
+            data[idx + 3] = Math.round(crisp * 255);
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.encoding = THREE.sRGBEncoding;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.repeat.set(42, 42);
         return tex;
       }
 
@@ -6244,7 +6657,10 @@
         rockBump: makeBumpTex(256, 'rock', 2),
         concreteBump: makeBumpTex(256, 'concrete', 2),
         rustBump: makeBumpTex(256, 'rust', 2),
-        waterRipple: makeWaterRippleTex(256),
+        waterRipple: makeWaterRippleTex(512),
+        waterNormal: makeWaterNormalTex(256),
+        waterCaustic: makeWaterCausticTex(256),
+        waterFoam: makeWaterFoamTex(256),
         contactShadow: makeContactShadowTex(128),
       };
 
@@ -9694,7 +10110,7 @@
         renderer.setSize(window.innerWidth, window.innerHeight, false);
         renderer.outputEncoding = THREE.sRGBEncoding;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.22;
+        renderer.toneMappingExposure = 1.18;
         renderer.shadowMap.enabled = !isSoftwareGl;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -9710,23 +10126,23 @@
         }
 
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x5d5b54);
-        scene.fog = new THREE.FogExp2(0x636159, 0.0038);
+        scene.background = new THREE.Color(0x949085);
+        scene.fog = new THREE.FogExp2(0x949085, 0.0072);
 
         // Zero-dependency procedural outdoor IBL via PMREMGenerator (Three.js r128 safe, zero custom GLSL NaN risk)
         try {
           if (typeof THREE.PMREMGenerator === 'function') {
             const pmrem = new THREE.PMREMGenerator(renderer);
             const envScene = new THREE.Scene();
-            envScene.background = srgb(0x8fa0a8);
+            envScene.background = srgb(0x88969c);
             const envDomeGeo = new THREE.SphereGeometry(20, 12, 8);
-            const envDomeMat = new THREE.MeshBasicMaterial({ color: srgb(0x6d8290), side: THREE.BackSide });
+            const envDomeMat = new THREE.MeshBasicMaterial({ color: srgb(0x6b7f8c), side: THREE.BackSide });
             envScene.add(new THREE.Mesh(envDomeGeo, envDomeMat));
-            const envGnd = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: srgb(0x4a4538), side: THREE.DoubleSide }));
+            const envGnd = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: srgb(0x4f473a), side: THREE.DoubleSide }));
             envGnd.rotation.x = -Math.PI / 2; envGnd.position.y = -4; envScene.add(envGnd);
-            const envSun = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ color: srgb(0xffe8c2), side: THREE.DoubleSide }));
+            const envSun = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ color: srgb(0xefe2c6), side: THREE.DoubleSide }));
             envSun.position.set(10, 9, 6); envSun.lookAt(0, 0, 0); envScene.add(envSun);
-            const envFill = new THREE.Mesh(new THREE.PlaneGeometry(12, 7), new THREE.MeshBasicMaterial({ color: srgb(0x9ec0d4), side: THREE.DoubleSide }));
+            const envFill = new THREE.Mesh(new THREE.PlaneGeometry(12, 7), new THREE.MeshBasicMaterial({ color: srgb(0x7c93a1), side: THREE.DoubleSide }));
             envFill.position.set(-10, 6, -8); envFill.lookAt(0, 0, 0); envScene.add(envFill);
             const envRT = pmrem.fromScene(envScene, 0.04);
             if (envRT && envRT.texture) scene.environment = envRT.texture;
@@ -9777,12 +10193,12 @@
         camera.rotation.order = 'YXZ';
         scene.add(camera);
 
-        // Gritty Overcast Post-Apocalyptic Lighting (Warm Key Sun + Cool Sky Hemisphere + Rim/Fill Contrast)
-        const hemiLight = new THREE.HemisphereLight(srgb(0xbad0db), srgb(0x524c40), 1.05);
+        // GTA V Blaine County Cold-Warm Split Daylight (Pale Cool Sky + Faded Warm Desert-Ash Sun)
+        const hemiLight = new THREE.HemisphereLight(srgb(0x8ea4b0), srgb(0x4e483c), 0.94);
         scene.add(hemiLight);
 
         const SUN_OFFSET = new THREE.Vector3(78, 62, 48);
-        const sunLight = new THREE.DirectionalLight(srgb(0xead9be), 1.62);
+        const sunLight = new THREE.DirectionalLight(srgb(0xe2d6be), 1.52);
         sunLight.position.copy(SUN_OFFSET);
         scene.add(sunLight.target);
         if (!isSoftwareGl) {
@@ -9800,7 +10216,7 @@
         }
         scene.add(sunLight);
 
-        const fillLight = new THREE.DirectionalLight(srgb(0x7d99ab), 0.56);
+        const fillLight = new THREE.DirectionalLight(srgb(0x5e7480), 0.34);
         fillLight.position.set(-96, 56, -84);
         scene.add(fillLight);
 
@@ -9929,23 +10345,49 @@
         dustMotes.frustumCulled = false;
         scene.add(dustMotes);
 
-        // Shimmering Night Aurora Borealis Ribbon
-        const auroraGeo = new THREE.PlaneGeometry(340, 42, 24, 3);
+        // Desaturated Vertical-Curtain Night Aurora Borealis Ribbon (restrained Nordic realism)
+        const auroraGeo = new THREE.PlaneGeometry(340, 48, 32, 4);
         const aPos = auroraGeo.attributes.position;
         for (let ai = 0; ai < aPos.count; ai++) {
           const ax = aPos.getX(ai);
           const ay = aPos.getY(ai);
-          aPos.setZ(ai, Math.sin(ax * 0.032) * 26 + Math.cos(ay * 0.08) * 6);
+          aPos.setZ(ai, Math.sin(ax * 0.028) * 26 + Math.cos(ay * 0.07) * 6);
         }
         auroraGeo.computeVertexNormals();
-        const auroraMat = new THREE.MeshBasicMaterial({
-          color: srgb(0x4ef2b8),
+        const auroraUniforms = {
+          uTime: { value: 0 },
+          uOpacity: { value: 0 },
+        };
+        const auroraMat = new THREE.ShaderMaterial({
+          uniforms: auroraUniforms,
           transparent: true,
-          opacity: 0,
-          side: THREE.DoubleSide,
           depthWrite: false,
+          side: THREE.DoubleSide,
           fog: false,
+          vertexShader: [
+            'varying vec2 vUv;',
+            'void main() {',
+            '  vUv = uv;',
+            '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+            '}',
+          ].join('\n'),
+          fragmentShader: [
+            'uniform float uTime;',
+            'uniform float uOpacity;',
+            'varying vec2 vUv;',
+            'void main() {',
+            '  float edgeX = smoothstep(0.0, 0.22, vUv.x) * smoothstep(1.0, 0.78, vUv.x);',
+            '  float vertFade = smoothstep(0.0, 0.28, vUv.y) * smoothstep(1.0, 0.35, vUv.y);',
+            '  float rays = 0.55 + 0.45 * sin(vUv.x * 46.0 + uTime * 0.55 + sin(vUv.x * 13.0 - uTime * 0.28) * 2.1);',
+            '  float rays2 = 0.5 + 0.5 * sin(vUv.x * 23.0 - uTime * 0.36);',
+            '  float band = rays * 0.65 + rays2 * 0.35;',
+            '  vec3 col = mix(vec3(0.24, 0.56, 0.48), vec3(0.32, 0.48, 0.58), vUv.y);',
+            '  float a = edgeX * vertFade * band * uOpacity;',
+            '  gl_FragColor = vec4(col, a);',
+            '}',
+          ].join('\n'),
         });
+        auroraMat.opacity = 0;
         const auroraMesh = new THREE.Mesh(auroraGeo, auroraMat);
         auroraMesh.position.set(0, 118, -210);
         auroraMesh.rotation.x = 0.22;
@@ -9987,6 +10429,80 @@
 
         const flashFill = new THREE.PointLight(srgb(0xdff4ff), 0, 22, 1.4);
         camera.add(flashFill);
+
+        // Restrained Volumetric Flashlight Air Cone (only faintly visible in darkness/mist/subway)
+        const flashConeUniforms = { uOpacity: { value: 0 } };
+        const flashConeGeo = new THREE.ConeGeometry(4.2, 24, 20, 1, true);
+        flashConeGeo.translate(0, -12, 0);
+        flashConeGeo.rotateX(Math.PI / 2);
+        const flashConeMat = new THREE.ShaderMaterial({
+          uniforms: flashConeUniforms,
+          transparent: true,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          vertexShader: [
+            'varying vec2 vUv;',
+            'varying vec3 vNormV;',
+            'varying vec3 vViewPos;',
+            'void main() {',
+            '  vUv = uv;',
+            '  vec4 mvPos = modelViewMatrix * vec4(position, 1.0);',
+            '  vViewPos = -mvPos.xyz;',
+            '  vNormV = normalize(normalMatrix * normal);',
+            '  gl_Position = projectionMatrix * mvPos;',
+            '}',
+          ].join('\n'),
+          fragmentShader: [
+            'uniform float uOpacity;',
+            'varying vec2 vUv;',
+            'varying vec3 vNormV;',
+            'varying vec3 vViewPos;',
+            'void main() {',
+            '  vec3 vd = normalize(vViewPos + vec3(0.0, 0.0, 0.0001));',
+            '  float edge = pow(max(abs(dot(normalize(vNormV), vd)), 0.0001), 1.65);',
+            '  float along = smoothstep(0.0, 0.14, vUv.y) * smoothstep(1.0, 0.18, vUv.y);',
+            '  float a = edge * along * uOpacity;',
+            '  gl_FragColor = vec4(vec3(0.91, 0.87, 0.78), a);',
+            '}',
+          ].join('\n'),
+        });
+        const flashConeMesh = new THREE.Mesh(flashConeGeo, flashConeMat);
+        flashConeMesh.position.set(0.20, -0.18, -0.45);
+        flashConeMesh.visible = false;
+        camera.add(flashConeMesh);
+
+        // Subtle Drifting Ground Dust / Mist Cards (14 pooled matte planes hugging terrain)
+        const _mistC = document.createElement('canvas');
+        _mistC.width = 128; _mistC.height = 128;
+        const _mistCtx = _mistC.getContext('2d');
+        const _mistG = _mistCtx.createRadialGradient(64, 64, 4, 64, 64, 62);
+        _mistG.addColorStop(0, 'rgba(202, 198, 188, 0.52)');
+        _mistG.addColorStop(0.45, 'rgba(182, 179, 170, 0.24)');
+        _mistG.addColorStop(1, 'rgba(165, 162, 154, 0)');
+        _mistCtx.fillStyle = _mistG;
+        _mistCtx.fillRect(0, 0, 128, 128);
+        const groundMistTex = new THREE.CanvasTexture(_mistC);
+        const groundMistCards = [];
+        const _mistGeo = new THREE.PlaneGeometry(24, 24);
+        _mistGeo.rotateX(-Math.PI / 2);
+        for (let mi = 0; mi < 14; mi++) {
+          const mMat = new THREE.MeshBasicMaterial({
+            map: groundMistTex, color: srgb(0xaba69a), transparent: true, opacity: 0.06,
+            depthWrite: false, fog: true,
+          });
+          const mMesh = new THREE.Mesh(_mistGeo, mMat);
+          const ang = (mi / 14) * Math.PI * 2;
+          const dist = 12 + (mi % 4) * 11;
+          mMesh.position.set(Math.cos(ang) * dist, 1.2, Math.sin(ang) * dist);
+          mMesh.renderOrder = 2;
+          scene.add(mMesh);
+          groundMistCards.push({
+            mesh: mMesh, mat: mMat,
+            ox: Math.cos(ang) * dist, oz: Math.sin(ang) * dist,
+            spd: 0.55 + (mi % 4) * 0.22, phase: mi * 1.17,
+            baseScale: 0.85 + (mi % 3) * 0.42,
+          });
+        }
 
         // Night Stars
         const starGeo = new THREE.BufferGeometry();
@@ -10167,23 +10683,224 @@
         terrain.receiveShadow = !isSoftwareGl;
         scene.add(terrain);
 
-        // Reflective Alpine-Teal River & Swamp Water Plane with Animated Capillary Ripples
+        // High-Fidelity Dual-Layer Alpine River & Swamp Water (depth gradient, caustics, normal glints & shoreline foam)
+        const waterSegs = isSoftwareGl ? 64 : 112;
+        const waterGeo = new THREE.PlaneGeometry(R.WORLD_SIZE, R.WORLD_SIZE, waterSegs, waterSegs);
+        const wPos = waterGeo.attributes.position;
+        const wColors = new Float32Array(wPos.count * 3);
+        const fColors = new Float32Array(wPos.count * 3);
+        const cWDeep = srgb(0x13333c);
+        const cWMid = srgb(0x28676d);
+        const cWShallow = srgb(0x5da99f);
+        const cWEdge = srgb(0x9bd0c8);
+        const cWSwamp = srgb(0x2c4e3b);
+        const cWTmp = new THREE.Color();
+        for (let i = 0; i < wPos.count; i++) {
+          const wx = wPos.getX(i);
+          const wz = -wPos.getY(i); // Plane rotates -PI/2 around X so local +Y maps to world -Z
+          const th = R.getTerrainHeight(wx, wz);
+          const depth = Math.max(0, R.WATER_LEVEL - th);
+          const depthT = R.clamp(depth / 2.2, 0, 1);
+          const bwW = R.getBiomeWeights ? R.getBiomeWeights(wx, wz) : { swamp: 0 };
+          if (depth < 0.35) {
+            cWTmp.copy(cWEdge).lerp(cWShallow, R.clamp(depth / 0.35, 0, 1));
+          } else if (depth < 1.15) {
+            cWTmp.copy(cWShallow).lerp(cWMid, R.clamp((depth - 0.35) / 0.80, 0, 1));
+          } else {
+            cWTmp.copy(cWMid).lerp(cWDeep, R.clamp((depth - 1.15) / 1.35, 0, 1));
+          }
+          if (bwW.swamp > 0.35) cWTmp.lerp(cWSwamp, R.clamp(bwW.swamp * 0.72, 0, 0.72));
+          wColors[i * 3] = cWTmp.r;
+          wColors[i * 3 + 1] = cWTmp.g;
+          wColors[i * 3 + 2] = cWTmp.b;
+
+          // Shoreline foam & faint open-water sun-glint weight encoded in detail layer vertex colors
+          const shoreBand = Math.exp(-Math.pow((depth - 0.14) / 0.36, 2)) * (th < R.WATER_LEVEL + 0.35 ? 1 : 0);
+          const glintBase = 0.08 + (1 - depthT) * 0.09;
+          const foamVal = R.clamp(glintBase + shoreBand * 0.88, 0, 1);
+          fColors[i * 3] = foamVal * 0.90;
+          fColors[i * 3 + 1] = foamVal * 0.98;
+          fColors[i * 3 + 2] = foamVal * 1.00;
+        }
+        waterGeo.setAttribute('color', new THREE.BufferAttribute(wColors, 3));
         const waterMat = new THREE.MeshStandardMaterial({
-          color: srgb(0x1f454b),
+          color: srgb(0xffffff),
+          vertexColors: true,
+          map: Mod.TEX.waterCaustic,
           bumpMap: Mod.TEX.waterRipple,
-          bumpScale: 0.11,
-          roughness: 0.12,
-          metalness: 0.44,
-          envMapIntensity: 1.45,
+          bumpScale: 0.16,
+          roughness: 0.08,
+          metalness: 0.50,
+          envMapIntensity: 1.72,
           transparent: true,
-          opacity: 0.85,
+          opacity: 0.87,
           depthWrite: false,
         });
-        const waterPlane = new THREE.Mesh(new THREE.PlaneGeometry(R.WORLD_SIZE, R.WORLD_SIZE), waterMat);
+        const waterPlane = new THREE.Mesh(waterGeo, waterMat);
         waterPlane.rotation.x = -Math.PI / 2;
-        waterPlane.position.y = R.WATER_LEVEL;
+        waterPlane.position.y = R.WATER_LEVEL - 0.20;
+        waterMat.opacity = 0.24;
         waterPlane.receiveShadow = !isSoftwareGl;
         scene.add(waterPlane);
+
+        // AAA Custom GLSL Water Shader (Gerstner waves, Fresnel sky reflection, sun glitter,
+        // subsurface scattering, dual-octave caustics, lapping shoreline foam & player wake ripples)
+        const waterDepthArr = new Float32Array(wPos.count);
+        const waterSwampArr = new Float32Array(wPos.count);
+        for (let i = 0; i < wPos.count; i++) {
+          const wx = wPos.getX(i);
+          const wz = -wPos.getY(i);
+          const th = R.getTerrainHeight(wx, wz);
+          waterDepthArr[i] = Math.max(0, R.WATER_LEVEL - th);
+          const bwW = R.getBiomeWeights ? R.getBiomeWeights(wx, wz) : { swamp: 0 };
+          waterSwampArr[i] = bwW.swamp || 0;
+        }
+        const waterDetailGeo = new THREE.PlaneGeometry(R.WORLD_SIZE, R.WORLD_SIZE, waterSegs, waterSegs);
+        waterDetailGeo.setAttribute('aDepth', new THREE.BufferAttribute(waterDepthArr, 1));
+        waterDetailGeo.setAttribute('aSwamp', new THREE.BufferAttribute(waterSwampArr, 1));
+        const waterUniforms = {
+          uTime: { value: 0 },
+          uStorm: { value: 0 },
+          uDarkFactor: { value: 0 },
+          uSunDir: { value: new THREE.Vector3(0.45, 0.72, 0.35).normalize() },
+          uSunColor: { value: new THREE.Color(0xfff1d0) },
+          uSkyTop: { value: new THREE.Color(0x1c2124) },
+          uSkyHorizon: { value: new THREE.Color(0x69655c) },
+          uFogColor: { value: new THREE.Color(0x69655c) },
+          uFogDensity: { value: 0.0052 },
+          uNormalMap: { value: Mod.TEX.waterNormal },
+          uCausticMap: { value: Mod.TEX.waterCaustic },
+          uFoamMap: { value: Mod.TEX.waterFoam },
+          uPlayerPos: { value: new THREE.Vector3(0, R.WATER_LEVEL, 0) },
+          uPlayerMove: { value: 0 },
+        };
+        const waterDetailMat = new THREE.ShaderMaterial({
+          uniforms: waterUniforms,
+          transparent: true,
+          depthWrite: false,
+          vertexShader: [
+            'attribute float aDepth;',
+            'attribute float aSwamp;',
+            'uniform float uTime;',
+            'uniform float uStorm;',
+            'varying vec3 vWorldPos;',
+            'varying float vDepth;',
+            'varying float vSwamp;',
+            'varying float vCrest;',
+            'varying float vFogDepth;',
+            'varying vec3 vWaveNorm;',
+            'void main() {',
+            '  vec4 wp0 = modelMatrix * vec4(position, 1.0);',
+            '  float shoreDamp = smoothstep(0.0, 0.85, aDepth);',
+            '  float amp = (0.075 + uStorm * 0.085) * shoreDamp;',
+            '  float spd = 1.0 + uStorm * 0.55;',
+            '  vec2 p = wp0.xz;',
+            '  float ph1 = dot(p, vec2(0.19, 0.13)) - uTime * 1.45 * spd;',
+            '  float ph2 = dot(p, vec2(-0.15, 0.24)) - uTime * 1.85 * spd;',
+            '  float ph3 = dot(p, vec2(0.31, -0.22)) - uTime * 2.25 * spd;',
+            '  float h = (sin(ph1) * 0.50 + sin(ph2) * 0.32 + sin(ph3) * 0.18) * amp;',
+            '  float dx = (cos(ph1) * 0.095 + cos(ph2) * -0.048 + cos(ph3) * 0.056) * amp;',
+            '  float dz = (cos(ph1) * 0.065 + cos(ph2) * 0.077 + cos(ph3) * -0.040) * amp;',
+            '  wp0.y += h;',
+            '  vWaveNorm = normalize(vec3(-dx * 2.4, 1.0, -dz * 2.4));',
+            '  vWorldPos = wp0.xyz;',
+            '  vDepth = aDepth;',
+            '  vSwamp = aSwamp;',
+            '  vCrest = clamp((h / max(amp, 0.001)) * 0.5 + 0.5, 0.0, 1.0) * shoreDamp;',
+            '  vec4 mvPos = viewMatrix * wp0;',
+            '  vFogDepth = -mvPos.z;',
+            '  gl_Position = projectionMatrix * mvPos;',
+            '}'
+          ].join('\n'),
+          fragmentShader: [
+            'uniform float uTime;',
+            'uniform float uStorm;',
+            'uniform float uDarkFactor;',
+            'uniform vec3 uSunDir;',
+            'uniform vec3 uSunColor;',
+            'uniform vec3 uSkyTop;',
+            'uniform vec3 uSkyHorizon;',
+            'uniform vec3 uFogColor;',
+            'uniform float uFogDensity;',
+            'uniform sampler2D uNormalMap;',
+            'uniform sampler2D uCausticMap;',
+            'uniform sampler2D uFoamMap;',
+            'uniform vec3 uPlayerPos;',
+            'uniform float uPlayerMove;',
+            'varying vec3 vWorldPos;',
+            'varying float vDepth;',
+            'varying float vSwamp;',
+            'varying float vCrest;',
+            'varying float vFogDepth;',
+            'varying vec3 vWaveNorm;',
+            'void main() {',
+            '  if (vDepth < 0.005) discard;',
+            '  float spd = 1.0 + uStorm * 0.45;',
+            '  vec2 uvBase = vWorldPos.xz * 0.045;',
+            '  vec3 n1 = texture2D(uNormalMap, uvBase + vec2(uTime * 0.028, uTime * 0.017) * spd).rgb * 2.0 - 1.0;',
+            '  vec3 n2 = texture2D(uNormalMap, uvBase * 1.48 - vec2(uTime * 0.021, -uTime * 0.029) * spd).rgb * 2.0 - 1.0;',
+            '  float microStr = 0.24 + uStorm * 0.16;',
+            '  vec3 N = normalize(vWaveNorm + vec3((n1.x + n2.x) * microStr, 0.0, (n1.y + n2.y) * microStr));',
+            '  float rippleFoam = 0.0;',
+            '  vec2 pd = vWorldPos.xz - uPlayerPos.xz;',
+            '  float pDist = length(pd);',
+            '  if (uPlayerMove > 0.04 && pDist < 8.5 && pDist > 0.15) {',
+            '    float ringWave = sin(pDist * 4.4 - uTime * 8.5);',
+            '    float ringFade = (1.0 - smoothstep(0.6, 8.5, pDist)) * clamp(uPlayerMove, 0.0, 1.0);',
+            '    vec2 pDir = pd / max(pDist, 0.001);',
+            '    N = normalize(N + vec3(pDir.x, 0.0, pDir.y) * ringWave * ringFade * 0.34);',
+            '    rippleFoam = smoothstep(0.62, 0.96, ringWave) * ringFade * 0.42;',
+            '  }',
+            '  vec3 V = normalize(cameraPosition - vWorldPos);',
+            '  vec3 sunN = normalize(uSunDir + vec3(0.0, 0.0001, 0.0));',
+            '  float ndv = max(dot(N, V), 0.0);',
+            '  float fresnel = 0.06 + 0.94 * pow(max(1.0 - ndv, 0.0001), 4.2);',
+            '  vec3 shallowCol = vec3(0.24, 0.62, 0.59);',
+            '  vec3 midCol = vec3(0.09, 0.34, 0.39);',
+            '  vec3 deepCol = vec3(0.03, 0.14, 0.19);',
+            '  float shallowK = smoothstep(0.0, 0.85, vDepth);',
+            '  float deepK = smoothstep(0.85, 2.8, vDepth);',
+            '  vec3 waterCol = mix(shallowCol, midCol, shallowK);',
+            '  waterCol = mix(waterCol, deepCol, deepK);',
+            '  waterCol = mix(waterCol, vec3(0.11, 0.24, 0.17), clamp(vSwamp * 0.72, 0.0, 0.72));',
+            '  vec2 cUv1 = uvBase * 1.15 + N.xz * 0.08 + vec2(uTime * 0.022, -uTime * 0.014) * spd;',
+            '  vec2 cUv2 = uvBase * 1.65 - N.xz * 0.06 - vec2(uTime * 0.016, uTime * 0.021) * spd;',
+            '  vec3 cTex = (texture2D(uCausticMap, cUv1).rgb + texture2D(uCausticMap, cUv2).rgb) * 0.5;',
+            '  float causticMask = (1.0 - smoothstep(0.05, 2.1, vDepth)) * (1.0 - uDarkFactor * 0.75);',
+            '  waterCol += (cTex - 0.5) * vec3(0.22, 0.34, 0.34) * causticMask;',
+            '  float sss = pow(max(dot(V, -sunN + N * 0.45), 0.0001), 3.0) * vCrest * (1.0 - uDarkFactor * 0.85);',
+            '  waterCol += vec3(0.16, 0.58, 0.54) * sss * 0.52;',
+            '  vec3 Rdir = reflect(-V, N);',
+            '  float skyUp = clamp(Rdir.y * 0.5 + 0.5, 0.0, 1.0);',
+            '  vec3 reflCol = mix(uSkyHorizon, uSkyTop, pow(max(skyUp, 0.0001), 0.72));',
+            '  vec3 col = mix(waterCol * (1.0 - uDarkFactor * 0.52), reflCol, fresnel * (0.78 - uStorm * 0.14));',
+            '  vec3 H = normalize(V + sunN);',
+            '  float ndh = max(dot(N, H), 0.0);',
+            '  float specBroad = pow(max(ndh, 0.0001), 54.0) * 0.55;',
+            '  float specGlint = pow(max(ndh, 0.0001), 360.0) * 2.25;',
+            '  float sunVis = (1.0 - uDarkFactor * 0.82) * (1.0 - uStorm * 0.55);',
+            '  col += uSunColor * (specBroad + specGlint) * sunVis;',
+            '  vec2 fUv = vWorldPos.xz * 0.09 + vec2(-uTime * 0.025, uTime * 0.018) * spd;',
+            '  float lace = texture2D(uFoamMap, fUv + N.xz * 0.05).a;',
+            '  float lapPhase = sin(vDepth * 14.0 - uTime * 2.6 * spd) * 0.5 + 0.5;',
+            '  float shoreEdge = 1.0 - smoothstep(0.0, 0.42, vDepth);',
+            '  float lapBand = (1.0 - smoothstep(0.08, 0.92, vDepth)) * smoothstep(0.45, 0.92, lapPhase) * lace;',
+            '  float crestFoam = smoothstep(0.78, 0.99, vCrest) * lace * (0.16 + uStorm * 0.42);',
+            '  float foam = clamp((shoreEdge * (0.45 + lace * 0.55) + lapBand * 0.72 + crestFoam + rippleFoam), 0.0, 1.0);',
+            '  vec3 foamCol = mix(vec3(0.84, 0.93, 0.95), uSunColor, 0.18 * sunVis) * (1.0 - uDarkFactor * 0.55);',
+            '  col = mix(col, foamCol, foam * 0.82);',
+            '  float edgeAlpha = smoothstep(0.0, 0.24, vDepth);',
+            '  float alpha = clamp(edgeAlpha * (0.64 + fresnel * 0.30 + foam * 0.28 + deepK * 0.16), 0.0, 0.96);',
+            '  float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * vFogDepth * vFogDepth);',
+            '  col = mix(col, uFogColor, clamp(fogFactor, 0.0, 1.0));',
+            '  gl_FragColor = vec4(col, alpha);',
+            '}'
+          ].join('\n'),
+        });
+        const waterDetailPlane = new THREE.Mesh(waterDetailGeo, waterDetailMat);
+        waterDetailPlane.rotation.x = -Math.PI / 2;
+        waterDetailPlane.position.y = R.WATER_LEVEL;
+        scene.add(waterDetailPlane);
 
         // World Colliders, Tactical Cover Colliders & Culling Groups
         const staticObstacles = [];
@@ -10373,39 +11090,51 @@
           addGroundPickup(Object.assign({}, it, { x: spawnX + it.x, z: spawnZ + it.z }));
         });
 
-        // Scatter natural fallen timber & rusted wreck scrap along roadsides (zero arcade gear drops on open asphalt!)
-        R.ROAD_SEGMENTS.forEach(function (seg, si) {
-          const mx = (seg.ax + seg.bx) * 0.5 + (si % 2 === 0 ? 4.4 : -4.4);
-          const mz = (seg.az + seg.bz) * 0.5 + (si % 2 === 0 ? -3.4 : 3.4);
-          addGroundPickup({
-            x: mx, z: mz,
-            name: si % 2 === 0 ? '路旁倒塌枯木 ×3' : '路肩散落鏽鐵 ×2',
-            itemKey: si % 2 === 0 ? 'wood' : 'scrap',
-            qty: si % 2 === 0 ? 3 : 2,
-            visual: si % 2 === 0 ? 'wood' : 'scrap',
-          });
-        });
+        // Scatter natural fallen timber & rusted wreck scrap across the open wilderness (no straight road lines to bosses)
+        for (let si = 0; si < 7; si++) {
+          for (let attempt = 0; attempt < 24; attempt++) {
+            const mx = (rand() * 2 - 1) * (R.PLAY_LIMIT - 28);
+            const mz = (rand() * 2 - 1) * (R.PLAY_LIMIT - 28);
+            if (Math.hypot(mx - spawnX, mz - spawnZ) < 24 || R.isInsideWorldHouse(mx, mz)) continue;
+            if (R.getTerrainHeight(mx, mz) < R.WATER_LEVEL + 0.35) continue;
+            let inArena = false;
+            for (let ai = 0; ai < R.STAGE_DEFS.length; ai++) {
+              const st = R.STAGE_DEFS[ai];
+              if (Math.hypot(mx - st.x, mz - st.z) < st.arenaRadius + 6) { inArena = true; break; }
+            }
+            if (inArena) continue;
+            addGroundPickup({
+              x: mx, z: mz,
+              name: si % 2 === 0 ? '荒野倒塌枯木 ×3' : '散落鏽蝕鐵件 ×2',
+              itemKey: si % 2 === 0 ? 'wood' : 'scrap',
+              qty: si % 2 === 0 ? 3 : 2,
+              visual: si % 2 === 0 ? 'wood' : 'scrap',
+            });
+            break;
+          }
+        }
 
-        R.ROAD_SEGMENTS.forEach(function (seg) {
-          const len = Math.hypot(seg.bx - seg.ax, seg.bz - seg.az);
-          const steps = Math.max(2, Math.floor(len / 30));
-          const ang = Math.atan2(seg.bx - seg.ax, seg.bz - seg.az);
-          const perpX = Math.cos(ang), perpZ = -Math.sin(ang);
-          for (let k = 1; k < steps; k++) {
-            const frac = k / steps;
-            const side = (k % 2 === 0 ? 1 : -1) * 5.6;
-            const px = seg.ax + (seg.bx - seg.ax) * frac + perpX * side;
-            const pz = seg.az + (seg.bz - seg.az) * frac + perpZ * side;
-            if (Math.hypot(px - spawnX, pz - spawnZ) < 22) continue;
+        // Scatter wrecks, military crates & concrete barriers organically across dry wilderness terrain
+        for (let k = 0; k < 22; k++) {
+          for (let attempt = 0; attempt < 28; attempt++) {
+            const px = (rand() * 2 - 1) * (R.PLAY_LIMIT - 26);
+            const pz = (rand() * 2 - 1) * (R.PLAY_LIMIT - 26);
+            if (Math.hypot(px - spawnX, pz - spawnZ) < 24 || R.isInsideWorldHouse(px, pz)) continue;
             const py = R.getTerrainHeight(px, pz);
-            if (py < R.WATER_LEVEL + 0.3) continue;
+            if (py < R.WATER_LEVEL + 0.35) continue;
+            let inArena = false;
+            for (let ai = 0; ai < R.STAGE_DEFS.length; ai++) {
+              const st = R.STAGE_DEFS[ai];
+              if (Math.hypot(px - st.x, pz - st.z) < st.arenaRadius + 8) { inArena = true; break; }
+            }
+            if (inArena) continue;
+            const rot = rand() * Math.PI * 2;
             if (k % 3 === 0) {
-              addLootable('wreck', px, pz, ang + (rand() - 0.5) * 0.35);
+              addLootable('wreck', px, pz, rot);
             } else if (k % 3 === 1 && lootables.length < 28) {
-              addLootable('milCrate', px, pz, ang + (rand() - 0.5) * 0.5);
+              addLootable('milCrate', px, pz, rot);
             } else {
               const barMesh = Mod.createConcreteBarrierMesh();
-              const rot = ang + (rand() - 0.5) * 0.35;
               barMesh.position.set(px, py, pz);
               barMesh.rotation.y = rot;
               scene.add(barMesh);
@@ -10414,8 +11143,9 @@
               coverColliders.push(barOb);
               cullables.push({ mesh: barMesh, x: px, z: pz, maxDist: R.CULL_DISTANCE + 15 });
             }
+            break;
           }
-        });
+        }
 
         // Build All 10 Stage Arenas, Distant Beacons, Gimmick Props, Bosses & Guards
         const stages = [];
@@ -10831,26 +11561,8 @@
           });
         }
 
-        // 1. Road Patrol Packs right along the radiating highways (wolves & raiders on the roads!)
-        R.ROAD_SEGMENTS.forEach(function (seg) {
-          [0.34, 0.66].forEach(function (frac) {
-            const rx = seg.ax + (seg.bx - seg.ax) * frac + (rand() - 0.5) * 6;
-            const rz = seg.az + (seg.bz - seg.az) * frac + (rand() - 0.5) * 6;
-            if (Math.hypot(rx - spawnX, rz - spawnZ) < Math.max(36, R.TUTORIAL_SAFE_RADIUS + 20)) return;
-            const bm = R.getBiomeAt(rx, rz);
-            let def = R.WILD_MONSTER_DEFS[0]; // Feral Wolf
-            if (bm.id === 'rift') def = R.WILD_MONSTER_DEFS[5];
-            else if (bm.id === 'tundra') def = R.WILD_MONSTER_DEFS[4];
-            else if (bm.id === 'swamp') def = R.WILD_MONSTER_DEFS[2];
-            else if (rand() < 0.52) def = R.WILD_MONSTER_DEFS[1]; // Road Raider
-            spawnWildAt(def, rx, rz);
-            // Spawn a packmate nearby on harder roads!
-            if (rand() < 0.6) spawnWildAt(def, rx + (rand() - 0.5) * 7, rz + (rand() - 0.5) * 7);
-          });
-        });
-
-        // 2. Open Wilderness Predators across hills, valleys, sand dunes, and mountains
-        for (let i = 0; i < 38; i++) {
+        // Open Wilderness Predators scattered naturally across hills, valleys, sand dunes, and mountains
+        for (let i = 0; i < 56; i++) {
           const wx = (rand() * 2 - 1) * (R.PLAY_LIMIT - 20);
           const wz = (rand() * 2 - 1) * (R.PLAY_LIMIT - 20);
           if (Math.hypot(wx - spawnX, wz - spawnZ) < Math.max(38, R.TUTORIAL_SAFE_RADIUS + 22)) continue;
@@ -11562,6 +12274,14 @@
           weatherMat: weatherMat,
           waterPlane: waterPlane,
           waterMat: waterMat,
+          waterDetailPlane: waterDetailPlane,
+          waterDetailMat: waterDetailMat,
+          waterUniforms: waterUniforms,
+          fillLight: fillLight,
+          auroraUniforms: auroraUniforms,
+          flashConeMesh: flashConeMesh,
+          flashConeUniforms: flashConeUniforms,
+          groundMistCards: groundMistCards,
           torchLight: torchLight,
           flashLight: flashLight,
           flashFill: flashFill,
@@ -11735,6 +12455,17 @@
       // Shared Base Storage Chest Inventory (starts empty)
       const chestStorage = R.createEmptyInventory();
       let bedRespawn = null; // { x, y, z } set when placing or sleeping in a cabin bed
+      let sleepTimer = null;
+      let sleepInProgress = false;
+      function cancelSleep() {
+        if (sleepTimer !== null) { clearTimeout(sleepTimer); sleepTimer = null; }
+        sleepInProgress = false;
+        const fade = $('sleep-fade');
+        if (fade) {
+          fade.classList.remove('active');
+          fade.setAttribute('aria-hidden', 'true');
+        }
+      }
 
       // Tutorial Tracker
       const tut = {
@@ -11849,6 +12580,236 @@
       }
 
       // Pooled 3D Sparks / Blood / Status / Dust Particles (40 meshes)
+      // Zero-GC Procedural Canvas Textures for Grounded Realistic Smoke, Decals & Water Ripples
+      const _smokeTex = (function () {
+        const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+        const g = c.getContext('2d');
+        const gr = g.createRadialGradient(32, 32, 3, 32, 32, 30);
+        gr.addColorStop(0, 'rgba(218,214,205,0.75)');
+        gr.addColorStop(0.5, 'rgba(176,172,164,0.34)');
+        gr.addColorStop(1, 'rgba(140,136,128,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+        return new THREE.CanvasTexture(c);
+      })();
+      const _scorchTex = (function () {
+        const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+        const g = c.getContext('2d');
+        const gr = g.createRadialGradient(64, 64, 6, 64, 64, 58);
+        gr.addColorStop(0, 'rgba(18,16,14,0.88)');
+        gr.addColorStop(0.45, 'rgba(34,29,24,0.58)');
+        gr.addColorStop(1, 'rgba(24,20,16,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+        g.strokeStyle = 'rgba(12,10,8,0.65)'; g.lineWidth = 2.6;
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2 + (i % 2) * 0.25;
+          g.beginPath(); g.moveTo(64, 64);
+          g.lineTo(64 + Math.cos(a) * (32 + (i % 3) * 9), 64 + Math.sin(a) * (32 + (i % 3) * 9));
+          g.stroke();
+        }
+        return new THREE.CanvasTexture(c);
+      })();
+      const _bloodTex = (function () {
+        const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+        const g = c.getContext('2d');
+        const gr = g.createRadialGradient(32, 32, 2, 32, 32, 28);
+        gr.addColorStop(0, 'rgba(68,14,14,0.82)');
+        gr.addColorStop(0.55, 'rgba(54,12,12,0.46)');
+        gr.addColorStop(1, 'rgba(38,8,8,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+        for (let i = 0; i < 6; i++) {
+          const a = i * 1.13; const d = 10 + (i % 3) * 7;
+          g.fillStyle = 'rgba(60,12,12,0.58)';
+          g.beginPath(); g.arc(32 + Math.cos(a) * d, 32 + Math.sin(a) * d, 2.5 + (i % 3) * 1.6, 0, Math.PI * 2); g.fill();
+        }
+        return new THREE.CanvasTexture(c);
+      })();
+      const _footTex = (function () {
+        const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+        const g = c.getContext('2d');
+        g.fillStyle = 'rgba(28,24,20,0.58)';
+        g.beginPath(); g.ellipse(32, 23, 11.5, 14.5, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(32, 47, 9.0, 9.0, 0, 0, Math.PI * 2); g.fill();
+        return new THREE.CanvasTexture(c);
+      })();
+      const _rippleTex = (function () {
+        const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+        const g = c.getContext('2d');
+        g.strokeStyle = 'rgba(218,226,228,0.68)'; g.lineWidth = 2.6;
+        g.beginPath(); g.arc(32, 32, 24, 0, Math.PI * 2); g.stroke();
+        return new THREE.CanvasTexture(c);
+      })();
+
+      // Realistic Crisp Camera-Mounted Muzzle Flash Burst (non-sci-fi short amber-white flash)
+      const muzzleFlashGroup = new THREE.Group();
+      const _mfMat = new THREE.MeshBasicMaterial({ color: srgb(0xffd27a), transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide });
+      const _mfPlane1 = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.14), _mfMat);
+      const _mfPlane2 = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.14), _mfMat);
+      _mfPlane2.rotation.z = Math.PI / 2;
+      const _mfCore = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.18), new THREE.MeshBasicMaterial({ color: srgb(0xfff6dc), transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }));
+      muzzleFlashGroup.add(_mfPlane1, _mfPlane2, _mfCore);
+      muzzleFlashGroup.position.set(0.24, -0.18, -1.05);
+      muzzleFlashGroup.visible = false;
+      camera.add(muzzleFlashGroup);
+      let muzzleFlashTimer = 0;
+
+      // Pooled Matte Dust / Gunsmoke / Campfire Smoke / Breath Puffs (42 meshes)
+      const dustPuffPool = [];
+      let dustPuffCursor = 0;
+      (function initDustPuffPool() {
+        const geo = new THREE.PlaneGeometry(1, 1);
+        for (let i = 0; i < 42; i++) {
+          const mat = new THREE.MeshBasicMaterial({ map: _smokeTex, color: srgb(0xbcb6aa), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+          const m = new THREE.Mesh(geo, mat);
+          m.visible = false; m.renderOrder = 3;
+          scene.add(m);
+          dustPuffPool.push({ mesh: m, mat: mat, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 1.0, baseScale: 0.5, grow: 1.2, baseOpacity: 0.32 });
+        }
+      })();
+      function spawnDustPuff(x, y, z, opts) {
+        const o = opts || {};
+        const count = o.count || 1;
+        for (let c = 0; c < count; c++) {
+          const sl = dustPuffPool[dustPuffCursor];
+          dustPuffCursor = R.nextRingIndex(dustPuffCursor + 1, dustPuffPool.length);
+          const sp = o.spread || 0.25;
+          sl.mesh.position.set(x + (Math.random() - 0.5) * sp, y + (Math.random() - 0.5) * sp * 0.5, z + (Math.random() - 0.5) * sp);
+          sl.vx = (o.vx || 0) + (Math.random() - 0.5) * (o.randV || 0.6);
+          sl.vy = (o.vy != null ? o.vy : 0.7) + Math.random() * (o.randVy || 0.45);
+          sl.vz = (o.vz || 0) + (Math.random() - 0.5) * (o.randV || 0.6);
+          sl.life = o.life || (0.85 + Math.random() * 0.55);
+          sl.maxLife = sl.life;
+          sl.baseScale = o.scale || (0.55 + Math.random() * 0.35);
+          sl.grow = o.grow != null ? o.grow : 1.5;
+          sl.baseOpacity = o.opacity != null ? o.opacity : 0.28;
+          sl.mat.color.copy(srgb(o.color || 0xb4aea2));
+          sl.mat.opacity = sl.baseOpacity;
+          sl.mesh.scale.setScalar(sl.baseScale);
+          sl.mesh.visible = true;
+        }
+      }
+
+      // Pooled Spinning Brass Shell Casings (30 meshes)
+      const casingPool = [];
+      let casingCursor = 0;
+      (function initCasingPool() {
+        const geo = new THREE.CylinderGeometry(0.016, 0.016, 0.072, 6);
+        const mat = new THREE.MeshStandardMaterial({ color: srgb(0xb8964e), roughness: 0.38, metalness: 0.78 });
+        for (let i = 0; i < 30; i++) {
+          const m = new THREE.Mesh(geo, mat);
+          m.visible = false;
+          scene.add(m);
+          casingPool.push({ mesh: m, vx: 0, vy: 0, vz: 0, rx: 0, rz: 0, life: 0, bounced: false });
+        }
+      })();
+      function ejectShellCasing(isShotgun) {
+        if (!currentGfxPreset || currentGfxPreset.shellMax <= 0) return;
+        const cap = Math.min(casingPool.length, currentGfxPreset.shellMax);
+        const sl = casingPool[R.nextRingIndex(casingCursor, cap)];
+        casingCursor = R.nextRingIndex(casingCursor + 1, cap);
+        const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+        const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+        sl.mesh.position.set(
+          camera.position.x + right.x * 0.26 + fwd.x * 0.45,
+          camera.position.y - 0.14,
+          camera.position.z + right.z * 0.26 + fwd.z * 0.45
+        );
+        sl.mesh.scale.setScalar(isShotgun ? 1.45 : 1.0);
+        sl.vx = right.x * (2.2 + Math.random() * 1.1) + fwd.x * 0.4;
+        sl.vy = 2.0 + Math.random() * 0.9;
+        sl.vz = right.z * (2.2 + Math.random() * 1.1) + fwd.z * 0.4;
+        sl.rx = (Math.random() - 0.5) * 18;
+        sl.rz = (Math.random() - 0.5) * 18;
+        sl.life = 2.4;
+        sl.bounced = false;
+        sl.mesh.visible = true;
+      }
+
+      // Pooled Matte Ground Decals (Scorch, Blood, Alternating Footprints — 80 meshes)
+      const decalPool = [];
+      let decalCursor = 0;
+      (function initDecalPool() {
+        const geo = new THREE.PlaneGeometry(1, 1);
+        geo.rotateX(-Math.PI / 2);
+        for (let i = 0; i < 80; i++) {
+          const mat = new THREE.MeshBasicMaterial({ map: _scorchTex, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+          const m = new THREE.Mesh(geo, mat);
+          m.visible = false; m.renderOrder = 1;
+          scene.add(m);
+          decalPool.push({ mesh: m, mat: mat, life: 0, maxLife: 10, baseOpacity: 0.55 });
+        }
+      })();
+      function spawnGroundDecal(x, z, kind, opts) {
+        const o = opts || {};
+        const cap = Math.min(decalPool.length, currentGfxPreset ? currentGfxPreset.decalMax : 48);
+        const sl = decalPool[R.nextRingIndex(decalCursor, cap)];
+        decalCursor = R.nextRingIndex(decalCursor + 1, cap);
+        const gy = R.getTerrainHeight(x, z);
+        if (kind === 'footprint' && gy <= R.WATER_LEVEL + 0.08) return;
+        const nextTex = kind === 'blood' ? _bloodTex : (kind === 'footprint' ? _footTex : _scorchTex);
+        if (sl.mat.map !== nextTex) {
+          sl.mat.map = nextTex;
+          sl.mat.needsUpdate = true;
+        }
+        sl.baseOpacity = o.opacity != null ? o.opacity : (kind === 'scorch' ? 0.62 : (kind === 'blood' ? 0.54 : 0.34));
+        sl.mat.opacity = sl.baseOpacity;
+        sl.mesh.position.set(x, gy + 0.04, z);
+        sl.mesh.rotation.y = o.rotY != null ? o.rotY : (Math.random() * Math.PI * 2);
+        const sz = o.size || (kind === 'scorch' ? 2.4 : (kind === 'blood' ? 1.15 : 0.44));
+        sl.mesh.scale.set(sz, 1, kind === 'footprint' ? sz * 1.45 : sz);
+        sl.life = o.life || (kind === 'scorch' ? 18 : (kind === 'blood' ? 16 : 9));
+        sl.maxLife = sl.life;
+        sl.mesh.visible = true;
+      }
+
+      // Pooled Rain Ground & Water Splash Ripples (24 meshes)
+      const ripplePool = [];
+      let rippleCursor = 0;
+      (function initRipplePool() {
+        const geo = new THREE.PlaneGeometry(1, 1);
+        geo.rotateX(-Math.PI / 2);
+        for (let i = 0; i < 24; i++) {
+          const mat = new THREE.MeshBasicMaterial({ map: _rippleTex, color: srgb(0xd4dcde), transparent: true, opacity: 0, depthWrite: false });
+          const m = new THREE.Mesh(geo, mat);
+          m.visible = false; m.renderOrder = 2;
+          scene.add(m);
+          ripplePool.push({ mesh: m, mat: mat, life: 0, maxLife: 0.42, maxScale: 0.85 });
+        }
+      })();
+      function spawnRainRipple(x, z, isAcid) {
+        const sl = ripplePool[rippleCursor];
+        rippleCursor = R.nextRingIndex(rippleCursor + 1, ripplePool.length);
+        const gy = Math.max(R.WATER_LEVEL + 0.03, R.getTerrainHeight(x, z) + 0.03);
+        sl.mesh.position.set(x, gy, z);
+        sl.mat.color.copy(srgb(isAcid ? 0x9cb454 : 0xcad2d4));
+        sl.life = 0.36 + Math.random() * 0.14;
+        sl.maxLife = sl.life;
+        sl.maxScale = 0.55 + Math.random() * 0.45;
+        sl.mat.opacity = 0.36;
+        sl.mesh.scale.setScalar(0.12);
+        sl.mesh.visible = true;
+      }
+
+      // Runtime Graphics Quality & Storm Lightning State
+      const gfxPrefKey = 'wasteland_gfx_quality_v1';
+      let gfxQualityPref = 'auto';
+      try {
+        const sp = localStorage.getItem(gfxPrefKey);
+        if (sp === 'auto' || sp === 'low' || sp === 'balanced' || sp === 'cinematic') gfxQualityPref = sp;
+      } catch (_) {}
+      let currentGfxPreset = R.resolveGraphicsQuality(gfxQualityPref, {
+        isSoftwareGl: W.isSoftwareGl,
+        isMobile: document.body.dataset.device === 'mobile',
+        dpr: window.devicePixelRatio || 1,
+      });
+      const gfxHystState = { emaMs: 16.7, slowSec: 0, tierIdx: Math.max(0, R.QUALITY_ORDER.indexOf(currentGfxPreset.id)) };
+      const lightningState = { cooldown: 8.5, flash: 0, thunderDelay: -1 };
+      let footstepDistAccum = 0;
+      let footstepLeft = true;
+      let prevStepX = R.SPAWN_X, prevStepZ = R.SPAWN_Z;
+      let breathTimer = 1.6;
+      let campfireSmokeAcc = 0;
+      let rainRippleAcc = 0;
+
       const sparkPool = [];
       (function initSparkPool() {
         const geo = new THREE.BoxGeometry(0.11, 0.11, 0.11);
@@ -12602,6 +13563,7 @@
         gameState = next;
         document.body.dataset.state = next;
         if (next !== 'playing') {
+          cancelSleep();
           releasePointerLock();
           W.viewmodel.visible = false;
         }
@@ -12665,6 +13627,7 @@
         $('view-label').textContent = viewMode === 'first' ? '第一人稱' : '第三人稱';
         W.playerModel.visible = (viewMode === 'third');
         W.viewmodel.visible = (viewMode === 'first');
+        if (viewMode !== 'first') { muzzleFlashTimer = 0; muzzleFlashGroup.visible = false; }
         tut.toggledView = true;
         SFX.click();
       }
@@ -12777,6 +13740,7 @@
         const armorInfo = R.getPlayerArmorStats(player.ownedGear, player.armorDurability);
         armorInfo.armor += purifArmor;
         const elemRes = o.elem ? (armorInfo.res[o.elem] || 0) : (armorInfo.res.phys || 0);
+        if (sleepInProgress) return;
         const dmgRes = o.env
           ? { dmg: Math.max(1, Math.round(rawAmount * (1 - elemRes))) }
           : R.computeCombatDamage({
@@ -12920,6 +13884,7 @@
           });
         }
         player.x = rx; player.z = rz; player.y = ry; player.vy = 0;
+        footstepDistAccum = 0; prevStepX = rx; prevStepZ = rz;
         const diff = R.DIFFICULTY_MODES[player.difficulty] || R.DIFFICULTY_MODES.standard;
         player.maxHp = R.getPlayerEffectiveMaxHp(player.ownedGear, countClearedStages());
         const respawnHp = Math.round(player.maxHp * (diff.respawnHpPct || 0.70));
@@ -13276,14 +14241,17 @@
             triggerHitmarker('');
           } else if (dmgRes.isCrit) {
             if (SFX.critCrunch) SFX.critCrunch(); else SFX.headshotDing();
-            spawnSparks(mob.x, mob.y + 1.5, mob.z, 0xffd166, 14, 7.2, 10);
+            spawnSparks(mob.x, mob.y + 1.5, mob.z, mob.isMech ? 0xd4c8b0 : 0x8f2828, 7, 5.4, 12);
+            spawnDustPuff(mob.x, mob.y + 1.35, mob.z, { count: 2, spread: 0.4, scale: 0.48, grow: 1.3, life: 0.58, color: mob.isMech ? 0x9b958b : 0x7a4842, opacity: 0.28, vy: 0.4 });
+            if (!mob.isMech && mob.kind !== 'dummy') spawnGroundDecal(mob.x + (Math.random() - 0.5) * 0.65, mob.z + (Math.random() - 0.5) * 0.65, 'blood', { size: 1.05 + Math.random() * 0.45, opacity: 0.54 });
             spawnFloatingText(mob.x, mob.y + 2.0, mob.z, finalDmg + (o.hitZone === 'head' ? ' 爆頭!' : ' 暴擊!'), 'crit');
             triggerHitmarker('crit');
             triggerHitFeedback({ isCrit: true, isMech: !!mob.isMech });
             if (mob.kind === 'dummy' && (o.hitZone === 'head' || o.hitZone === 'weakpoint')) markDrill('weak', '爆頭／弱點暴擊');
           } else {
             if (mob.isMech) SFX.hitMetal(); else SFX.hitFlesh();
-            spawnSparks(mob.x, mob.y + 1.2, mob.z, mob.isMech ? 0xfbbf24 : 0xdc2626, 8, 5.5, 12);
+            spawnSparks(mob.x, mob.y + 1.2, mob.z, mob.isMech ? 0xcab999 : 0x7e1d1d, 5, 4.6, 13);
+            if (!mob.isMech && mob.kind !== 'dummy') spawnGroundDecal(mob.x + (Math.random() - 0.5) * 0.7, mob.z + (Math.random() - 0.5) * 0.7, 'blood', { size: 0.78 + Math.random() * 0.45, opacity: 0.44 });
             spawnFloatingText(mob.x, mob.y + 1.8, mob.z, String(finalDmg), o.status ? 'status' : '');
             triggerHitmarker('');
             triggerHitFeedback({ isMech: !!mob.isMech });
@@ -13408,7 +14376,9 @@
           screenShake = Math.max(screenShake, phaseTr.shake);
           cameraFovKick = Math.max(cameraFovKick, phaseTr.fovKick);
           spawnSlashArc(b.x, b.y + 1.4, b.z, b.yaw, 0.05, phaseTr.color, phaseTr.burstScale);
-          spawnSparks(b.x, b.y + 2.0, b.z, phaseTr.color, 24, 9.0, 6.0);
+          spawnSparks(b.x, b.y + 2.0, b.z, 0xb89f78, 12, 6.8, 11.0);
+          spawnGroundDecal(b.x, b.z, 'scorch', { size: 3.6, opacity: 0.58 });
+          spawnDustPuff(b.x, b.y + 0.7, b.z, { count: 5, spread: 1.8, scale: 1.55, grow: 2.3, life: 1.35, color: 0x9c9486, opacity: 0.36, vy: 0.9, randV: 1.8 });
           spawnFloatingText(b.x, b.y + 3.6, b.z, '⚠ 階段 ' + phaseTr.label, 'crit');
           showToast('⚠ ' + b.name + ' 進入階段 ' + phaseTr.label + '！', 'danger', true);
         }
@@ -13531,7 +14501,7 @@
         if (shieldTrack) {
           shieldTrack.classList.toggle('visible', b.maxShield > 0 && b.shield > 0);
           if (b.maxShield > 0 && $('boss-bar-shield')) {
-            $('boss-bar-shield').style.transform = 'scaleX(' + (b.shield / b.maxShield).toFixed(4) + ')';
+            $('boss-bar-shield').style.transform = 'scaleX(' + R.clamp(b.shield / b.maxShield, 0, 1).toFixed(4) + ')';
           }
         }
         if ($('boss-poise-fill')) {
@@ -14298,10 +15268,39 @@
         player.rangedFireTimer = player.rangedFireMax;
         player.rangedFireWeapon = 'gear_' + weaponId;
         if (!w.silent) player.noiseTimer = 3.5;
-        // Brief muzzle flash sparks right at weapon tip
+        // Brief realistic muzzle flash, brass shell casing & drifting gunsmoke
         if (weaponId !== 'crossbow') {
           const mFwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
-          spawnSparks(camera.position.x + mFwd.x * 1.15, camera.position.y + mFwd.y * 1.15 - 0.14, camera.position.z + mFwd.z * 1.15, weaponId === 'plasmaRifle' ? 0x38bdf8 : 0xffbe55, weaponId === 'shotgun' ? 8 : 5, 4.2, 4);
+          const mx = camera.position.x + mFwd.x * 1.15;
+          const my = camera.position.y + mFwd.y * 1.15 - 0.14;
+          const mz = camera.position.z + mFwd.z * 1.15;
+          if (weaponId === 'plasmaRifle') {
+            spawnSparks(mx, my, mz, 0x7dd3fc, 4, 3.6, 5);
+          } else {
+            if (viewMode === 'first') {
+              muzzleFlashTimer = weaponId === 'shotgun' ? 0.068 : 0.048;
+              muzzleFlashGroup.rotation.z = Math.random() * Math.PI;
+              muzzleFlashGroup.scale.setScalar(weaponId === 'shotgun' ? 1.38 : (weaponId === 'sniperRifle' ? 1.18 : 0.96));
+              muzzleFlashGroup.visible = true;
+            } else {
+              const pfx = -Math.sin(player.yaw), pfz = -Math.cos(player.yaw);
+              spawnSparks(player.x + pfx * 0.85, player.y + 1.32, player.z + pfz * 0.85, 0xffd27a, weaponId === 'shotgun' ? 5 : 3, 4.0, 6);
+            }
+            ejectShellCasing(weaponId === 'shotgun');
+            spawnDustPuff(mx, my, mz, {
+              count: weaponId === 'shotgun' ? 2 : 1,
+              spread: 0.16,
+              scale: weaponId === 'shotgun' ? 0.56 : 0.36,
+              grow: 1.9,
+              life: 0.72,
+              color: 0xbcb7ad,
+              opacity: 0.28,
+              vx: mFwd.x * 0.9,
+              vy: 0.55,
+              vz: mFwd.z * 0.9,
+              randV: 0.35,
+            });
+          }
         }
 
         // Recoil Kick & Dynamic Crosshair Spread
@@ -14554,6 +15553,7 @@
         player.dodgeDx = dx / dl; player.dodgeDz = dz / dl;
         tut.dodged = true;
         SFX.dodge();
+        spawnDustPuff(player.x, player.y + 0.26, player.z, { count: 3, spread: 0.5, scale: 0.68, grow: 1.45, life: 0.68, color: 0x9e9584, opacity: 0.28, vy: 0.42, randV: 0.85 });
 
         // Check immediate Perfect Dodge against any nearby enemy/Boss/dummy in late windup/active!
         const targets = getAllCombatTargets();
@@ -14565,7 +15565,8 @@
             player.perfectCritTimer = 3.0;
             player.stats.stamina = R.clamp(player.stats.stamina + 30, 0, 100);
             SFX.perfectDodge();
-            spawnSparks(player.x, player.y + 1.0, player.z, 0x38bdf8, 14, 6.2, 6);
+            spawnDustPuff(player.x, player.y + 0.65, player.z, { count: 4, spread: 0.75, scale: 0.85, grow: 1.7, life: 0.85, color: 0xb0a99a, opacity: 0.32, vy: 0.5, randV: 1.2 });
+            spawnSparks(player.x, player.y + 1.0, player.z, 0xbcd4dc, 6, 4.8, 8);
             spawnFloatingText(player.x, player.y + 1.9, player.z, '★ 完美閃避！', 'parry');
             if (e.kind === 'dummy') markDrill('dodge', '完美翻滾閃避');
             break;
@@ -15054,24 +16055,43 @@
           SFX.craft();
           showToast('已找回遺失背包內的所有資源！', 'info');
         } else if (currentTarget.kind === 'tent' || currentTarget.kind === 'bed') {
+          if (sleepInProgress) return;
+          const sleepKind = currentTarget.kind;
+          const sleepRef = currentTarget.ref || null;
           const ph = R.getDayPhase(timeOfDay);
-          if (currentTarget.kind === 'bed' && currentTarget.ref) {
-            bedRespawn = { x: currentTarget.ref.x, z: currentTarget.ref.z };
+          if (sleepKind === 'bed' && sleepRef) {
+            bedRespawn = { x: sleepRef.x, z: sleepRef.z };
           }
-          if (!ph.canSleep) { showToast(currentTarget.kind === 'bed' ? '已設定為木屋重生點！等到黃昏或夜晚即可入睡。' : '白天太亮了，等到黃昏或夜晚再進帳篷休整吧！', 'warn'); return; }
+          if (!ph.canSleep) { showToast(sleepKind === 'bed' ? '已設定為木屋重生點！等到黃昏或夜晚即可入睡。' : '白天太亮了，等到黃昏或夜晚再進帳篷休整吧！', 'warn'); return; }
           const fade = $('sleep-fade');
-          fade.classList.add('active');
+          sleepInProgress = true;
+          if (fade) {
+            fade.setAttribute('aria-hidden', 'false');
+            fade.classList.add('active');
+          }
           SFX.ding();
-          setTimeout(function () {
-            day++;
-            timeOfDay = 0.16;
-            player.stats.hp = Math.min(100, player.stats.hp + (currentTarget.kind === 'bed' ? 85 : 45));
-            player.stats.warmth = 100;
-            player.stats.stamina = 100;
-            player.stats.wet = 0;
-            player.stats.sprainTimer = 0;
-            fade.classList.remove('active');
-            showToast('迎來第 ' + day + ' 天荒野清晨！體力、乾燥度與血量已大幅回復。', 'info');
+          if (sleepTimer !== null) { clearTimeout(sleepTimer); sleepTimer = null; }
+          sleepTimer = setTimeout(function () {
+            sleepTimer = null;
+            try {
+              if (gameState !== 'playing') return;
+              day++;
+              timeOfDay = 0.16;
+              const radCap = R.getRadCappedMaxHp(player.maxHp, player.stats.rad);
+              const healAmt = sleepKind === 'bed' ? 85 : 45;
+              player.stats.hp = Math.min(radCap, Math.max(player.stats.hp, player.stats.hp + healAmt));
+              player.stats.warmth = 100;
+              player.stats.stamina = 100;
+              player.stats.wet = 0;
+              player.stats.sprainTimer = 0;
+              showToast('迎來第 ' + day + ' 天荒野清晨！體力、乾燥度與血量已大幅回復。', 'info');
+            } finally {
+              sleepInProgress = false;
+              if (fade) {
+                fade.classList.remove('active');
+                fade.setAttribute('aria-hidden', 'true');
+              }
+            }
           }, 750);
         }
       }
@@ -15663,6 +16683,7 @@
         player.stats.hunger = Math.max(0, player.stats.hunger - 6);
         timeOfDay = (timeOfDay + 0.025) % 1;
         player.x = tx; player.z = tz; player.y = R.getTerrainHeight(tx, tz); player.vy = 0;
+        footstepDistAccum = 0; prevStepX = tx; prevStepZ = tz;
         closeAllModals();
         SFX.teleport();
         showToast('已快速傳送至「' + label + '」（消耗 6 飽食度）', 'info');
@@ -16083,6 +17104,13 @@
       syncKeybindLabels();
       window.addEventListener('keydown', function (e) {
         const k = R.normalizeKeyInput(e.key, e.code);
+        if (introActive) {
+          if (k === 'escape' || k === 'space' || k === 'enter') {
+            e.preventDefault();
+            finishIntroCutscene();
+          }
+          return;
+        }
         if (activeModal === 'settings' && listeningActionId) {
           e.preventDefault();
           if (k === 'escape') {
@@ -16353,8 +17381,704 @@
         SFX.click();
         window.location.search = '?seed=' + encodeURIComponent(nextSeed) + '&autostart=1';
       });
+      // Pre-Apocalypse Opening Cinematic Controller
+      let introActive = false;
+      let introPlayed = false;
+      let introRafId = 0;
+      let introOnComplete = null;
+      let introStartMs = 0;
+      let introResizeFn = null;
+      let introSirenSfx = false;
+      let introWhooshSfx = false;
+      let introImpactSfx = false;
+      let introHeartSfx = false;
+      let introBeaconSfx = false;
+
+      function finishIntroCutscene() {
+        if (!introActive) return;
+        introActive = false;
+        if (introRafId) { cancelAnimationFrame(introRafId); introRafId = 0; }
+        if (introResizeFn) { window.removeEventListener('resize', introResizeFn); introResizeFn = null; }
+        const wrap = $('intro-cutscene');
+        const cb = introOnComplete;
+        introOnComplete = null;
+        if (wrap) {
+          wrap.classList.remove('active');
+          wrap.setAttribute('aria-hidden', 'true');
+          setTimeout(function () {
+            if (!introActive) wrap.classList.remove('visible');
+          }, 420);
+        }
+        if (cb) cb();
+      }
+
+      function playIntroCutscene(onDone) {
+        const wrap = $('intro-cutscene');
+        const canvas = $('intro-canvas');
+        const capEl = $('intro-caption');
+        const progEl = $('intro-progress-fill');
+        if (!wrap || !canvas || !canvas.getContext) {
+          if (onDone) onDone();
+          return;
+        }
+        if (introActive) finishIntroCutscene();
+        const ctx = canvas.getContext('2d');
+        introActive = true;
+        introOnComplete = onDone || null;
+        introStartMs = performance.now();
+        introSirenSfx = false;
+        introWhooshSfx = false;
+        introImpactSfx = false;
+        introHeartSfx = false;
+        introBeaconSfx = false;
+
+        let cw = 1280, ch = 720;
+        function resizeIntro() {
+          const dpr = Math.min(2, window.devicePixelRatio || 1);
+          cw = Math.max(320, window.innerWidth);
+          ch = Math.max(240, window.innerHeight);
+          canvas.width = Math.round(cw * dpr);
+          canvas.height = Math.round(ch * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resizeIntro();
+        introResizeFn = resizeIntro;
+        window.addEventListener('resize', resizeIntro);
+
+        // Deterministic skyline with collapse metadata
+        const towers = [];
+        for (let i = 0; i < 28; i++) {
+          const r1 = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1;
+          const r2 = ((Math.sin(i * 4.1414) * 19231.11) % 1 + 1) % 1;
+          const h = 0.08 + r1 * 0.25;
+          const w = 0.022 + r2 * 0.030;
+          const x = 0.01 + (i / 28) * 0.98;
+          const wins = [];
+          const rows = Math.max(3, Math.floor(h * 38));
+          const cols = Math.max(2, Math.floor(w * 98));
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const seed = ((Math.sin(i * 91.3 + r * 17.7 + c * 43.1) * 43758.5) % 1 + 1) % 1;
+              if (seed > 0.36) wins.push({ rx: (c + 0.25) / cols, ry: (r + 0.25) / rows, offAt: 0.08 + seed * 0.85, flicker: seed });
+            }
+          }
+          const distFromImp = Math.abs(x - 0.64);
+          towers.push({
+            x: x, w: w, h: h, wins: wins,
+            towerTip: i === 15 || i === 8,
+            collapseDelay: distFromImp * 1.65,
+            collapseDir: x < 0.64 ? -1 : 1,
+            collapseStrength: Math.max(0.08, 1 - distFromImp * 2.1),
+          });
+        }
+        // Panicked birds bursting across sky
+        const birds = [];
+        for (let i = 0; i < 24; i++) {
+          birds.push({ x: 0.18 + (i * 0.031) % 0.72, y: 0.44 + Math.sin(i * 2.3) * 0.09, spd: 0.11 + (i % 5) * 0.026, rise: 0.045 + (i % 4) * 0.014, flap: i * 0.9 });
+        }
+        // Highway lights streaking across bridge before impact
+        const cars = [];
+        for (let i = 0; i < 22; i++) {
+          cars.push({ x: (i * 0.097) % 1, spd: (i % 2 === 0 ? 1 : -1) * (0.045 + (i % 4) * 0.018), dir: i % 2 === 0 ? 1 : -1 });
+        }
+        // Secondary meteors framing the main planet-killer fireball
+        const subMeteors = [
+          { sx: 0.04, sy: 0.02, ex: 0.36, ey: 0.66, start: 2.85, dur: 2.35, size: 4.5, tail: 135 },
+          { sx: 0.24, sy: -0.02, ex: 0.56, ey: 0.65, start: 3.15, dur: 2.20, size: 5.5, tail: 160 },
+          { sx: 0.42, sy: -0.04, ex: 0.80, ey: 0.66, start: 3.35, dur: 2.05, size: 4.2, tail: 120 },
+          { sx: 0.16, sy: 0.06, ex: 0.48, ey: 0.67, start: 3.70, dur: 1.80, size: 3.8, tail: 110 },
+          { sx: 0.52, sy: -0.03, ex: 0.92, ey: 0.68, start: 3.95, dur: 1.62, size: 4.0, tail: 115 },
+        ];
+        // Radial impact debris & fiery shards hurled toward camera
+        const debris = [];
+        for (let i = 0; i < 72; i++) {
+          const ang = -Math.PI * (0.05 + (i / 72) * 0.90) + Math.sin(i * 19.7) * 0.09;
+          const spd = 0.22 + ((Math.sin(i * 7.3) * 43758.5) % 1 + 1) % 1 * 0.88;
+          debris.push({ ang: ang, spd: spd, size: 1.8 + (i % 5) * 1.4, spark: i % 3 !== 0, len: 10 + (i % 4) * 12 });
+        }
+        // Ash & rising glowing embers
+        const ash = [];
+        for (let i = 0; i < 84; i++) {
+          ash.push({
+            x: (i * 0.173) % 1,
+            y: (i * 0.291) % 1,
+            r: 1.0 + (i % 4) * 0.95,
+            vx: -0.035 - (i % 5) * 0.011,
+            vy: 0.022 + (i % 3) * 0.016,
+            ember: i % 4 === 0,
+            phase: i * 1.3,
+          });
+        }
+        // Layered storm clouds
+        const clouds = [];
+        for (let i = 0; i < 10; i++) {
+          clouds.push({ x: (i * 0.15) % 1.2 - 0.1, y: 0.11 + (i % 4) * 0.09, w: 0.20 + (i % 3) * 0.08, h: 0.048 + (i % 2) * 0.026, spd: 0.008 + (i % 3) * 0.004 });
+        }
+
+        function lerpColor(a, b, k) {
+          const t = R.clamp(k, 0, 1);
+          const r = Math.round(a[0] + (b[0] - a[0]) * t);
+          const g = Math.round(a[1] + (b[1] - a[1]) * t);
+          const bl = Math.round(a[2] + (b[2] - a[2]) * t);
+          return 'rgb(' + r + ',' + g + ',' + bl + ')';
+        }
+        function drawLightning(x0, y0, x1, y1, segs, spread, alpha, color) {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = alpha;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          for (let i = 1; i < segs; i++) {
+            const k = i / segs;
+            const jx = Math.sin(i * 17.3 + Math.floor(performance.now() * 0.03) * 5.7) * spread;
+            ctx.lineTo(x0 + (x1 - x0) * k + jx, y0 + (y1 - y0) * k);
+          }
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+          ctx.lineWidth = 7.5;
+          ctx.globalAlpha = alpha * 0.28;
+          ctx.stroke();
+          ctx.restore();
+        }
+        function drawLensFlare(fx, fy, strength, tint) {
+          if (strength <= 0.01) return;
+          ctx.save();
+          const fw = cw * (0.48 + strength * 0.55);
+          const fg = ctx.createLinearGradient(fx - fw, fy, fx + fw, fy);
+          fg.addColorStop(0, 'rgba(255, 190, 120, 0)');
+          fg.addColorStop(0.42, 'rgba(' + tint + ',' + (strength * 0.34).toFixed(2) + ')');
+          fg.addColorStop(0.5, 'rgba(255, 252, 240, ' + (strength * 0.92).toFixed(2) + ')');
+          fg.addColorStop(0.58, 'rgba(' + tint + ',' + (strength * 0.34).toFixed(2) + ')');
+          fg.addColorStop(1, 'rgba(255, 190, 120, 0)');
+          ctx.fillStyle = fg;
+          ctx.fillRect(fx - fw, fy - (2 + strength * 14), fw * 2, 4 + strength * 28);
+          // Secondary bright horizontal core
+          ctx.fillStyle = 'rgba(255, 255, 245, ' + (strength * 0.72).toFixed(2) + ')';
+          ctx.fillRect(fx - fw * 0.55, fy - 1.5, fw * 1.1, 3);
+          ctx.restore();
+        }
+
+        wrap.setAttribute('aria-hidden', 'false');
+        wrap.classList.add('visible');
+        requestAnimationFrame(function () { if (introActive) wrap.classList.add('active'); });
+
+        let prevCaption = '';
+        function drawFrame(now) {
+          if (!introActive) return;
+          const elapsed = (now - introStartMs) / 1000;
+          const st = R.getIntroSceneState(elapsed);
+
+          if (progEl) progEl.style.width = (st.progress * 100).toFixed(1) + '%';
+          if (capEl) {
+            if (prevCaption !== st.caption) { capEl.textContent = st.caption; prevCaption = st.caption; }
+            const capJitter = (elapsed > 3.2 && elapsed < 7.2) ? Math.sin(now * 0.045) * st.shake * 0.16 : 0;
+            capEl.style.opacity = st.captionAlpha.toFixed(2);
+            capEl.style.transform = capJitter ? 'translateX(' + capJitter.toFixed(1) + 'px)' : '';
+          }
+
+          // Synchronized procedural cinematic audio cues
+          if (elapsed >= 1.45 && !introSirenSfx) {
+            introSirenSfx = true;
+            if (SFX.introSiren) SFX.introSiren();
+          }
+          if (elapsed >= 3.15 && !introWhooshSfx) {
+            introWhooshSfx = true;
+            if (SFX.introMeteorWhoosh) SFX.introMeteorWhoosh();
+          }
+          if (elapsed >= 5.6 && !introImpactSfx) {
+            introImpactSfx = true;
+            if (SFX.introCataclysm) SFX.introCataclysm();
+            else if (SFX.bossPhaseRoar) SFX.bossPhaseRoar();
+          }
+          if (elapsed >= 8.35 && !introHeartSfx) {
+            introHeartSfx = true;
+            if (SFX.introHeartbeat) SFX.introHeartbeat();
+          }
+          if (elapsed >= 9.05 && !introBeaconSfx) {
+            introBeaconSfx = true;
+            if (SFX.ding) SFX.ding();
+          }
+
+          // Dynamic camera push-in + impact zoom punch + layered tremor shake
+          const basePush = 1.0 + st.progress * 0.075;
+          const zoom = basePush + (st.zoomPunch || 0);
+          const sx = st.shake > 0 ? (Math.sin(now * 0.13) * st.shake * 0.72 + Math.cos(now * 0.047) * st.shake * 0.38) : 0;
+          const sy = st.shake > 0 ? (Math.cos(now * 0.16) * st.shake * 0.58 + Math.sin(now * 0.053) * st.shake * 0.30) : 0;
+          const sRot = st.shake > 2 ? Math.sin(now * 0.07) * (st.shake * 0.0012) : 0;
+
+          ctx.save();
+          ctx.translate(cw * 0.5 + sx, ch * 0.5 + sy);
+          if (sRot) ctx.rotate(sRot);
+          ctx.scale(zoom, zoom);
+          ctx.translate(-cw * 0.5, -ch * 0.5);
+
+          // 1. High-contrast dramatic sky gradient
+          let topC, midC, horC;
+          if (elapsed < 2.8) {
+            const k = elapsed / 2.8;
+            topC = lerpColor([20, 32, 52], [38, 22, 34], k);
+            midC = lerpColor([118, 66, 62], [148, 42, 36], k);
+            horC = lerpColor([244, 162, 82], [228, 78, 38], k);
+          } else if (elapsed < 5.6) {
+            const k = (elapsed - 2.8) / 2.8;
+            topC = lerpColor([38, 22, 34], [24, 6, 12], k);
+            midC = lerpColor([148, 42, 36], [168, 24, 18], k);
+            horC = lerpColor([228, 78, 38], [255, 108, 36], k);
+          } else if (elapsed < 8.2) {
+            const k = (elapsed - 5.6) / 2.6;
+            topC = lerpColor([92, 24, 12], [12, 14, 20], k);
+            midC = lerpColor([228, 68, 22], [44, 28, 28], k);
+            horC = lerpColor([255, 198, 92], [96, 52, 40], k);
+          } else {
+            const k = st.sceneT;
+            topC = lerpColor([12, 14, 20], [8, 16, 26], k);
+            midC = lerpColor([44, 28, 28], [20, 38, 52], k);
+            horC = lerpColor([96, 52, 40], [58, 86, 94], k);
+          }
+          const skyGrad = ctx.createLinearGradient(0, 0, 0, ch * 0.78);
+          skyGrad.addColorStop(0, topC);
+          skyGrad.addColorStop(0.52, midC);
+          skyGrad.addColorStop(1, horC);
+          ctx.fillStyle = skyGrad;
+          ctx.fillRect(-40, -40, cw + 80, ch + 80);
+
+          const horY = ch * 0.67;
+          const impX = cw * 0.64;
+          const impY = horY - ch * 0.03;
+
+          // 2. Eclipse sun + volumetric crepuscular god-rays (Act 1-2)
+          if (elapsed < 5.75) {
+            const sunAlpha = elapsed < 4.5 ? 0.95 : Math.max(0, 1 - (elapsed - 4.5) / 1.25);
+            const sunX = cw * 0.50;
+            const sunY = horY - ch * (0.11 - elapsed * 0.015);
+            const sunR = Math.min(cw, ch) * 0.14;
+            // Fanning god rays
+            ctx.save();
+            for (let r = 0; r < 9; r++) {
+              const ang = -Math.PI + 0.18 + r * 0.34 + Math.sin(elapsed * 0.4 + r) * 0.03;
+              const rayLen = Math.max(cw, ch) * 0.95;
+              const rg = ctx.createLinearGradient(sunX, sunY, sunX + Math.cos(ang) * rayLen, sunY + Math.sin(ang) * rayLen);
+              rg.addColorStop(0, 'rgba(255, 212, 128, ' + (sunAlpha * 0.13).toFixed(2) + ')');
+              rg.addColorStop(1, 'rgba(255, 130, 50, 0)');
+              ctx.fillStyle = rg;
+              ctx.beginPath();
+              ctx.moveTo(sunX, sunY);
+              ctx.lineTo(sunX + Math.cos(ang - 0.055) * rayLen, sunY + Math.sin(ang - 0.055) * rayLen);
+              ctx.lineTo(sunX + Math.cos(ang + 0.055) * rayLen, sunY + Math.sin(ang + 0.055) * rayLen);
+              ctx.closePath(); ctx.fill();
+            }
+            ctx.restore();
+            const sg = ctx.createRadialGradient(sunX, sunY, sunR * 0.08, sunX, sunY, sunR * 2.5);
+            sg.addColorStop(0, 'rgba(255, 248, 224, ' + (sunAlpha * 0.98).toFixed(2) + ')');
+            sg.addColorStop(0.28, 'rgba(255, 138, 52, ' + (sunAlpha * 0.62).toFixed(2) + ')');
+            sg.addColorStop(1, 'rgba(235, 76, 28, 0)');
+            ctx.fillStyle = sg;
+            ctx.beginPath(); ctx.arc(sunX, sunY, sunR * 2.5, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // 3. Orbital plasma sky rupture tearing open diagonally (Act 2)
+          if (elapsed > 2.5 && elapsed < 6.4) {
+            const rk = R.clamp((elapsed - 2.5) / 1.4, 0, 1) * (elapsed > 5.6 ? Math.max(0, 1 - (elapsed - 5.6) / 0.8) : 1);
+            ctx.save();
+            ctx.translate(cw * 0.36, ch * 0.22);
+            ctx.rotate(0.42);
+            const tearW = cw * (0.18 + rk * 0.68);
+            const tearH = 6 + rk * 34;
+            const tg = ctx.createRadialGradient(0, 0, 4, 0, 0, tearW * 0.65);
+            tg.addColorStop(0, 'rgba(255, 244, 210, ' + (rk * 0.85).toFixed(2) + ')');
+            tg.addColorStop(0.32, 'rgba(255, 128, 42, ' + (rk * 0.62).toFixed(2) + ')');
+            tg.addColorStop(0.7, 'rgba(180, 26, 26, ' + (rk * 0.35).toFixed(2) + ')');
+            tg.addColorStop(1, 'rgba(180, 26, 26, 0)');
+            ctx.fillStyle = tg;
+            ctx.beginPath(); ctx.ellipse(0, 0, tearW, tearH * 2.2, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255, 250, 232, ' + (rk * 0.88).toFixed(2) + ')';
+            ctx.beginPath(); ctx.ellipse(0, 0, tearW * 0.72, tearH * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+
+          // 4. Drifting storm clouds (blown outward by blast shockwave!)
+          const cloudBlast = elapsed > 5.6 ? R.clamp((elapsed - 5.6) / 1.4, 0, 1) : 0;
+          clouds.forEach(function (cl, idx) {
+            const rawX = ((cl.x + elapsed * cl.spd) % 1.25 - 0.12) * cw;
+            const pushDir = rawX < impX ? -1 : 1;
+            const cx = rawX + pushDir * cloudBlast * cw * (0.20 + (idx % 3) * 0.08);
+            const cy = cl.y * ch - cloudBlast * ch * 0.06;
+            ctx.fillStyle = elapsed > 5.6
+              ? 'rgba(20, 16, 20, 0.56)'
+              : (elapsed > 2.8 ? 'rgba(92, 28, 26, 0.34)' : 'rgba(252, 202, 148, 0.18)');
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, cl.w * cw * 0.5, cl.h * ch, 0, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // 5. Storm lightning forks tearing through sky (Act 2)
+          if (elapsed > 3.0 && elapsed < 5.58) {
+            const lt1 = Math.sin(now * 0.023 + 1.2);
+            const lt2 = Math.sin(now * 0.031 + 4.7);
+            if (lt1 > 0.86) {
+              drawLightning(cw * 0.22, 0, cw * 0.27, horY * 0.86, 8, 28, (lt1 - 0.86) / 0.14 * 0.9, '#ffe4b8');
+            }
+            if (lt2 > 0.89) {
+              drawLightning(cw * 0.78, 0, cw * 0.71, horY * 0.80, 7, 24, (lt2 - 0.89) / 0.11 * 0.85, '#ffd0a0');
+            }
+          }
+
+          // 6. Secondary meteors + main planet-killer fireball (Act 2 -> impact at 5.6s)
+          subMeteors.forEach(function (sm) {
+            if (elapsed < sm.start || elapsed > sm.start + sm.dur) return;
+            const p = R.clamp((elapsed - sm.start) / sm.dur, 0, 1);
+            const e = p * p;
+            const mx = (sm.sx + (sm.ex - sm.sx) * e) * cw;
+            const my = (sm.sy + (sm.ey - sm.sy) * e) * ch;
+            const dx = (sm.ex - sm.sx) * cw;
+            const dy = (sm.ey - sm.sy) * ch;
+            const inv = 1 / Math.max(1, Math.hypot(dx, dy));
+            const tx = mx - dx * inv * sm.tail * (0.4 + e * 0.9);
+            const ty = my - dy * inv * sm.tail * (0.4 + e * 0.9);
+            const tg = ctx.createLinearGradient(mx, my, tx, ty);
+            tg.addColorStop(0, 'rgba(255, 248, 220, 0.95)');
+            tg.addColorStop(0.35, 'rgba(255, 134, 48, 0.72)');
+            tg.addColorStop(1, 'rgba(180, 28, 22, 0)');
+            ctx.strokeStyle = tg;
+            ctx.lineWidth = sm.size * (0.65 + e * 1.15);
+            ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(tx, ty); ctx.stroke();
+            ctx.fillStyle = '#fffbe8';
+            ctx.beginPath(); ctx.arc(mx, my, sm.size * (0.45 + e * 0.65), 0, Math.PI * 2); ctx.fill();
+          });
+
+          if (elapsed >= 2.5 && elapsed <= 5.68) {
+            const mt = R.clamp((elapsed - 2.5) / 3.1, 0, 1);
+            const ease = mt * mt * mt * 0.55 + mt * mt * 0.45;
+            const mx = cw * 0.08 + (impX - cw * 0.08) * ease;
+            const my = ch * 0.00 + (impY - ch * 0.00) * ease;
+            const tailLen = 85 + ease * 320;
+            const dx = impX - cw * 0.08;
+            const dy = impY;
+            const inv = 1 / Math.max(1, Math.hypot(dx, dy));
+            const tx = mx - dx * inv * tailLen;
+            const ty = my - dy * inv * tailLen;
+            // Thick fiery smoke wake
+            const wg = ctx.createLinearGradient(mx, my, tx, ty);
+            wg.addColorStop(0, 'rgba(255, 168, 66, 0.72)');
+            wg.addColorStop(0.45, 'rgba(128, 36, 26, 0.48)');
+            wg.addColorStop(1, 'rgba(30, 14, 18, 0)');
+            ctx.strokeStyle = wg;
+            ctx.lineWidth = 14 + ease * 42;
+            ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(tx, ty); ctx.stroke();
+            // White-hot plasma core trail
+            const tg = ctx.createLinearGradient(mx, my, mx - dx * inv * tailLen * 0.75, my - dy * inv * tailLen * 0.75);
+            tg.addColorStop(0, 'rgba(255, 255, 240, 1)');
+            tg.addColorStop(0.24, 'rgba(255, 186, 86, 0.92)');
+            tg.addColorStop(0.65, 'rgba(235, 58, 28, 0.5)');
+            tg.addColorStop(1, 'rgba(200, 32, 24, 0)');
+            ctx.strokeStyle = tg;
+            ctx.lineWidth = 5 + ease * 18;
+            ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx - dx * inv * tailLen * 0.75, my - dy * inv * tailLen * 0.75); ctx.stroke();
+            // Incandescent fireball halo + core
+            const headR = 5 + ease * 20;
+            const hg = ctx.createRadialGradient(mx, my, headR * 0.15, mx, my, headR * 3.4);
+            hg.addColorStop(0, 'rgba(255, 255, 245, 1)');
+            hg.addColorStop(0.25, 'rgba(255, 210, 120, 0.85)');
+            hg.addColorStop(0.6, 'rgba(245, 92, 32, 0.35)');
+            hg.addColorStop(1, 'rgba(220, 42, 24, 0)');
+            ctx.fillStyle = hg;
+            ctx.beginPath(); ctx.arc(mx, my, headR * 3.4, 0, Math.PI * 2); ctx.fill();
+            drawLensFlare(mx, my, ease * 0.65, '255, 190, 108');
+          }
+
+          // 7. Cataclysmic impact: Mach dome, double shockwave, volcanic plume & radial debris (Act 3)
+          if (elapsed >= 5.6) {
+            const age = elapsed - 5.6;
+            // Supersonic Mach dome
+            const domeP = R.clamp(age / 1.8, 0, 1);
+            const domeR = Math.pow(domeP, 0.55) * Math.max(cw, ch) * 0.78;
+            const domeA = Math.max(0, (1 - domeP) * 0.55);
+            if (domeA > 0.01) {
+              const dg = ctx.createRadialGradient(impX, impY, domeR * 0.72, impX, impY, domeR);
+              dg.addColorStop(0, 'rgba(255, 224, 178, 0)');
+              dg.addColorStop(0.84, 'rgba(255, 192, 118, ' + (domeA * 0.7).toFixed(2) + ')');
+              dg.addColorStop(1, 'rgba(255, 250, 232, ' + domeA.toFixed(2) + ')');
+              ctx.fillStyle = dg;
+              ctx.beginPath(); ctx.arc(impX, impY, domeR, Math.PI, Math.PI * 2); ctx.fill();
+            }
+            // Towering mushroom / volcanic fireball column
+            const plumeP = R.clamp(age / 2.2, 0, 1);
+            const plumeH = Math.pow(plumeP, 0.65) * ch * 0.56;
+            const plumeA = elapsed < 8.2 ? 0.94 : Math.max(0.18, 0.94 - st.sceneT * 0.76);
+            // Fiery stem
+            const stemW = cw * (0.045 + plumeP * 0.048);
+            const stg = ctx.createLinearGradient(impX - stemW, impY, impX + stemW, impY);
+            stg.addColorStop(0, 'rgba(42, 18, 16, ' + (plumeA * 0.75).toFixed(2) + ')');
+            stg.addColorStop(0.45, 'rgba(255, 138, 42, ' + (plumeA * 0.92).toFixed(2) + ')');
+            stg.addColorStop(0.55, 'rgba(255, 224, 138, ' + (plumeA * 0.95).toFixed(2) + ')');
+            stg.addColorStop(1, 'rgba(42, 18, 16, ' + (plumeA * 0.75).toFixed(2) + ')');
+            ctx.fillStyle = stg;
+            ctx.fillRect(impX - stemW, impY - plumeH * 0.85, stemW * 2, plumeH * 0.95);
+            // Crown billows
+            const capR = Math.min(cw, ch) * (0.16 + plumeP * 0.30);
+            const cg = ctx.createRadialGradient(impX, impY - plumeH * 0.85, capR * 0.08, impX, impY - plumeH * 0.85, capR * 1.25);
+            cg.addColorStop(0, 'rgba(255, 232, 148, ' + (plumeA * 0.92).toFixed(2) + ')');
+            cg.addColorStop(0.35, 'rgba(248, 108, 32, ' + (plumeA * 0.85).toFixed(2) + ')');
+            cg.addColorStop(0.72, 'rgba(64, 24, 20, ' + (plumeA * 0.76).toFixed(2) + ')');
+            cg.addColorStop(1, 'rgba(18, 14, 18, 0)');
+            ctx.fillStyle = cg;
+            ctx.beginPath(); ctx.ellipse(impX, impY - plumeH * 0.85, capR * 1.38, capR * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+            // Volcanic lightning inside plume
+            if (age > 0.25 && age < 2.2 && Math.sin(now * 0.04) > 0.68) {
+              drawLightning(impX - capR * 0.45, impY - plumeH * 0.95, impX + capR * 0.35, impY - plumeH * 0.42, 6, 22, 0.85, '#ffe8b0');
+            }
+            // Double expanding ground shockwave rings
+            for (let ri = 0; ri < 2; ri++) {
+              const rAge = age - ri * 0.24;
+              if (rAge <= 0) continue;
+              const ringP = R.clamp(rAge / 2.0, 0, 1);
+              const ringR = Math.pow(ringP, 0.56) * Math.max(cw, ch) * 0.92;
+              const ringA = Math.max(0, (1 - ringP) * (ri === 0 ? 0.92 : 0.62));
+              ctx.strokeStyle = ri === 0
+                ? 'rgba(255, 228, 168, ' + ringA.toFixed(2) + ')'
+                : 'rgba(255, 134, 58, ' + ringA.toFixed(2) + ')';
+              ctx.lineWidth = (ri === 0 ? 20 : 10) * (1 - ringP) + 2;
+              ctx.beginPath(); ctx.ellipse(impX, impY, ringR, ringR * 0.26, 0, 0, Math.PI * 2); ctx.stroke();
+            }
+            // Blazing anamorphic impact flare
+            if (age < 1.35) {
+              drawLensFlare(impX, impY, Math.pow(1 - age / 1.35, 1.7) * 1.1, '255, 164, 72');
+            }
+            // Radial flying debris & fiery sparks exploding outward
+            if (age < 2.8) {
+              const dp = age / 2.8;
+              debris.forEach(function (db) {
+                const dist = Math.pow(age, 0.78) * db.spd * Math.max(cw, ch) * 0.68;
+                const grav = age * age * ch * 0.14;
+                const px = impX + Math.cos(db.ang) * dist;
+                const py = impY + Math.sin(db.ang) * dist + grav;
+                if (db.spark) {
+                  const alpha = Math.max(0, (1 - dp) * 0.95);
+                  ctx.strokeStyle = 'rgba(255, 198, 98, ' + alpha.toFixed(2) + ')';
+                  ctx.lineWidth = db.size * 0.85;
+                  ctx.beginPath();
+                  ctx.moveTo(px, py);
+                  ctx.lineTo(px - Math.cos(db.ang) * db.len, py - Math.sin(db.ang) * db.len - 2);
+                  ctx.stroke();
+                } else {
+                  ctx.fillStyle = 'rgba(18, 12, 12, ' + Math.max(0, 1 - dp * 0.9).toFixed(2) + ')';
+                  ctx.fillRect(px, py, db.size * 1.6, db.size * 1.6);
+                }
+              });
+            }
+          }
+
+          // 8. Far jagged mountain ridge
+          ctx.fillStyle = elapsed > 6.0 ? '#121518' : '#241e22';
+          ctx.beginPath();
+          ctx.moveTo(-40, ch + 40);
+          for (let i = 0; i <= 22; i++) {
+            const px = (i / 22) * (cw + 80) - 40;
+            const py = horY - Math.abs(Math.sin(i * 0.68 + 0.7)) * ch * 0.18 - Math.cos(i * 1.55) * ch * 0.032;
+            ctx.lineTo(px, py);
+          }
+          ctx.lineTo(cw + 40, ch + 40);
+          ctx.closePath();
+          ctx.fill();
+
+          // 9. City skyline silhouette with EMP blackout wave & shockwave collapse!
+          const cityFade = elapsed > 8.2 ? Math.max(0, 1 - st.sceneT * 1.18) : 1;
+          if (cityFade > 0.02) {
+            ctx.globalAlpha = cityFade;
+            const outage = R.clamp((elapsed - 2.9) / 2.4, 0, 1);
+            towers.forEach(function (tw) {
+              const bx = tw.x * cw;
+              const bw = tw.w * cw;
+              const bh = tw.h * ch;
+              const by = horY + ch * 0.04 - bh;
+              let tilt = 0, sink = 0;
+              if (elapsed > 5.6 + tw.collapseDelay * 0.55) {
+                const cp = R.clamp((elapsed - (5.6 + tw.collapseDelay * 0.55)) / 1.9, 0, 1);
+                const ce = cp * cp;
+                tilt = tw.collapseDir * ce * tw.collapseStrength * 0.24;
+                sink = ce * tw.collapseStrength * bh * 0.42;
+              }
+              ctx.save();
+              ctx.translate(bx + bw * 0.5, horY + ch * 0.04 + sink);
+              if (tilt) ctx.rotate(tilt);
+              ctx.fillStyle = '#0c1015';
+              ctx.fillRect(-bw * 0.5, -bh, bw, bh + ch * 0.36);
+              // Fiery rim light on face toward blast
+              if (elapsed > 5.5 && elapsed < 8.4) {
+                const rimA = Math.max(0, (1 - Math.abs(elapsed - 6.0) / 2.4) * 0.65);
+                ctx.fillStyle = 'rgba(255, 168, 72, ' + rimA.toFixed(2) + ')';
+                if (tw.collapseDir < 0) ctx.fillRect(bw * 0.5 - 2.5, -bh, 2.5, bh);
+                else ctx.fillRect(-bw * 0.5, -bh, 2.5, bh);
+              }
+              tw.wins.forEach(function (w) {
+                if (w.offAt < outage && Math.sin(now * 0.06 + w.flicker * 40) < 0.72) return;
+                ctx.fillStyle = elapsed > 4.0 ? 'rgba(255, 134, 62, 0.52)' : 'rgba(255, 224, 158, 0.78)';
+                ctx.fillRect(-bw * 0.5 + w.rx * bw, -bh + w.ry * bh, 2.2, 3.2);
+              });
+              if (tw.towerTip) {
+                ctx.strokeStyle = '#0c1015';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath(); ctx.moveTo(0, -bh); ctx.lineTo(0, -bh - ch * 0.09); ctx.stroke();
+                const strobeRate = elapsed > 1.45 ? 0.022 : 0.007;
+                if (Math.sin(now * strobeRate) > 0 && outage < 0.88) {
+                  const beaconR = elapsed > 1.45 ? 5.2 : 3.2;
+                  ctx.fillStyle = 'rgba(239, 68, 68, 0.36)';
+                  ctx.beginPath(); ctx.arc(0, -bh - ch * 0.09, beaconR * 2.6, 0, Math.PI * 2); ctx.fill();
+                  ctx.fillStyle = '#ff3b30';
+                  ctx.beginPath(); ctx.arc(0, -bh - ch * 0.09, beaconR, 0, Math.PI * 2); ctx.fill();
+                }
+              }
+              ctx.restore();
+            });
+            // Highway light streaks before destruction
+            if (elapsed < 5.7) {
+              const ca = elapsed < 4.8 ? 0.78 : Math.max(0, 0.78 * (1 - (elapsed - 4.8) / 0.9));
+              cars.forEach(function (car) {
+                const cx = (((car.x + elapsed * car.spd) % 1) + 1) % 1 * cw;
+                const cy = horY + ch * 0.048 + (car.dir > 0 ? 0 : 4);
+                ctx.fillStyle = car.dir > 0 ? 'rgba(255, 232, 178, ' + ca.toFixed(2) + ')' : 'rgba(248, 86, 68, ' + ca.toFixed(2) + ')';
+                ctx.fillRect(cx, cy, 12, 2.2);
+              });
+            }
+            ctx.globalAlpha = 1;
+          }
+
+          // 10. Panicked bird flock bursting from rooftops at warning pulse
+          if (elapsed > 1.4 && elapsed < 5.7) {
+            const bt = elapsed - 1.4;
+            ctx.strokeStyle = 'rgba(14, 10, 14, 0.86)';
+            ctx.lineWidth = 1.9;
+            birds.forEach(function (bd) {
+              const bx = ((bd.x - bt * bd.spd) % 1.25 + 1.25) % 1.25 * cw;
+              const by = (bd.y - bt * bd.rise) * ch;
+              const fy = Math.sin(now * 0.02 + bd.flap) * 5.2;
+              ctx.beginPath();
+              ctx.moveTo(bx - 7, by + fy);
+              ctx.quadraticCurveTo(bx - 2.5, by - 4.5, bx, by);
+              ctx.quadraticCurveTo(bx + 2.5, by - 4.5, bx + 7, by + fy);
+              ctx.stroke();
+            });
+          }
+
+          // 11. Foreground dark pine valley ridge
+          ctx.fillStyle = '#070a0e';
+          ctx.beginPath();
+          ctx.moveTo(-40, ch + 40);
+          ctx.lineTo(-40, horY + ch * 0.06);
+          ctx.quadraticCurveTo(cw * 0.28, horY + ch * 0.01, cw * 0.52, horY + ch * 0.075);
+          ctx.quadraticCurveTo(cw * 0.78, horY + ch * 0.135, cw + 40, horY + ch * 0.05);
+          ctx.lineTo(cw + 40, ch + 40);
+          ctx.closePath();
+          ctx.fill();
+
+          // 12. Scene 3 flickering shelter campfire beacon on the ridge
+          if (elapsed >= 8.0) {
+            const bk = R.clamp((elapsed - 8.0) / 1.0, 0, 1);
+            const fx = cw * 0.50;
+            const fy = horY + ch * 0.062;
+            const pulse = 0.84 + Math.sin(now * 0.012) * 0.16;
+            const bg = ctx.createRadialGradient(fx, fy, 2, fx, fy, 88 * pulse);
+            bg.addColorStop(0, 'rgba(255, 232, 162, ' + (bk * 0.98).toFixed(2) + ')');
+            bg.addColorStop(0.28, 'rgba(245, 138, 42, ' + (bk * 0.58).toFixed(2) + ')');
+            bg.addColorStop(1, 'rgba(245, 92, 18, 0)');
+            ctx.fillStyle = bg;
+            ctx.beginPath(); ctx.arc(fx, fy, 88 * pulse, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255, 250, 224, ' + bk.toFixed(2) + ')';
+            ctx.beginPath(); ctx.arc(fx, fy, 4.2 * pulse, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // 13. Swirling ash blizzard & rising glowing embers
+          if (elapsed >= 5.5) {
+            const ak = R.clamp((elapsed - 5.5) / 1.0, 0, 1);
+            ash.forEach(function (p) {
+              const px = (((p.x + elapsed * p.vx + Math.sin(elapsed * 1.4 + p.phase) * 0.015) % 1) + 1) % 1 * cw;
+              const py = (((p.y + elapsed * p.vy) % 1) + 1) % 1 * ch;
+              ctx.fillStyle = p.ember
+                ? 'rgba(255, 162, 62, ' + (ak * 0.88).toFixed(2) + ')'
+                : 'rgba(222, 214, 204, ' + (ak * 0.48).toFixed(2) + ')';
+              ctx.beginPath(); ctx.arc(px, py, p.r, 0, Math.PI * 2); ctx.fill();
+            });
+          }
+
+          ctx.restore();
+
+          // 14. Screen-space danger vignette (crimson pulse in Act 2-3)
+          const dangerA = elapsed < 1.5 ? 0.25 : (elapsed < 5.6 ? 0.25 + (elapsed - 1.5) / 4.1 * 0.45 : (elapsed < 8.2 ? 0.65 : 0.42));
+          const vg = ctx.createRadialGradient(cw * 0.5, ch * 0.5, Math.min(cw, ch) * 0.28, cw * 0.5, ch * 0.5, Math.max(cw, ch) * 0.72);
+          vg.addColorStop(0, 'rgba(0,0,0,0)');
+          if (elapsed > 2.6 && elapsed < 7.8) {
+            const redPulse = 0.85 + Math.sin(now * 0.012) * 0.15;
+            vg.addColorStop(1, 'rgba(138, 18, 14, ' + (dangerA * redPulse).toFixed(2) + ')');
+          } else {
+            vg.addColorStop(1, 'rgba(6, 8, 12, ' + dangerA.toFixed(2) + ')');
+          }
+          ctx.fillStyle = vg;
+          ctx.fillRect(0, 0, cw, ch);
+
+          // 15. EMP horizontal signal-loss glitch bars during meteor tear / detonation
+          if (st.glitchAmt > 0.05) {
+            const slices = Math.floor(st.glitchAmt * 5);
+            for (let g = 0; g < slices; g++) {
+              const seed = Math.sin(now * 0.041 + g * 19.3);
+              if (seed < 0.35) continue;
+              const gy = (((seed * 437.5) % 1) + 1) % 1 * ch;
+              const gh = 2 + Math.abs(Math.cos(now * 0.02 + g)) * 8;
+              ctx.fillStyle = g % 2 === 0
+                ? 'rgba(255, 196, 124, ' + (st.glitchAmt * 0.16).toFixed(2) + ')'
+                : 'rgba(255, 48, 36, ' + (st.glitchAmt * 0.14).toFixed(2) + ')';
+              ctx.fillRect(0, gy, cw, gh);
+            }
+          }
+
+          // 16. Blinding detonation flash
+          if (st.flashAlpha > 0.01) {
+            ctx.fillStyle = 'rgba(255, 246, 224, ' + st.flashAlpha.toFixed(2) + ')';
+            ctx.fillRect(0, 0, cw, ch);
+          }
+
+          // 17. Cinematic "eyelid awakening" aperture opening in Act 4
+          if (st.blinkOpen < 0.99) {
+            const lidH = ch * 0.5 * Math.pow(1 - st.blinkOpen, 1.4);
+            ctx.fillStyle = '#040609';
+            ctx.fillRect(0, 0, cw, lidH);
+            ctx.fillRect(0, ch - lidH, cw, lidH);
+          }
+
+          // 18. Final seamless fade into gameplay
+          if (st.fadeOut > 0.01) {
+            ctx.fillStyle = 'rgba(9, 14, 18, ' + st.fadeOut.toFixed(2) + ')';
+            ctx.fillRect(0, 0, cw, ch);
+          }
+
+          if (st.done) {
+            finishIntroCutscene();
+          } else {
+            introRafId = requestAnimationFrame(drawFrame);
+          }
+        }
+        introRafId = requestAnimationFrame(drawFrame);
+      }
+
+      if ($('btn-intro-skip')) $('btn-intro-skip').addEventListener('click', function () {
+        SFX.click();
+        finishIntroCutscene();
+      });
+
       $('start-btn').addEventListener('click', function () {
         SFX.unlock(); SFX.click();
+        if (!introPlayed) {
+          introPlayed = true;
+          playIntroCutscene(function () {
+            setGameState('playing');
+            showToast('已生成隨機地圖，安全區內無 Boss。', 'info');
+          });
+          return;
+        }
         setGameState('playing');
         showToast('已生成隨機地圖，安全區內無 Boss。', 'info');
       });
@@ -16746,6 +18470,42 @@
       }
       applyDeviceMode();
 
+      function applyGraphicsQuality(pref) {
+        if (pref === 'auto' || pref === 'low' || pref === 'balanced' || pref === 'cinematic') {
+          gfxQualityPref = pref;
+          try { localStorage.setItem(gfxPrefKey, pref); } catch (_) {}
+        }
+        currentGfxPreset = R.resolveGraphicsQuality(gfxQualityPref, {
+          isSoftwareGl: W.isSoftwareGl,
+          isMobile: document.body.dataset.device === 'mobile',
+          dpr: window.devicePixelRatio || 1,
+        });
+        gfxHystState.tierIdx = Math.max(0, R.QUALITY_ORDER.indexOf(currentGfxPreset.id));
+        gfxHystState.slowSec = 0;
+        const gLbl = $('gfx-quality-label');
+        if (gLbl) gLbl.textContent = currentGfxPreset.label + (gfxQualityPref === 'auto' ? '（自動）' : '（手動）');
+        ['auto', 'low', 'balanced', 'cinematic'].forEach(function (q) {
+          const btn = $('btn-gfx-' + q);
+          if (btn) btn.classList.toggle('active', gfxQualityPref === q);
+        });
+        const fgEl = $('film-grain');
+        if (fgEl) fgEl.style.display = currentGfxPreset.filmGrain ? '' : 'none';
+        if (W.groundMistCards) {
+          for (let mi = 0; mi < W.groundMistCards.length; mi++) {
+            if (mi >= currentGfxPreset.fogCards) W.groundMistCards[mi].mesh.visible = false;
+          }
+        }
+      }
+      ['auto', 'low', 'balanced', 'cinematic'].forEach(function (q) {
+        const btn = $('btn-gfx-' + q);
+        if (btn) btn.addEventListener('click', function () {
+          applyGraphicsQuality(q);
+          SFX.click();
+          showToast(q === 'auto' ? '已切換為自動畫質（依裝置效能平滑降階）。' : ('畫面品質已切換為「' + currentGfxPreset.label + '」。'), 'info');
+        });
+      });
+      applyGraphicsQuality();
+
       (function initMobileTouchControls() {
         const joyEl = $('mob-joy');
         const knobEl = $('mob-joy-knob');
@@ -17053,7 +18813,7 @@
 
         playSeconds += dt;
         const prevNightMonsters = R.areNightMonstersActive(timeOfDay);
-        if (!isCreatorActive('freezeTime')) timeOfDay += (simDt / 170) * gameConfig.timeScale;
+        if (!isCreatorActive('freezeTime')) timeOfDay += (simDt / R.DAY_CYCLE_SECONDS) * gameConfig.timeScale;
         if (timeOfDay >= 1) {
           timeOfDay -= 1;
           day++;
@@ -17260,6 +19020,10 @@
         let isMoving = false;
         let isSprinting = false;
         const inWater = R.getTerrainHeight(player.x, player.z) < R.WATER_LEVEL;
+        if (inWater && !player.wasInWater && Math.abs(player.vy) > 1.2) {
+          spawnSparks(player.x, R.WATER_LEVEL + 0.14, player.z, 0xd8f3f7, 10, 4.8, 12);
+        }
+        player.wasInWater = inWater;
         const isStunned = (fsm.state === R.COMBAT_STATE.STUN);
         if (!activeModal && !isStunned) {
           const oldX = player.x, oldZ = player.z, prevY = player.y;
@@ -17316,10 +19080,10 @@
             player.onGround = false;
           } else {
             if ((keys[keybinds.jump] || mobileJumpHeld) && player.onGround && fsm.state !== R.COMBAT_STATE.HEAL) {
-              player.vy = (player.stats.sprainTimer > 0 ? 5.2 : 6.5) * gameConfig.jumpMult;
+              player.vy = (player.stats.sprainTimer > 0 ? R.PLAYER_JUMP_VEL_SPRAINED : R.PLAYER_JUMP_VEL) * gameConfig.jumpMult;
               player.onGround = false;
             }
-            player.vy -= 25 * dt;
+            player.vy -= R.PLAYER_GRAVITY * dt;
             player.y += player.vy * dt;
           }
 
@@ -17896,6 +19660,79 @@
           sp.mesh.position.z += sp.vz * dt;
           sp.mat.opacity = (sp.life / sp.maxLife) * 0.95;
         }
+        // Adaptive FPS Hysteresis Downgrade in 'auto' mode
+        if (gfxQualityPref === 'auto' && !W.isSoftwareGl) {
+          const hRes = R.stepQualityHysteresis(gfxHystState, dt * 1000, dt);
+          if (hRes.downgraded && R.QUALITY_PRESETS[hRes.tierId]) {
+            currentGfxPreset = R.QUALITY_PRESETS[hRes.tierId];
+            const gLbl = $('gfx-quality-label');
+            if (gLbl) gLbl.textContent = currentGfxPreset.label + '（自動降階）';
+            const fgEl = $('film-grain');
+            if (fgEl) fgEl.style.display = currentGfxPreset.filmGrain ? '' : 'none';
+            if (W.groundMistCards) {
+              for (let mi = 0; mi < W.groundMistCards.length; mi++) {
+                if (mi >= currentGfxPreset.fogCards) W.groundMistCards[mi].mesh.visible = false;
+              }
+            }
+          }
+        }
+        // Step Realistic Muzzle Flash, Dust Puffs, Brass Casings, Decals & Rain Ripples
+        if (muzzleFlashTimer > 0) {
+          muzzleFlashTimer -= dt;
+          if (muzzleFlashTimer <= 0) muzzleFlashGroup.visible = false;
+        }
+        for (let i = 0; i < dustPuffPool.length; i++) {
+          const dp = dustPuffPool[i];
+          if (dp.life <= 0) continue;
+          dp.life -= dt;
+          if (dp.life <= 0) { dp.mesh.visible = false; continue; }
+          dp.mesh.position.x += dp.vx * dt;
+          dp.mesh.position.y += dp.vy * dt;
+          dp.mesh.position.z += dp.vz * dt;
+          dp.mesh.quaternion.copy(camera.quaternion);
+          const pProg = 1 - (dp.life / dp.maxLife);
+          dp.mesh.scale.setScalar(dp.baseScale * (1 + pProg * dp.grow));
+          dp.mat.opacity = dp.baseOpacity * (1 - pProg) * (pProg < 0.14 ? (pProg / 0.14) : 1);
+        }
+        for (let i = 0; i < casingPool.length; i++) {
+          const cs = casingPool[i];
+          if (cs.life <= 0) continue;
+          cs.life -= dt;
+          if (cs.life <= 0) { cs.mesh.visible = false; continue; }
+          cs.vy -= 14.5 * dt;
+          cs.mesh.position.x += cs.vx * dt;
+          cs.mesh.position.y += cs.vy * dt;
+          cs.mesh.position.z += cs.vz * dt;
+          const gY = R.getTerrainHeight(cs.mesh.position.x, cs.mesh.position.z) + 0.025;
+          if (cs.mesh.position.y < gY) {
+            cs.mesh.position.y = gY;
+            cs.vy = cs.bounced ? 0 : Math.abs(cs.vy) * 0.34;
+            cs.vx *= 0.45;
+            cs.vz *= 0.45;
+            cs.rx *= 0.35;
+            cs.rz *= 0.35;
+            cs.bounced = true;
+          } else {
+            cs.mesh.rotation.x += cs.rx * dt;
+            cs.mesh.rotation.z += cs.rz * dt;
+          }
+        }
+        for (let i = 0; i < decalPool.length; i++) {
+          const dc = decalPool[i];
+          if (dc.life <= 0) continue;
+          dc.life -= dt;
+          if (dc.life <= 0) { dc.mesh.visible = false; continue; }
+          if (dc.life < 3.0) dc.mat.opacity = dc.baseOpacity * (dc.life / 3.0);
+        }
+        for (let i = 0; i < ripplePool.length; i++) {
+          const rp = ripplePool[i];
+          if (rp.life <= 0) continue;
+          rp.life -= dt;
+          if (rp.life <= 0) { rp.mesh.visible = false; continue; }
+          const rProg = 1 - (rp.life / rp.maxLife);
+          rp.mesh.scale.setScalar(0.12 + rProg * rp.maxScale);
+          rp.mat.opacity = 0.34 * (1 - rProg);
+        }
         for (let i = smokeZones.length - 1; i >= 0; i--) {
           const sz = smokeZones[i];
           sz.timer -= simDt;
@@ -17934,7 +19771,10 @@
             telegraphs.splice(i, 1);
             if (tg.type === 'slam') {
               SFX.explode();
-              spawnSparks(tg.x, R.getTerrainHeight(tg.x, tg.z) + 0.4, tg.z, 0xff7b29, 14, 7.0, 12);
+              const slamY = R.getTerrainHeight(tg.x, tg.z);
+              spawnGroundDecal(tg.x, tg.z, 'scorch', { size: Math.min(5.2, tg.radius * 0.95), opacity: 0.66 });
+              spawnSparks(tg.x, slamY + 0.35, tg.z, 0x8e7c64, 12, 6.2, 13.5);
+              spawnDustPuff(tg.x, slamY + 0.55, tg.z, { count: 6, spread: tg.radius * 0.45, scale: 1.4, grow: 2.2, life: 1.25, color: 0xa19682, opacity: 0.36, vy: 0.95, randV: 2.2 });
               if (Math.hypot(player.x - tg.x, player.z - tg.z) < tg.radius) damagePlayer(tg.dmg, '被 Boss 重擊震波擊中', { srcX: tg.x, srcZ: tg.z, parryable: false, fromBoss: true });
             } else if (tg.type === 'pool') {
               spawnHazardPool(tg.x, tg.z, tg.radius, 12, 7.0, tg.hazardType);
@@ -18043,7 +19883,7 @@
           sw.r += sw.speed * simDt;
           sw.mesh.scale.set(sw.r, sw.r, 1);
           const pd = Math.hypot(player.x - sw.x, player.z - sw.z);
-          if (!sw.hitPlayer && Math.abs(pd - sw.r) < 1.05 && player.y <= R.getTerrainHeight(player.x, player.z) + 0.55) {
+          if (!sw.hitPlayer && Math.abs(pd - sw.r) < 1.05 && player.y <= R.getTerrainHeight(player.x, player.z) + R.SHOCKWAVE_CLEAR_H) {
             sw.hitPlayer = true;
             damagePlayer(sw.dmg, '被全場擴散震盪波掃中', { srcX: sw.x, srcZ: sw.z, parryable: false, fromBoss: true });
           }
@@ -18058,9 +19898,17 @@
           }
         });
         if (W.forestTrees) {
+          const swayWind = ((currentWeather === 'sandstorm' || currentWeather === 'blizzard') ? 0.036 : (currentWeather === 'rain' || currentWeather === 'acidRain' ? 0.022 : 0.011)) * (currentGfxPreset ? currentGfxPreset.swayScale : 1.0);
           for (let ti = 0; ti < W.forestTrees.length; ti++) {
             const ft = W.forestTrees[ti];
-            if (ft.state === 'standing' && ft.shakeTimer <= 0) continue;
+            if (ft.state === 'standing' && ft.shakeTimer <= 0) {
+              if (Math.abs(ft.x - player.x) < 52 && Math.abs(ft.z - player.z) < 52 && ft.mesh.visible) {
+                const ph = ft.x * 0.13 + ft.z * 0.17;
+                ft.mesh.rotation.x = Math.sin(playSeconds * 1.15 + ph) * swayWind;
+                ft.mesh.rotation.z = Math.cos(playSeconds * 0.88 + ph * 1.3) * swayWind * 0.72;
+              }
+              continue;
+            }
             if (ft.state === 'standing' && ft.shakeTimer > 0) {
               ft.shakeTimer -= simDt;
               ft.mesh.rotation.set(0, ft.baseRotY, 0);
@@ -18122,20 +19970,30 @@
         const nightFactor = phase.id === 'night' ? 1 : (phase.id === 'dusk' || phase.id === 'dawn') ? 0.45 : 0;
         const darkFactor = (inDarkSubway || darkFogTimer > 0) ? 0.92 : nightFactor;
 
-        const topDay = new THREE.Color(0x1c2124), midDay = new THREE.Color(0x464c4b), horDay = new THREE.Color(0x69655c);
-        const topDusk = new THREE.Color(0x18171b), midDusk = new THREE.Color(0x4f352e), horDusk = new THREE.Color(0x784836);
-        const topNight = new THREE.Color(0x070a0d), midNight = new THREE.Color(0x10161a), horNight = new THREE.Color(0x192124);
+        // GTA V Blaine County cold-warm split natural daylight & rough atmospheric dust haze
+        const topDay = new THREE.Color(0x364956), midDay = new THREE.Color(0x6b7779), horDay = new THREE.Color(0x9b968a);
+        const topDusk = new THREE.Color(0x1b1417), midDusk = new THREE.Color(0x523127), horDusk = new THREE.Color(0x8c5539);
+        const topNight = new THREE.Color(0x04070a), midNight = new THREE.Color(0x0a1015), horNight = new THREE.Color(0x131a1f);
 
         const cTop = topDay.clone(), cMid = midDay.clone(), cHor = horDay.clone();
         if (phase.id === 'dusk' || phase.id === 'dawn') {
-          cTop.lerp(topDusk, 0.82); cMid.lerp(midDusk, 0.82); cHor.lerp(horDusk, 0.82);
+          cTop.lerp(topDusk, 0.85); cMid.lerp(midDusk, 0.85); cHor.lerp(horDusk, 0.85);
         } else {
           cTop.lerp(topNight, darkFactor); cMid.lerp(midNight, darkFactor); cHor.lerp(horNight, darkFactor);
         }
-        if (currentWeather === 'sandstorm') { cTop.lerp(new THREE.Color(0x6e5132), 0.68); cHor.lerp(new THREE.Color(0x9c7649), 0.78); }
-        else if (currentWeather === 'blizzard') { cTop.lerp(new THREE.Color(0x4a5b66), 0.60); cHor.lerp(new THREE.Color(0x8a9aa3), 0.75); }
-        else if (currentWeather === 'acidRain') { cTop.lerp(new THREE.Color(0x283624), 0.58); cHor.lerp(new THREE.Color(0x5a6e3e), 0.62); }
-        else if (currentWeather === 'rain') { cTop.lerp(new THREE.Color(0x1f2b30), 0.58); cHor.lerp(new THREE.Color(0x4a5559), 0.62); }
+        if (currentWeather === 'sandstorm') { cTop.lerp(new THREE.Color(0x6f5539), 0.68); cHor.lerp(new THREE.Color(0x9b7c54), 0.78); }
+        else if (currentWeather === 'blizzard') { cTop.lerp(new THREE.Color(0x6f7f89), 0.65); cHor.lerp(new THREE.Color(0xa9b7be), 0.78); }
+        else if (currentWeather === 'acidRain') { cTop.lerp(new THREE.Color(0x33422c), 0.62); cHor.lerp(new THREE.Color(0x5f6e46), 0.66); }
+        else if (currentWeather === 'rain') { cTop.lerp(new THREE.Color(0x374348), 0.62); cHor.lerp(new THREE.Color(0x5f6c70), 0.66); }
+
+        // Distant Storm Sheet Lightning & Delayed Rolling Thunder
+        const ltRes = R.stepLightningState(lightningState, currentWeather, darkFactor, simDt);
+        if (ltRes.shouldThunder && !inDarkSubway && SFX.thunder) SFX.thunder(0.32 + Math.random() * 0.25);
+        const ltBoost = (!inDarkSubway && ltRes.flash > 0.01) ? ltRes.flash : 0;
+        if (ltBoost > 0) {
+          cTop.lerp(new THREE.Color(0x7d92a0), ltBoost * 0.55);
+          cHor.lerp(new THREE.Color(0xb8c6ce), ltBoost * 0.42);
+        }
 
         if (W.skyUniforms) {
           W.skyUniforms.uTopColor.value.copy(cTop);
@@ -18145,17 +20003,17 @@
         }
         scene.background.copy(cHor);
         scene.fog.color.copy(cHor);
-        const baseFog = (darkFogTimer > 0 && !nearFloodlight) ? 0.036 : (inDarkSubway ? 0.022 : 0.0052);
+        const baseFog = (darkFogTimer > 0 && !nearFloodlight) ? 0.044 : (inDarkSubway ? 0.028 : 0.0072);
         scene.fog.density = baseFog * (weatherDef.fogMult || 1.0);
 
         if (W.cloudsGroup) {
           W.cloudsGroup.position.set(player.x, 0, player.z);
           W.cloudsGroup.rotation.y += simDt * 0.0042;
-          W.cloudMat.color.copy(cMid).lerp(cTop, 0.25);
-          W.cloudMat.opacity = phase.isNight ? 0.08 : 0.16;
+          W.cloudMat.color.copy(cTop).lerp(new THREE.Color(0x283033), phase.isNight ? 0.25 : 0.38);
+          W.cloudMat.opacity = phase.isNight ? 0.18 : 0.28;
           if (W.cloudLightMat) {
-            W.cloudLightMat.color.copy(cHor).lerp(new THREE.Color(0xe6dcc8), phase.isNight ? 0.06 : 0.22);
-            W.cloudLightMat.opacity = phase.isNight ? 0.05 : 0.12;
+            W.cloudLightMat.color.copy(cHor).lerp(new THREE.Color(0xbdc5c0), phase.isNight ? 0.06 : 0.20);
+            W.cloudLightMat.opacity = phase.isNight ? 0.07 : 0.16;
           }
         }
         if (W.dustMotes && W.dustMat) {
@@ -18174,13 +20032,41 @@
               dp.setXYZ(di, dx, dy, dz);
             }
             dp.needsUpdate = true;
-            W.dustMat.opacity = 0.38 * (1 - darkFactor * 0.8);
+            W.dustMat.opacity = 0.34 * (1 - darkFactor * 0.8) * (currentGfxPreset ? currentGfxPreset.dustScale : 1.0);
           }
         }
-        if (W.auroraMesh && W.auroraMat) {
+        if (W.auroraMesh && W.auroraUniforms) {
           W.auroraMesh.position.x = player.x;
           W.auroraMesh.position.z = player.z - 210;
-          W.auroraMat.opacity = phase.isNight && !inDarkSubway ? (0.14 + Math.sin(playSeconds * 0.85) * 0.06) : 0;
+          W.auroraUniforms.uTime.value = playSeconds;
+          W.auroraUniforms.uOpacity.value = (phase.isNight && !inDarkSubway && currentWeather === 'clear') ? (0.16 + Math.sin(playSeconds * 0.55) * 0.05) : 0;
+        }
+        // Subtle Terrain-Hugging Drifting Desert Dust / Ground Mist Sheets
+        if (W.groundMistCards) {
+          const maxCards = currentGfxPreset ? currentGfxPreset.fogCards : 8;
+          const mistOp = inDarkSubway ? 0.02 : (currentWeather === 'sandstorm' ? 0.095 : (currentWeather === 'rain' || currentWeather === 'acidRain' || currentWeather === 'blizzard' ? 0.072 : (phase.isNight ? 0.048 : 0.044)));
+          for (let mi = 0; mi < W.groundMistCards.length; mi++) {
+            const mc = W.groundMistCards[mi];
+            if (mi >= maxCards) { mc.mesh.visible = false; continue; }
+            mc.mesh.visible = true;
+            const mx = player.x + mc.ox + Math.sin(playSeconds * 0.14 * mc.spd + mc.phase) * 9.5;
+            const mz = player.z + mc.oz + Math.cos(playSeconds * 0.11 * mc.spd + mc.phase) * 7.5;
+            mc.mesh.position.set(mx, Math.max(R.WATER_LEVEL, R.getTerrainHeight(mx, mz)) + 0.85, mz);
+            mc.mesh.scale.setScalar(mc.baseScale);
+            mc.mat.color.copy(cHor);
+            mc.mat.opacity = mistOp;
+          }
+        }
+        // Rain & Acid-Rain Ground/Water Splash Ripples
+        if ((currentWeather === 'rain' || currentWeather === 'acidRain') && !inDarkSubway) {
+          const rRate = currentGfxPreset ? currentGfxPreset.rainRippleRate : 8;
+          rainRippleAcc += dt * rRate;
+          while (rainRippleAcc >= 1) {
+            rainRippleAcc -= 1;
+            const rx = player.x + (Math.random() - 0.5) * 28;
+            const rz = player.z + (Math.random() - 0.5) * 28;
+            spawnRainRipple(rx, rz, currentWeather === 'acidRain');
+          }
         }
 
         if (W.weatherParticles && W.weatherMat) {
@@ -18188,10 +20074,10 @@
           W.weatherParticles.visible = showP;
           if (showP) {
             const isAsh = currentWeather === 'clear';
-            const pCol = isAsh ? 0x9c988e : (currentWeather === 'acidRain' ? 0x8db839 : currentWeather === 'sandstorm' ? 0xb58952 : currentWeather === 'blizzard' ? 0xd2dce0 : 0x7fa0ab);
+            const pCol = isAsh ? 0x828884 : (currentWeather === 'acidRain' ? 0x8db839 : currentWeather === 'sandstorm' ? 0x99703d : currentWeather === 'blizzard' ? 0xb6c4cc : 0x6c8892);
             W.weatherMat.color.copy(srgb(pCol));
-            W.weatherMat.opacity = isAsh ? 0.34 : (currentWeather === 'blizzard' ? 0.82 : 0.66);
-            W.weatherMat.size = isAsh ? 0.24 : (currentWeather === 'blizzard' ? 0.54 : currentWeather === 'sandstorm' ? 0.68 : 0.32);
+            W.weatherMat.opacity = isAsh ? 0.44 : (currentWeather === 'blizzard' ? 0.85 : 0.72);
+            W.weatherMat.size = isAsh ? 0.27 : (currentWeather === 'blizzard' ? 0.56 : currentWeather === 'sandstorm' ? 0.70 : 0.34);
             const wp = W.weatherParticles.geometry.attributes.position;
             const fallSpd = isAsh ? 1.15 : (currentWeather === 'rain' || currentWeather === 'acidRain' ? 24 : currentWeather === 'blizzard' ? 9.5 : 3.2);
             const windX = isAsh ? 2.4 : (currentWeather === 'sandstorm' ? 18 : currentWeather === 'blizzard' ? 10 : 2.5);
@@ -18208,7 +20094,7 @@
           }
         }
 
-        const eyeGlow = 0.65 + darkFactor * 3.1;
+        const eyeGlow = 1.05 + darkFactor * 4.0;
         for (let i = 0; i < W.wildMonsters.length; i++) {
           const em = W.wildMonsters[i].mesh.userData.eyeMat;
           if (em) em.emissiveIntensity = eyeGlow;
@@ -18218,8 +20104,9 @@
           if (em) em.emissiveIntensity = eyeGlow;
         }
 
-        W.hemiLight.intensity = 1.05 * (1 - darkFactor * 0.72);
-        W.sunLight.intensity = 1.62 * (1 - darkFactor * 0.85) * (currentWeather === 'clear' ? 1.0 : 0.65);
+        W.hemiLight.intensity = (0.94 * (1 - darkFactor * 0.82)) + ltBoost * 0.85;
+        W.sunLight.intensity = 1.52 * (1 - darkFactor * 0.90) * (currentWeather === 'clear' ? 1.0 : 0.72);
+        if (W.fillLight) W.fillLight.intensity = 0.34 * (1 - darkFactor * 0.76) + ltBoost * 0.35;
         // Player-following shadows snapped to texel grid to eliminate shadow shimmering on large 960x960 world
         if (W.sunOffset && W.sunLight.target) {
           const texelWorld = (68 * 2) / 2048;
@@ -18237,18 +20124,98 @@
           }
         }
         if (W.waterPlane) {
-          W.waterPlane.position.y = R.WATER_LEVEL + Math.sin(playSeconds * 1.4) * 0.04;
-          if (W.waterMat && W.waterMat.bumpMap) {
-            W.waterMat.bumpMap.offset.x = (playSeconds * 0.032) % 1;
-            W.waterMat.bumpMap.offset.y = (playSeconds * 0.019) % 1;
-            W.waterMat.envMapIntensity = 1.45 * (1 - darkFactor * 0.58);
+          const wp = R.computeWaterVisualProfile({ weather: currentWeather, darkFactor: darkFactor, time: playSeconds });
+          W.waterPlane.position.y = R.WATER_LEVEL - 0.20 + Math.sin(playSeconds * 1.4) * (wp.swellAmp * 0.45);
+          if (W.waterMat) {
+            W.waterMat.bumpScale = wp.bumpScale;
+            W.waterMat.envMapIntensity = wp.envMapIntensity;
+            if (W.waterMat.bumpMap) {
+              W.waterMat.bumpMap.offset.x = (playSeconds * 0.032 * wp.speedMult) % 1;
+              W.waterMat.bumpMap.offset.y = (playSeconds * 0.019 * wp.speedMult) % 1;
+            }
+            if (W.waterMat.map) {
+              W.waterMat.map.offset.x = (-playSeconds * 0.017 * wp.speedMult) % 1;
+              W.waterMat.map.offset.y = (playSeconds * 0.023 * wp.speedMult) % 1;
+            }
+          }
+          if (W.waterUniforms) {
+            const stormyNow = (currentWeather === 'rain' || currentWeather === 'acidRain' || currentWeather === 'blizzard' || currentWeather === 'sandstorm');
+            W.waterUniforms.uTime.value = playSeconds;
+            W.waterUniforms.uStorm.value = damp(W.waterUniforms.uStorm.value, stormyNow ? 1.0 : 0.0, 2.2, dt);
+            W.waterUniforms.uDarkFactor.value = darkFactor;
+            W.waterUniforms.uSkyTop.value.copy(cTop);
+            W.waterUniforms.uSkyHorizon.value.copy(cHor);
+            W.waterUniforms.uFogColor.value.copy(scene.fog.color);
+            W.waterUniforms.uFogDensity.value = scene.fog.density;
+            if (W.sunOffset) W.waterUniforms.uSunDir.value.copy(W.sunOffset).normalize();
+            const sunHex = (phase.id === 'dusk' || phase.id === 'dawn') ? 0xffb36b : (phase.isNight ? 0x9ec5e6 : 0xfff1d0);
+            W.waterUniforms.uSunColor.value.copy(srgb(sunHex));
+            W.waterUniforms.uPlayerPos.value.set(player.x, R.WATER_LEVEL, player.z);
+            const wadingTarget = (inWater && isMoving) ? (isSprinting ? 1.0 : 0.72) : (inWater ? 0.18 : 0.0);
+            W.waterUniforms.uPlayerMove.value = damp(W.waterUniforms.uPlayerMove.value, wadingTarget, 5.0, dt);
+            if (inWater && isMoving && Math.random() < dt * (isSprinting ? 14 : 6.5)) {
+              spawnSparks(player.x + (Math.random() - 0.5) * 0.45, R.WATER_LEVEL + 0.08, player.z + (Math.random() - 0.5) * 0.45, 0xdff6fa, 1, 2.4, 10);
+            }
           }
         }
 
-        W.flashLight.intensity = player.flashlight ? 3.2 : 0;
-        W.flashFill.intensity = player.flashlight ? 1.15 : 0;
-        W.torchLight.intensity = holdingTorchNow ? 2.1 : 0;
+        W.flashLight.intensity = player.flashlight ? 3.8 : 0;
+        W.flashFill.intensity = player.flashlight ? 1.35 : 0;
+        if (W.flashConeMesh && W.flashConeUniforms) {
+          const showCone = !!(player.flashlight && (darkFactor > 0.25 || currentWeather !== 'clear' || inDarkSubway));
+          W.flashConeMesh.visible = showCone;
+          if (showCone) W.flashConeUniforms.uOpacity.value = currentGfxPreset ? currentGfxPreset.flashlightConeOpacity : 0.064;
+        }
+        W.torchLight.intensity = holdingTorchNow ? 2.8 : 0;
         W.torchLight.position.set(player.x, player.y + 1.65, player.z);
+
+        // Campfire Realistic Grey Smoke Plume & Sparse Orange Embers
+        const smokeScale = currentGfxPreset ? currentGfxPreset.smokeRate : 1.0;
+        if (smokeScale > 0 && buildings && buildings.length > 0) {
+          campfireSmokeAcc += dt * 3.4 * smokeScale;
+          while (campfireSmokeAcc >= 1) {
+            campfireSmokeAcc -= 1;
+            for (let bi = 0; bi < buildings.length; bi++) {
+              const fb = buildings[bi];
+              if (fb.id !== 'campfire' && fb.id !== 'thermoFire') continue;
+              if (Math.abs(fb.x - player.x) > 48 || Math.abs(fb.z - player.z) > 48) continue;
+              spawnDustPuff(fb.x, fb.y + 0.85, fb.z, {
+                count: 1, spread: 0.28, scale: 0.52, grow: 2.3, life: 1.9,
+                color: 0x7b7873, opacity: 0.24, vx: 0.25, vy: 1.35, vz: 0.12, randV: 0.28,
+              });
+              if (Math.random() < 0.35) {
+                spawnSparks(fb.x + (Math.random() - 0.5) * 0.35, fb.y + 0.55, fb.z + (Math.random() - 0.5) * 0.35, 0xd87b32, 1, 2.2, -1.6);
+              }
+            }
+          }
+        }
+        // Alternating Matte Boot Footprints on Land & Cold Breath Puffs
+        const stepDx = player.x - prevStepX;
+        const stepDz = player.z - prevStepZ;
+        const movedD = Math.hypot(stepDx, stepDz);
+        prevStepX = player.x; prevStepZ = player.z;
+        if (player.onGround && !inWater && movedD > 0.01 && movedD < 4.5) {
+          footstepDistAccum += movedD;
+          if (footstepDistAccum >= 1.18) {
+            footstepDistAccum = 0;
+            const side = footstepLeft ? -0.18 : 0.18;
+            footstepLeft = !footstepLeft;
+            const fxOff = Math.cos(player.yaw) * side;
+            const fzOff = -Math.sin(player.yaw) * side;
+            spawnGroundDecal(player.x + fxOff, player.z + fzOff, 'footprint', { rotY: player.yaw, opacity: 0.32 });
+          }
+        }
+        if ((currentWeather === 'blizzard' || phase.isNight) && !inDarkSubway) {
+          breathTimer -= dt;
+          if (breathTimer <= 0) {
+            breathTimer = 2.6 + Math.random() * 1.4;
+            const bf = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+            spawnDustPuff(camera.position.x + bf.x * 0.42, camera.position.y - 0.18 + bf.y * 0.3, camera.position.z + bf.z * 0.42, {
+              count: 1, spread: 0.05, scale: 0.16, grow: 1.8, life: 0.85,
+              color: 0xcdd6da, opacity: 0.14, vx: bf.x * 0.65, vy: 0.22, vz: bf.z * 0.65, randV: 0.08,
+            });
+          }
+        }
 
         // Update Build Preview Ghost Position (always grounded/supported, never mid-air or clipping!)
         if (buildMode) {
@@ -18650,13 +20617,13 @@
             lArmX = -1.1; lArmZ = 0.35; lForeX = -1.2;
             rArmX = -1.1; rArmZ = -0.35; rForeX = -1.2;
           } else if (isAirborne) {
-            // Airborne Knee-Tuck Jump (matches jumping movement study)
-            pelvisY = 0.92;
-            torsoRx = 0.28; headRx = -0.18;
-            lLegX = -0.95; lShinX = 1.25;
-            rLegX = 0.35; rShinX = 0.92;
-            lArmX = -0.78; lArmZ = -0.25; lForeX = -0.95;
-            rArmX = 0.42; rArmZ = 0.22; rForeX = -0.75;
+            // Natural athletic jump pose matching grounded ~0.65m jump height
+            pelvisY = 0.89;
+            torsoRx = 0.16; headRx = -0.10;
+            lLegX = -0.45; lShinX = 0.62;
+            rLegX = 0.18; rShinX = 0.38;
+            lArmX = -0.52; lArmZ = -0.18; lForeX = -0.68;
+            rArmX = 0.28; rArmZ = 0.16; rForeX = -0.55;
           } else {
             // Base locomotion (idle breath / walk / sprint / crouch) with athletic relaxed arm flare
             const idleBreath = Math.sin(playSeconds * 2.4);
@@ -18952,11 +20919,11 @@
           if (stripEl.dataset.sig !== sig) { stripEl.dataset.sig = sig; stripEl.innerHTML = sig; }
         }
 
-        $('bar-hunger').style.transform = 'scaleX(' + (s.hunger / 100).toFixed(3) + ')'; $('val-hunger').textContent = String(Math.ceil(s.hunger));
-        $('bar-thirst').style.transform = 'scaleX(' + (s.thirst / 100).toFixed(3) + ')'; $('val-thirst').textContent = String(Math.ceil(s.thirst));
-        $('bar-stamina').style.transform = 'scaleX(' + (s.stamina / 100).toFixed(3) + ')'; $('val-stamina').textContent = String(Math.ceil(s.stamina));
-        $('bar-warmth').style.transform = 'scaleX(' + (s.warmth / 100).toFixed(3) + ')'; $('val-warmth').textContent = String(Math.ceil(s.warmth));
-        $('bar-rad').style.transform = 'scaleX(' + (s.rad / 100).toFixed(3) + ')'; $('val-rad').textContent = String(Math.ceil(s.rad));
+        $('bar-hunger').style.transform = 'scaleX(' + R.clamp(s.hunger / 100, 0, 1).toFixed(3) + ')'; $('val-hunger').textContent = String(Math.ceil(s.hunger));
+        $('bar-thirst').style.transform = 'scaleX(' + R.clamp(s.thirst / 100, 0, 1).toFixed(3) + ')'; $('val-thirst').textContent = String(Math.ceil(s.thirst));
+        $('bar-stamina').style.transform = 'scaleX(' + R.clamp(s.stamina / 100, 0, 1).toFixed(3) + ')'; $('val-stamina').textContent = String(Math.ceil(s.stamina));
+        $('bar-warmth').style.transform = 'scaleX(' + R.clamp(s.warmth / 100, 0, 1).toFixed(3) + ')'; $('val-warmth').textContent = String(Math.ceil(s.warmth));
+        $('bar-rad').style.transform = 'scaleX(' + R.clamp(s.rad / 100, 0, 1).toFixed(3) + ')'; $('val-rad').textContent = String(Math.ceil(s.rad));
 
         $('row-hp').classList.toggle('danger', (s.hp / maxHp) < 0.30);
         $('row-hunger').classList.toggle('danger', s.hunger < 22);
@@ -19260,9 +21227,12 @@
         } else if (s.warmth < 28) {
           vig.style.background = 'radial-gradient(circle, transparent 50%, rgba(56,120,152,0.44) 100%)';
           vig.style.opacity = '0.88';
+        } else if (phase.isNight || darkFogTimer > 0) {
+          vig.style.background = 'radial-gradient(circle, transparent 40%, rgba(2,5,6,0.78) 100%)';
+          vig.style.opacity = '0.94';
         } else {
-          vig.style.background = 'radial-gradient(circle, transparent 58%, rgba(4,7,6,0.52) 100%)';
-          vig.style.opacity = '0.78';
+          vig.style.background = 'radial-gradient(circle, transparent 54%, rgba(44,40,34,0.34) 100%)';
+          vig.style.opacity = '0.72';
         }
 
         // Layer-2 Mandatory Tutorial Progress
@@ -19486,6 +21456,10 @@
       function tick(now) {
         const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
         lastTs = now;
+        if (introActive) {
+          setTimeout(function () { requestAnimationFrame(tick); }, 120);
+          return;
+        }
         stepWorld(dt);
         renderer.render(scene, camera);
         afterDraw(tick);

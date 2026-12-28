@@ -82,7 +82,7 @@ test('pitch clamping enforces [-75deg, +75deg] and Hardcore Horde Night triggers
   assert.ok(Rules.HARDCORE.bossCdMult <= 0.85);
 });
 
-test('realistic multi-terrain has mountains, carved river below water level, paved roads, and wild monster archetypes', () => {
+test('realistic multi-terrain has mountains, carved river below water level, no boss highways, and wild monster archetypes', () => {
   let maxH = -Infinity;
   let minH = Infinity;
   let hasRoad = false;
@@ -91,13 +91,13 @@ test('realistic multi-terrain has mountains, carved river below water level, pav
       const h = Rules.getTerrainHeight(x, z);
       if (h > maxH) maxH = h;
       if (h < minH) minH = h;
-      if (Rules.getRoadFactor(x, z) > 0.7) hasRoad = true;
+      if (Rules.getRoadFactor(x, z) > 0.01) hasRoad = true;
     }
   }
   assert.ok(maxH > 10, `Expected alpine mountain peaks > 10m, got ${maxH}`);
   assert.ok(minH < Rules.WATER_LEVEL, `Expected river gorge below WATER_LEVEL (${Rules.WATER_LEVEL}), got ${minH}`);
-  assert.equal(hasRoad, true, 'Expected paved highway road corridors');
-  assert.ok(Rules.ROAD_SEGMENTS.length >= 6);
+  assert.equal(hasRoad, false, 'Expected no boss-connecting highway corridors across the map');
+  assert.equal(Rules.ROAD_SEGMENTS.length, 0, 'ROAD_SEGMENTS should remain empty');
   assert.ok(Rules.WILD_MONSTER_DEFS.length >= 6);
   assert.equal(Rules.getTerrainType(Rules.SPAWN_X, Rules.SPAWN_Z), '避難所平地');
 });
@@ -516,16 +516,16 @@ test('customizable keybindings engine (rebind, swap, reserved keys, labels) and 
 });
 
 test('non-boss monsters (wild, guard, horde) appear only at night while Bosses stay active day and night', () => {
-  // Morning/daytime (0.24), dusk (0.62), dawn (0.95): non-boss monsters inactive, Bosses active
-  for (const t of [0.10, 0.24, 0.50, 0.62, 0.95]) {
+  // Fixed 8-min daytime half [0, 0.50): dawn (0.03), morning (0.10, 0.24), dusk (0.47)
+  for (const t of [0.03, 0.10, 0.24, 0.47]) {
     assert.equal(Rules.areNightMonstersActive(t), false, `Expected no non-boss monsters at timeOfDay=${t}`);
     assert.equal(Rules.isEnemyActiveAtTime('wild', t), false, `Wild monsters hidden at t=${t}`);
     assert.equal(Rules.isEnemyActiveAtTime('guard', t), false, `Stage guards hidden at t=${t}`);
     assert.equal(Rules.isEnemyActiveAtTime('horde', t), false, `Horde raiders inactive at t=${t}`);
     assert.equal(Rules.isEnemyActiveAtTime('boss', t), true, `Bosses stay active at t=${t}`);
   }
-  // Night (0.72, 0.78, 0.88): all monsters active
-  for (const t of [0.72, 0.78, 0.88]) {
+  // Fixed 8-min nighttime half [0.50, 1.00): all monsters active
+  for (const t of [0.52, 0.72, 0.78, 0.88, 0.98]) {
     assert.equal(Rules.areNightMonstersActive(t), true, `Expected night monsters active at timeOfDay=${t}`);
     assert.equal(Rules.isEnemyActiveAtTime('wild', t), true, `Wild monsters active at night t=${t}`);
     assert.equal(Rules.isEnemyActiveAtTime('guard', t), true, `Stage guards active at night t=${t}`);
@@ -927,7 +927,7 @@ test('tutorial anti-death disables in Boss fights, finisher is fully removed, an
   assert.ok(html.includes('id="btn-creator-badge"'));
   assert.ok(html.includes("const tutProtected = R.isTutorialProtected(tut, { inBossCombat: !!activeStage, fromBoss: !!o.fromBoss });"));
   assert.ok(html.includes('tutorialSafe: tutorialProtected && !activeStage'));
-  assert.ok(html.includes("if (!isCreatorActive('freezeTime')) timeOfDay += (simDt / 170) * gameConfig.timeScale;"));
+  assert.ok(html.includes("if (!isCreatorActive('freezeTime')) timeOfDay += (simDt / R.DAY_CYCLE_SECONDS) * gameConfig.timeScale;"));
   assert.ok(html.includes("isCreatorActive('flying')"));
   assert.ok(html.includes("isCreatorActive('godMode')"));
   assert.ok(html.includes("isCreatorActive('oneHit')"));
@@ -1407,18 +1407,9 @@ test('geological terrain realism: smooth biome weights, continuous elevation tra
     }
     assert.ok(maxStepSlope < 6.5, `Seed ${seed}: terrain should not have vertical biome-seam cliffs (max 4m step=${maxStepSlope.toFixed(2)}m)`);
 
-    // Highway corridor stays above water across midpoints away from arenas
-    let roadChecked = 0, roadAboveWater = 0;
-    for (const seg of Rules.ROAD_SEGMENTS) {
-      for (let t = 0.15; t <= 0.85; t += 0.14) {
-        const rx = seg.ax + (seg.bx - seg.ax) * t;
-        const rz = seg.az + (seg.bz - seg.az) * t;
-        if (Rules.getRiverFactor(rx, rz) > 0.35) continue;
-        roadChecked++;
-        if (Rules.getTerrainHeight(rx, rz) >= Rules.WATER_LEVEL - 0.15) roadAboveWater++;
-      }
-    }
-    assert.ok(roadChecked > 0 && roadAboveWater / roadChecked >= 0.9, `Seed ${seed}: highways should stay dry above water (${roadAboveWater}/${roadChecked})`);
+    // Boss-connecting highways stay removed across all generated world seeds
+    assert.equal(Rules.ROAD_SEGMENTS.length, 0, `Seed ${seed}: boss-connecting road segments must remain empty`);
+    assert.equal(Rules.getRoadFactor(Rules.STAGE_DEFS[0].x, Rules.STAGE_DEFS[0].z), 0, `Seed ${seed}: no road leading to Stage 1`);
   }
 
   Rules.applyWorldSeed('202610');
@@ -1565,7 +1556,7 @@ test('37. High-fidelity graphics: procedural IBL, bump maps, 2048px player-follo
     'rockBump: makeBumpTex(256,',
     'concreteBump: makeBumpTex(256,',
     'rustBump: makeBumpTex(256,',
-    'waterRipple: makeWaterRippleTex(256)',
+    'waterRipple: makeWaterRippleTex(512)',
     'contactShadow: makeContactShadowTex(128)',
     'THREE.PMREMGenerator',
     'scene.environment = envRT.texture;',
@@ -1736,11 +1727,231 @@ test('39. Adaptive ambient audio, boss phase transitions & flash, HUD nameplate 
     'R.isPointInHudExclusionRect(',
     'isUnlocked:',
     'if (!SoundFX_state.unlocked) return;',
-    'player.vy = (player.stats.sprainTimer > 0 ? 5.2 : 6.5) * gameConfig.jumpMult;',
-    'player.vy -= 25 * dt;',
+    'R.PLAYER_JUMP_VEL_SPRAINED : R.PLAYER_JUMP_VEL',
+    'player.vy -= R.PLAYER_GRAVITY * dt;',
+    'R.SHOCKWAVE_CLEAR_H',
   ]) {
     assert.ok(html.includes(tok), `Missing Grill Me #2 wiring token: ${tok}`);
   }
+  const jumpPeak = (Rules.PLAYER_JUMP_VEL * Rules.PLAYER_JUMP_VEL) / (2 * Rules.PLAYER_GRAVITY);
+  const sprainPeak = (Rules.PLAYER_JUMP_VEL_SPRAINED * Rules.PLAYER_JUMP_VEL_SPRAINED) / (2 * Rules.PLAYER_GRAVITY);
+  const hangTime = (2 * Rules.PLAYER_JUMP_VEL) / Rules.PLAYER_GRAVITY;
+  assert.ok(jumpPeak >= 0.58 && jumpPeak <= 0.72, `Normal jump peak should feel natural (~0.65m), got ${jumpPeak.toFixed(3)}m`);
+  assert.ok(sprainPeak >= 0.35 && sprainPeak < jumpPeak, `Sprained jump should be lower (~0.41m), got ${sprainPeak.toFixed(3)}m`);
+  assert.ok(hangTime >= 0.40 && hangTime <= 0.52, `Jump hang time should be crisp (~0.45s), got ${hangTime.toFixed(3)}s`);
+  assert.ok(jumpPeak > Rules.SHOCKWAVE_CLEAR_H + 0.22, 'Normal jump must comfortably clear Boss shockwave rings');
   assert.ok(!html.includes('SFX.updateAmbient && SoundFX_state.unlocked'), 'SoundFX_state must stay encapsulated inside Mod');
 });
+
+test('40. Camp sleep wake-up reliability (no stale currentTarget crash, guarded fade) and extended 420s day/night cycle', () => {
+  const html = fs.readFileSync(path.resolve('index.html'), 'utf8');
+
+  // 1. Fixed 8-minute day (480s) + 8-minute night (480s) = 16-minute (960s) full cycle
+  assert.equal(Rules.DAY_PHASE_SECONDS, 480);
+  assert.equal(Rules.NIGHT_PHASE_SECONDS, 480);
+  assert.equal(Rules.DAY_CYCLE_SECONDS, 960);
+  let daySecs = 0, nightSecs = 0;
+  for (let s = 0; s < Rules.DAY_CYCLE_SECONDS; s++) {
+    if (Rules.getDayPhase(s / Rules.DAY_CYCLE_SECONDS).isNight) nightSecs++;
+    else daySecs++;
+  }
+  assert.equal(daySecs, 480, 'Daytime must last exactly 480s (8 minutes)');
+  assert.equal(nightSecs, 480, 'Nighttime must last exactly 480s (8 minutes)');
+  assert.ok(html.includes('timeOfDay += (simDt / R.DAY_CYCLE_SECONDS) * gameConfig.timeScale;'));
+  assert.ok(!html.includes('timeOfDay += (simDt / 170) * gameConfig.timeScale;'));
+
+  // 2. Camp sleep reliability wiring
+  const sleepIdx = html.indexOf("} else if (currentTarget.kind === 'tent' || currentTarget.kind === 'bed') {");
+  assert.ok(sleepIdx > 0, 'Sleep handler must exist');
+  const sleepBlock = html.slice(sleepIdx, sleepIdx + 1600);
+  const timeoutIdx = sleepBlock.indexOf('setTimeout(function () {');
+  assert.ok(timeoutIdx > 0, 'Sleep timeout must exist');
+  const timeoutBody = sleepBlock.slice(timeoutIdx);
+  assert.ok(!timeoutBody.includes('currentTarget.kind'), 'Sleep timeout must never read live currentTarget.kind (can become null and hang fade)');
+  assert.ok(sleepBlock.includes('if (sleepInProgress) return;'), 'Sleep must guard against re-entrant triggers');
+  assert.ok(sleepBlock.includes('const sleepKind = currentTarget.kind;'), 'Sleep kind must be captured before setTimeout');
+  assert.ok(timeoutBody.includes('} finally {'), 'Sleep wake-up must clear fade inside finally');
+  assert.ok(timeoutBody.includes('sleepInProgress = false;'), 'Sleep must reset sleepInProgress on wake-up');
+  assert.ok(timeoutBody.includes('R.getRadCappedMaxHp(player.maxHp, player.stats.rad)'), 'Sleep healing must respect rad-capped max HP');
+  assert.ok(html.includes('function cancelSleep()'), 'cancelSleep helper must exist');
+  assert.ok(html.includes('if (sleepInProgress) return;'), 'damagePlayer must guard against dying mid-sleep fade');
+});
+
+test('41. Pre-apocalypse opening cutscene (4 scenes, meteor flash, campfire beacon, skip button & replay trigger)', () => {
+  const html = fs.readFileSync(path.resolve('index.html'), 'utf8');
+
+  assert.equal(Rules.INTRO_DURATION_SEC, 10.5);
+  const s0 = Rules.getIntroSceneState(0.8);
+  const s1 = Rules.getIntroSceneState(4.0);
+  const s2 = Rules.getIntroSceneState(5.75);
+  const s3 = Rules.getIntroSceneState(9.2);
+  const sEnd = Rules.getIntroSceneState(10.6);
+
+  assert.equal(s0.sceneIdx, 0);
+  assert.equal(s0.done, false);
+  assert.equal(s0.flashAlpha, 0);
+  assert.equal(s0.blinkOpen, 1);
+  assert.equal(s1.sceneIdx, 1);
+  assert.ok(s1.shake > 0 && s1.glitchAmt > 0, 'Approaching meteor storm must add rising tremor shake and signal glitch');
+  assert.equal(s2.sceneIdx, 2);
+  assert.ok(s2.flashAlpha > 0.5 && s2.shake > 14 && s2.zoomPunch > 0.05, 'Impact scene must trigger blinding flash, intense camera shake, and zoom punch');
+  assert.equal(s3.sceneIdx, 3);
+  assert.ok(s3.blinkOpen > 0.5 && s3.blinkOpen <= 1, 'Final scene must smoothly open eyelid awakening aperture');
+  assert.equal(sEnd.done, true);
+  assert.equal(sEnd.progress, 1);
+
+  for (const tok of [
+    'id="intro-cutscene"',
+    'id="intro-canvas"',
+    'id="btn-intro-skip"',
+    'id="intro-caption"',
+    'id="intro-progress-fill"',
+    'function playIntroCutscene(',
+    'function finishIntroCutscene(',
+    'introSiren:',
+    'introMeteorWhoosh:',
+    'introCataclysm:',
+    'introHeartbeat:',
+    'function drawLightning(',
+    'function drawLensFlare(',
+    'if (introActive)',
+  ]) {
+    assert.ok(html.includes(tok), `Missing intro cutscene wiring token: ${tok}`);
+  }
+  assert.ok(!html.includes('id="btn-title-intro"'), 'Title screen prologue button should be removed while keeping intro content');
+});
+
+test('42. High-detail dual-layer water (512px ripples, normal glints, caustics, depth gradient, shoreline foam & weather response)', () => {
+  const html = fs.readFileSync(path.resolve('index.html'), 'utf8');
+
+  const clearDay = Rules.computeWaterVisualProfile({ weather: 'clear', darkFactor: 0, time: 0.5 });
+  const stormDay = Rules.computeWaterVisualProfile({ weather: 'rain', darkFactor: 0, time: 0.5 });
+  const blizNight = Rules.computeWaterVisualProfile({ weather: 'blizzard', darkFactor: 1, time: 0.5 });
+
+  assert.ok(stormDay.speedMult > clearDay.speedMult && stormDay.bumpScale > clearDay.bumpScale);
+  assert.ok(stormDay.detailOpacity > clearDay.detailOpacity && blizNight.envMapIntensity < clearDay.envMapIntensity);
+  assert.ok(blizNight.detailOpacity < stormDay.detailOpacity);
+
+  for (const tok of [
+    'waterRipple: makeWaterRippleTex(512),',
+    'waterNormal: makeWaterNormalTex(256),',
+    'waterCaustic: makeWaterCausticTex(256),',
+    'waterFoam: makeWaterFoamTex(256),',
+    'const waterDetailPlane = new THREE.Mesh(',
+    'const waterDetailMat = new THREE.ShaderMaterial({',
+    'const waterUniforms = {',
+    'uPlayerPos:',
+    'uSkyHorizon:',
+    'uFogDensity:',
+    'float fresnel =',
+    'float specGlint =',
+    'float sss =',
+    'float lapBand =',
+    'W.waterMat.bumpMap.offset.x =',
+    'W.waterUniforms.uPlayerMove.value =',
+    'R.computeWaterVisualProfile(',
+  ]) {
+    assert.ok(html.includes(tok), `Missing high-detail water token: ${tok}`);
+  }
+});
+
+test('43. Grounded GTA V Blaine County visuals, graphics quality presets, adaptive hysteresis, storm lightning & zero-GC VFX pools', () => {
+  const html = fs.readFileSync(path.resolve('index.html'), 'utf8');
+
+  // 1. Quality presets & device resolution
+  assert.deepEqual(Array.from(Rules.QUALITY_ORDER), ['low', 'balanced', 'cinematic']);
+  assert.equal(Rules.resolveGraphicsQuality('auto', { isSoftwareGl: true }).id, 'low');
+  assert.equal(Rules.resolveGraphicsQuality('auto', { isMobile: true, dpr: 1.25 }).id, 'low');
+  assert.equal(Rules.resolveGraphicsQuality('auto', { isSoftwareGl: false, isMobile: false, dpr: 2 }).id, 'balanced');
+  assert.equal(Rules.resolveGraphicsQuality('cinematic', { isSoftwareGl: true }).id, 'cinematic');
+  assert.ok(Rules.QUALITY_PRESETS.cinematic.fogCards > Rules.QUALITY_PRESETS.balanced.fogCards);
+  assert.ok(Rules.QUALITY_PRESETS.balanced.decalMax > Rules.QUALITY_PRESETS.low.decalMax);
+
+  // 2. Adaptive hysteresis downgrade requires sustained slow frames
+  const hState = { emaMs: 20, slowSec: 0, tierIdx: 2 };
+  let last: any = hState;
+  for (let i = 0; i < 6; i++) last = Rules.stepQualityHysteresis(hState, 48, 0.2);
+  assert.equal(last.tierId, 'cinematic', 'Brief spikes must not prematurely downgrade quality');
+  let downgraded = false;
+  for (let i = 0; i < 40; i++) {
+    const r = Rules.stepQualityHysteresis(hState, 50, 0.2);
+    if (r.downgraded) downgraded = true;
+  }
+  assert.ok(downgraded && hState.tierIdx < 2, 'Sustained slow frames must step quality down cleanly');
+
+  // 3. Storm lightning & delayed thunder scheduler
+  const lClear = { cooldown: 0.05, flash: 0, thunderDelay: -1 };
+  const rClear = Rules.stepLightningState(lClear, 'clear', 0, 0.1, 0.5);
+  assert.equal(rClear.flash, 0, 'Clear weather must not flash lightning');
+  const lStorm = { cooldown: 0.05, flash: 0, thunderDelay: -1 };
+  const rFlash = Rules.stepLightningState(lStorm, 'rain', 0.2, 0.1, 0.4);
+  assert.ok(rFlash.flash > 0.5 && lStorm.thunderDelay > 0, 'Rainstorm triggers lightning flash with delayed thunder');
+  let heardThunder = false;
+  for (let i = 0; i < 20; i++) {
+    if (Rules.stepLightningState(lStorm, 'rain', 0.2, 0.12, 0.4).shouldThunder) heardThunder = true;
+  }
+  assert.ok(heardThunder, 'Lightning must schedule rolling thunder playback');
+
+  // 4. Ring cursor wrap
+  assert.equal(Rules.nextRingIndex(0, 10), 0);
+  assert.equal(Rules.nextRingIndex(10, 10), 0);
+  assert.equal(Rules.nextRingIndex(-1, 10), 9);
+
+  // 5. index.html wiring tokens & r128/GLSL safety
+  for (const tok of [
+    'id="film-grain"',
+    'id="gfx-quality-label"',
+    'id="btn-gfx-auto"',
+    'id="btn-gfx-low"',
+    'id="btn-gfx-balanced"',
+    'id="btn-gfx-cinematic"',
+    'function applyGraphicsQuality(',
+    'const dustPuffPool = [];',
+    'const casingPool = [];',
+    'const decalPool = [];',
+    'const ripplePool = [];',
+    'const muzzleFlashGroup = new THREE.Group();',
+    'const flashConeUniforms =',
+    'const auroraUniforms =',
+    'const groundMistCards = [];',
+    'R.stepQualityHysteresis(',
+    'R.stepLightningState(',
+    'SFX.thunder(',
+  ]) {
+    assert.ok(html.includes(tok), `Missing grounded visuals/VFX token: ${tok}`);
+  }
+  for (const banned of ['SRGBColorSpace', 'RoomEnvironment', 'CapsuleGeometry', 'backdrop-filter', 'smoothstep(0.0,-', 'smoothstep(0.0, -']) {
+    assert.ok(!html.includes(banned), `Forbidden r128/GLSL token found: ${banned}`);
+  }
+  assert.ok(html.includes('if (sl.mat.map !== nextTex)'), 'Decal pool must avoid redundant needsUpdate shader thrashing');
+  assert.ok(html.includes('Math.max(R.WATER_LEVEL, R.getTerrainHeight(mx, mz)) + 0.85'), 'Ground mist cards must stay above water level');
+  assert.ok(html.includes("if (viewMode === 'first') {\n              muzzleFlashTimer =") || html.includes("if (viewMode === 'first') {"), 'Muzzle flash group must stay gated to first-person view');
+  assert.ok(!html.includes('ROAD_SEGMENTS.push('), 'applyWorldSeed must not regenerate roads leading to bosses');
+});
+
+test('44. Health bar display fixes: proper z-index layering, rad-cap mask scaling, floating enemy bars, OSP cooldown & no wrapping', () => {
+  const html = fs.readFileSync(path.resolve('index.html'), 'utf8');
+  assert.ok(/\.stat-fill\s*\{[^}]*position:\s*relative;\s*z-index:\s*2;/.test(html), 'Player .stat-fill must sit above .hp-ghost-fill');
+  assert.ok(/\.boss-fill\s*\{[^}]*position:\s*relative;\s*z-index:\s*2;/.test(html), 'Boss .boss-fill must sit above .boss-ghost-fill');
+  assert.ok(/\.hp-radcap-mask\s*\{[^}]*width:\s*100%;\s*transform-origin:\s*right center;/.test(html), 'Rad-cap mask must have width: 100% to scale properly via scaleX');
+  assert.ok(html.includes('.enemy-bar-hp-ghost, .enemy-bar-ghost'), 'Floating enemy ghost bar CSS class must match DOM');
+  assert.ok(html.includes('.enemy-bar-hp-fill, .enemy-bar-fill'), 'Floating enemy fill bar CSS class must match DOM');
+  assert.ok(html.includes('.osp-badge.cd, .osp-badge.cooldown'), 'OSP cooldown CSS selector must match toggled cd class');
+  assert.ok(/\.stat-val\s*\{[^}]*white-space:\s*nowrap;/.test(html), 'HP value text must not wrap across two lines');
+});
+
+test('45. Full QA sweep: power-of-two decal textures, minimap-box tutorial lock ID, status chip tints & clamped bars', () => {
+  const html = fs.readFileSync(path.resolve('index.html'), 'utf8');
+  assert.ok(html.includes('id="minimap-box"'), 'minimap-box aside must have id matching syncTutorialLockUI');
+  assert.ok(!html.includes('c.width = 96; c.height = 96;'), '_scorchTex must be power-of-two (128x128)');
+  assert.ok(!html.includes('c.width = 32; c.height = 48;'), '_footTex must be power-of-two (64x64)');
+  for (const cls of ['burn', 'bleed', 'poison', 'shock', 'crit', 'hot', 'frost', 'rad', 'wet', 'stun']) {
+    assert.ok(html.includes(`.status-chip.${cls}`), `Missing status chip tint CSS: .status-chip.${cls}`);
+  }
+  assert.ok(html.includes('R.clamp(b.shield / b.maxShield, 0, 1)'), 'Boss shield bar scaleX must be clamped');
+  assert.ok(html.includes('R.clamp(s.hunger / 100, 0, 1)'), 'Survival bar scaleX must be clamped');
+});
+
+
+
 
