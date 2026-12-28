@@ -1354,7 +1354,6 @@ export default function App() {
           exhaustedDebuff={stats.exhaustedDebuff}
           oneHitWin={save.authorParams.oneHitWin}
           freezeTimers={save.authorParams.freezeTimers}
-          playerName={effectivePlayerName}
           onMonochromeChange={setMonochrome}
           onMistake={handleQteMistake}
           onComplete={handleQteComplete}
