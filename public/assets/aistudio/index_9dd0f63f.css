@@ -1,0 +1,212 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    --font-display: "Oxanium", "Noto Sans TC", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background-color: #090b0f;
+    color: #f1f5f9;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(251, 191, 36, 0.35) rgba(15, 23, 42, 0.35);
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.35);
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: rgba(251, 191, 36, 0.35);
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: rgba(251, 191, 36, 0.58);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Radiation hazard stripe overlay on HP bar cap */
+.rad-seal-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(127, 29, 29, 0.92),
+    rgba(127, 29, 29, 0.92) 6px,
+    rgba(24, 24, 27, 0.92) 6px,
+    rgba(24, 24, 27, 0.92) 12px
+  );
+}
+
+/* Subtle scanline texture for system alerts and foresight mode */
+.scanlines {
+  background-image: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 50%,
+    rgba(0, 0, 0, 0.22) 50%
+  );
+  background-size: 100% 4px;
+}
+
+/* Infinite vertical scroll animation helper (used with pause on hover/buy) */
+@keyframes shopScroll {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+.animate-shop-scroll {
+  animation: shopScroll 16s linear infinite;
+}
+
+.animate-shop-scroll:hover {
+  animation-play-state: paused;
+}
+
+/* Crimson foresight vision flash */
+@keyframes foresightFlash {
+  0% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+  18% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  40% {
+    opacity: 0.25;
+  }
+  65% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.animate-foresight-flash {
+  animation: foresightFlash 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Earthquake camera/UI shake */
+@keyframes quakeShake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  10% {
+    transform: translate3d(-7px, 4px, 0) rotate(-0.6deg);
+  }
+  20% {
+    transform: translate3d(8px, -5px, 0) rotate(0.7deg);
+  }
+  30% {
+    transform: translate3d(-6px, -6px, 0) rotate(-0.5deg);
+  }
+  40% {
+    transform: translate3d(7px, 5px, 0) rotate(0.4deg);
+  }
+  50% {
+    transform: translate3d(-9px, 2px, 0) rotate(-0.6deg);
+  }
+  60% {
+    transform: translate3d(6px, -4px, 0) rotate(0.5deg);
+  }
+  70% {
+    transform: translate3d(-5px, 6px, 0) rotate(-0.3deg);
+  }
+  80% {
+    transform: translate3d(5px, -3px, 0) rotate(0.4deg);
+  }
+  90% {
+    transform: translate3d(-3px, 2px, 0) rotate(-0.2deg);
+  }
+}
+
+.animate-quake {
+  animation: quakeShake 0.48s linear infinite;
+}
+
+@keyframes hitImpact {
+  0% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-hit-impact {
+  animation: hitImpact 0.35s ease-out forwards;
+}
+
+@keyframes deathReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+    letter-spacing: 0.16em;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    letter-spacing: 0.04em;
+  }
+}
+
+.animate-death-reveal {
+  animation: deathReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes waterRise {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-water-bob {
+  animation: waterRise 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shop-scroll,
+  .animate-quake,
+  .animate-foresight-flash,
+  .animate-water-bob {
+    animation: none !important;
+  }
+}

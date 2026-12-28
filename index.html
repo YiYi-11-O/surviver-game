@@ -9,6 +9,9 @@
   <meta property="og:description" content="手繪油畫多地形北境荒野求生：口渴傷病、動態天氣、潛行狩獵、廢車搜刮、儲物負重、彈藥電量與 10 大 Boss。" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
@@ -499,6 +502,143 @@
       padding: 20px 38px 24px; box-shadow: var(--shadow);
       display: flex; flex-direction: column; align-items: center; text-align: center;
       max-width: min(620px, 92vw);
+    }
+
+    /* Unified Oil-Painted Mode Cover (#mode-cover) */
+    #mode-cover {
+      position: fixed; inset: 0; z-index: 60;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: clamp(24px, 4vw, 48px) clamp(24px, 5vw, 64px);
+      background-color: #0e1110;
+      overflow: hidden;
+      transition: opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.42s ease;
+    }
+    #mode-cover.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .cover-art {
+      position: absolute; inset: -3%;
+      width: 106%; height: 106%;
+      object-fit: cover;
+      object-position: center 45%;
+      filter: contrast(1.05) saturate(0.88) brightness(1.0);
+      animation: coverDrift 26s ease-in-out infinite alternate;
+      pointer-events: none;
+      z-index: 0;
+    }
+    @keyframes coverDrift {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      100% { transform: scale(1.045) translate3d(-1.2%, -0.8%, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cover-art { animation: none !important; transform: none !important; }
+    }
+    .cover-scrim {
+      position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background:
+        radial-gradient(ellipse 84% 76% at 68% 42%, rgba(14, 17, 16, 0.04) 0%, rgba(14, 17, 16, 0.44) 72%, rgba(10, 12, 11, 0.80) 100%),
+        linear-gradient(96deg, rgba(11, 14, 13, 0.78) 0%, rgba(11, 14, 13, 0.48) 38%, rgba(11, 14, 13, 0.08) 74%, rgba(11, 14, 13, 0.24) 100%),
+        linear-gradient(180deg, rgba(10, 12, 11, 0.36) 0%, rgba(10, 12, 11, 0) 24%, rgba(10, 12, 11, 0) 70%, rgba(10, 12, 11, 0.82) 100%);
+    }
+    .cover-grain {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.05;
+      mix-blend-mode: overlay;
+    }
+    .cover-top,
+    .cover-hero,
+    .cover-footer {
+      position: relative; z-index: 3;
+    }
+    .cover-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    }
+    .cover-brand {
+      font-family: var(--font-display);
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 0.28em; color: #d98952;
+      white-space: nowrap;
+    }
+    .cover-hero {
+      max-width: 620px;
+      margin: auto 0;
+      padding: 0 0 13vh 0;
+    }
+    .cover-kicker {
+      margin: 0 0 14px;
+      font-size: 13px; font-weight: 600;
+      letter-spacing: 0.22em; color: #d6cbb8;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+    }
+    .cover-title {
+      margin: 0 0 16px;
+      font-family: var(--font-display);
+      font-size: clamp(3.2rem, 7.2vw, 5.4rem);
+      font-weight: 900; line-height: 1.06;
+      letter-spacing: 0.14em; color: #f0eadf;
+      text-shadow: 0 10px 36px rgba(0, 0, 0, 0.85);
+    }
+    .cover-subtitle {
+      margin: 0 0 34px;
+      font-size: clamp(1rem, 1.4vw, 1.16rem);
+      font-weight: 400; line-height: 1.7;
+      letter-spacing: 0.06em; color: #cfc9bc;
+      max-width: 440px;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
+    }
+    .cover-actions {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+    }
+    .cover-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 176px; height: 54px; padding: 0 34px;
+      font-family: var(--font-display);
+      font-size: 17px; font-weight: 700;
+      letter-spacing: 0.16em;
+      border-radius: 4px;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .cover-btn:focus-visible {
+      outline: 2px solid #e8c99f; outline-offset: 3px;
+    }
+    .cover-btn-story {
+      background: #c46838; color: #191007;
+      border: 1px solid #e3a272;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+    .cover-btn-story:hover {
+      background: #d98952; transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.52);
+    }
+    .cover-btn-survival {
+      background: rgba(17, 21, 20, 0.88); color: #e5e0d5;
+      border: 1px solid rgba(229, 224, 213, 0.44);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+    }
+    .cover-btn-survival:hover {
+      background: rgba(29, 36, 33, 0.96);
+      border-color: rgba(204, 118, 68, 0.82);
+      transform: translateY(-2px);
+    }
+    .cover-footer {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px 24px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(148, 140, 122, 0.24);
+      font-size: 12.5px; letter-spacing: 0.05em; color: #b5b0a4;
+    }
+    .cover-footer-modes {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+    }
+    @media (max-width: 640px) {
+      .cover-btn { width: 100%; }
+      .cover-title { letter-spacing: 0.09em; }
     }
     .title-heading {
       margin: 8px 0 6px; font-family: var(--font-display);
@@ -1578,6 +1718,34 @@
     </div>
   </section>
 
+  <!-- Unified Oil-Painted Mode Cover -->
+  <section id="mode-cover" role="dialog" aria-modal="true" aria-label="遊戲模式封面">
+    <img class="cover-art" src="./src/assets/images/cover_wasteland_keyart_1798460229760.jpg" alt="荒原公路、廢棄車輛、營火與山腰防空洞油畫背景" referrerpolicy="no-referrer" />
+    <div class="cover-scrim" aria-hidden="true"></div>
+    <div class="cover-grain" aria-hidden="true"></div>
+
+    <div class="cover-top" aria-hidden="true"></div>
+
+    <div class="cover-hero">
+      <p class="cover-kicker">末世互動生存合集</p>
+      <h1 class="cover-title">廢土孤境</h1>
+      <p class="cover-subtitle">一場災變，兩種求生抉擇。走進風雨與灰燼交織的荒原，寫下你的終局。</p>
+      <div class="cover-actions">
+        <a id="cover-btn-story" class="cover-btn cover-btn-story" href="./story.html">劇情模式</a>
+        <button id="cover-btn-survival" class="cover-btn cover-btn-survival" type="button">生存模式</button>
+      </div>
+    </div>
+
+    <div class="cover-footer">
+      <div class="cover-footer-modes">
+        <span>劇情模式：六幕互動劇場 · 14 款挑戰</span>
+        <span aria-hidden="true">·</span>
+        <span>生存模式：3D 開放世界極限求生</span>
+      </div>
+      <span>支援鍵盤與滑鼠觸控</span>
+    </div>
+  </section>
+
   <!-- Title Screen (Gritty Post-Apocalyptic Survival Emblem + Layer 1 Keycaps) -->
   <section id="title-screen" aria-label="開始畫面">
     <div class="title-plaque">
@@ -1597,6 +1765,8 @@
       <p id="title-diff-desc" class="diff-desc">死亡保留物資</p>
       <div class="title-cta-row">
         <button id="start-btn" class="primary-cta" type="button" data-start="true">開始遊戲</button>
+        <a id="btn-mode-story" class="secondary-btn" href="./story.html" style="text-decoration:none;display:inline-flex;align-items:center;">劇情模式</a>
+        <button id="btn-back-cover" class="secondary-btn" type="button">封面</button>
         <button id="btn-title-settings" class="secondary-btn" type="button">⚙ 設定</button>
       </div>
     </div>
@@ -21465,6 +21635,36 @@
         afterDraw(tick);
       }
       requestAnimationFrame(tick);
+    })();
+  </script>
+  <script>
+    (function () {
+      const cover = document.getElementById('mode-cover');
+      const btnSurvival = document.getElementById('cover-btn-survival');
+      const btnBackCover = document.getElementById('btn-back-cover');
+      const startBtn = document.getElementById('start-btn');
+      if (!cover) return;
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('mode') === 'survival') {
+        cover.classList.add('is-hidden');
+        cover.setAttribute('aria-hidden', 'true');
+      }
+
+      if (btnSurvival) {
+        btnSurvival.addEventListener('click', function () {
+          cover.classList.add('is-hidden');
+          cover.setAttribute('aria-hidden', 'true');
+          if (startBtn) setTimeout(function () { startBtn.focus(); }, 180);
+        });
+      }
+
+      if (btnBackCover) {
+        btnBackCover.addEventListener('click', function () {
+          cover.classList.remove('is-hidden');
+          cover.setAttribute('aria-hidden', 'false');
+        });
+      }
     })();
   </script>
 </body>

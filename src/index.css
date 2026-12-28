@@ -1,1 +1,322 @@
 @import "tailwindcss";
+
+/* Remap Tailwind color tokens inside Story Edition to match Survival Edition (廢土孤境) */
+@theme {
+  /* Rust copper / ochre accents (replacing neon amber) */
+  --color-amber-100: #f3e4cf;
+  --color-amber-200: #e8c99f;
+  --color-amber-300: #dfb074;
+  --color-amber-400: #d98952;
+  --color-amber-500: #c46838;
+  --color-amber-600: #a04e26;
+  --color-amber-700: #7d3a1a;
+  --color-amber-800: #592a14;
+  --color-amber-900: #3a1c0e;
+  --color-amber-950: #231109;
+
+  --color-orange-300: #dea073;
+  --color-orange-400: #cc7a45;
+  --color-orange-500: #b56130;
+  --color-orange-600: #914922;
+  --color-orange-950: #24130b;
+
+  --color-yellow-200: #e6d7a8;
+  --color-yellow-300: #d9be75;
+  --color-yellow-400: #c7a24f;
+  --color-yellow-500: #ad893c;
+
+  /* Sage olive (replacing neon emerald/green) */
+  --color-emerald-100: #d8e6da;
+  --color-emerald-200: #b8d3bd;
+  --color-emerald-300: #94c09d;
+  --color-emerald-400: #7ab587;
+  --color-emerald-500: #659971;
+  --color-emerald-600: #4c7a56;
+  --color-emerald-700: #385e42;
+  --color-emerald-800: #284430;
+  --color-emerald-900: #1c3022;
+  --color-emerald-950: #111f15;
+
+  --color-green-300: #94c09d;
+  --color-green-400: #7ab587;
+  --color-green-500: #659971;
+  --color-green-600: #4c7a56;
+  --color-green-950: #111f15;
+
+  /* Muted moss chartreuse (radiation) */
+  --color-lime-300: #bac975;
+  --color-lime-400: #98b83c;
+  --color-lime-500: #7f9c31;
+  --color-lime-950: #171e0b;
+
+  /* Desaturated slate-blue (water / cold / shield) */
+  --color-sky-200: #c2dae2;
+  --color-sky-300: #9ec3d0;
+  --color-sky-400: #7fb4c7;
+  --color-sky-500: #6c9eb0;
+  --color-sky-600: #507d8e;
+  --color-sky-950: #111d22;
+
+  --color-cyan-100: #d5e6ea;
+  --color-cyan-200: #b2d2da;
+  --color-cyan-300: #8cbcc8;
+  --color-cyan-400: #6ca6b5;
+  --color-cyan-500: #5096ad;
+  --color-cyan-600: #3d7588;
+  --color-cyan-950: #0f1c20;
+
+  /* Oxidized iron crimson (danger / blood) */
+  --color-red-100: #f0d5d3;
+  --color-red-200: #e5b2ae;
+  --color-red-300: #e08d87;
+  --color-red-400: #e06c65;
+  --color-red-500: #c93c3c;
+  --color-red-600: #a82e2e;
+  --color-red-700: #822222;
+  --color-red-800: #5e1919;
+  --color-red-900: #3f1212;
+  --color-red-950: #220b0b;
+
+  /* Warm bone & weathered charcoal-olive neutrals (replacing cold blue-slate) */
+  --color-slate-100: #e5e0d5;
+  --color-slate-200: #cfc9bc;
+  --color-slate-300: #b6b1a4;
+  --color-slate-400: #9aa09a;
+  --color-slate-500: #787e78;
+  --color-slate-600: #565d57;
+  --color-slate-700: #3b423c;
+  --color-slate-800: #252b27;
+  --color-slate-900: #171c1a;
+  --color-slate-950: #0e1110;
+
+  --color-zinc-300: #c6c1b4;
+  --color-zinc-800: #252926;
+  --color-zinc-900: #151917;
+  --color-zinc-950: #0d100f;
+}
+
+@layer base {
+  :root {
+    --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    --font-display: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --wasteland-bg: #0e1110;
+    --wasteland-panel: #111514;
+    --wasteland-panel-soft: #151917;
+    --wasteland-border: rgba(148, 140, 122, 0.34);
+    --wasteland-border-hi: rgba(204, 118, 68, 0.78);
+    --wasteland-ink: #e5e0d5;
+    --wasteland-muted: #9aa09a;
+    --wasteland-accent: #c46838;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background-color: #0e1110;
+    color: #e5e0d5;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(196, 104, 56, 0.42) rgba(17, 21, 20, 0.65);
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: rgba(17, 21, 20, 0.65);
+    border-radius: 4px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: rgba(196, 104, 56, 0.42);
+    border-radius: 4px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: rgba(204, 118, 68, 0.68);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Match Survival Edition subtle painted film grain over 3D viewport */
+.wasteland-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.042;
+  mix-blend-mode: overlay;
+}
+
+/* Radiation hazard stripe overlay on HP bar cap */
+.rad-seal-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(130, 34, 34, 0.92),
+    rgba(130, 34, 34, 0.92) 6px,
+    rgba(21, 25, 23, 0.94) 6px,
+    rgba(21, 25, 23, 0.94) 12px
+  );
+}
+
+/* Subtle scanline texture for system alerts and foresight mode */
+.scanlines {
+  background-image: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 50%,
+    rgba(0, 0, 0, 0.24) 50%
+  );
+  background-size: 100% 4px;
+}
+
+/* Infinite vertical scroll animation helper (used with pause on hover/buy) */
+@keyframes shopScroll {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+.animate-shop-scroll {
+  animation: shopScroll 16s linear infinite;
+}
+
+.animate-shop-scroll:hover {
+  animation-play-state: paused;
+}
+
+/* Crimson foresight vision flash */
+@keyframes foresightFlash {
+  0% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+  18% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  40% {
+    opacity: 0.25;
+  }
+  65% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.animate-foresight-flash {
+  animation: foresightFlash 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Earthquake camera/UI shake */
+@keyframes quakeShake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  10% {
+    transform: translate3d(-7px, 4px, 0) rotate(-0.6deg);
+  }
+  20% {
+    transform: translate3d(8px, -5px, 0) rotate(0.7deg);
+  }
+  30% {
+    transform: translate3d(-6px, -6px, 0) rotate(-0.5deg);
+  }
+  40% {
+    transform: translate3d(7px, 5px, 0) rotate(0.4deg);
+  }
+  50% {
+    transform: translate3d(-9px, 2px, 0) rotate(-0.6deg);
+  }
+  60% {
+    transform: translate3d(6px, -4px, 0) rotate(0.5deg);
+  }
+  70% {
+    transform: translate3d(-5px, 6px, 0) rotate(-0.3deg);
+  }
+  80% {
+    transform: translate3d(5px, -3px, 0) rotate(0.4deg);
+  }
+  90% {
+    transform: translate3d(-3px, 2px, 0) rotate(-0.2deg);
+  }
+}
+
+.animate-quake {
+  animation: quakeShake 0.48s linear infinite;
+}
+
+@keyframes hitImpact {
+  0% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-hit-impact {
+  animation: hitImpact 0.35s ease-out forwards;
+}
+
+@keyframes deathReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+    letter-spacing: 0.16em;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    letter-spacing: 0.04em;
+  }
+}
+
+.animate-death-reveal {
+  animation: deathReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes waterRise {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-water-bob {
+  animation: waterRise 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shop-scroll,
+  .animate-quake,
+  .animate-foresight-flash,
+  .animate-water-bob {
+    animation: none !important;
+  }
+}

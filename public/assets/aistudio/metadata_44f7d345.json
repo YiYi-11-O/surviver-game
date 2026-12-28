@@ -1,0 +1,6 @@
+{
+  "name": "大災變紀元：未來視",
+  "description": "六幕互動式末世劇情與生存小遊戲體驗：結合 Three.js 動態災變場景、四層生存狀態系統、五大限時挑戰與荒誕終局。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
