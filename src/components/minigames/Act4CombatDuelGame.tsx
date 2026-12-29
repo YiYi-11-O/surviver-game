@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { HeartPulse, Shield, Sword, Wind, Zap } from 'lucide-react';
+import { Flame, HeartPulse, Shield, Sword, Wind, Zap } from 'lucide-react';
+import duelArenaArt from '../../assets/images/act4_duel_arena_1798473220527.jpg';
 import { soundFX } from '../../game/audio';
 import type { DifficultyMode } from '../../game/types';
+import {
+  CombatStage,
+  type EnemyPose,
+  type PlayerPose,
+  type VfxKind,
+} from './CombatStage';
 
 type EnemyState = 'idle' | 'windup' | 'strike' | 'stagger' | 'recover' | 'transition';
 
@@ -11,8 +18,13 @@ interface WaveConfig {
   hpLabel: string;
   maxHp: number;
   baseDmg: number;
-  moves: Array<{ name: string; dur: number }>;
+  moves: Array<{ name: string; factor: number }>;
   postureOnParry: number;
+  enemyKind: 'knife' | 'bruiser' | 'boss';
+  startWindupStd: number;
+  startWindupHard: number;
+  floorWindupStd: number;
+  floorWindupHard: number;
 }
 
 interface Act4CombatDuelGameProps {
@@ -22,37 +34,143 @@ interface Act4CombatDuelGameProps {
   onComplete: (result: { won: boolean; score: number; parries: number }) => void;
 }
 
-function getWaves(difficulty: DifficultyMode): [WaveConfig, WaveConfig] {
+function getWaves(difficulty: DifficultyMode): WaveConfig[] {
   const hard = difficulty === 'hardcore';
   return [
     {
-      label: '第 1 / 2 波',
-      name: '瘦子刀手 · 敏捷突襲',
+      label: '第 1 / 5 波',
+      name: '瘦子刀手 · 疾風先鋒',
       hpLabel: '刀手生命值',
-      maxHp: hard ? 190 : 140,
-      baseDmg: hard ? 17 : 12,
+      maxHp: hard ? 360 : 280,
+      baseDmg: hard ? 14 : 10,
       moves: [
-        { name: '疾步割喉', dur: hard ? 0.68 : 0.92 },
-        { name: '側翼反手刺', dur: hard ? 0.72 : 0.96 },
-        { name: '二連快刀', dur: hard ? 0.76 : 1.0 },
+        { name: '疾步割喉', factor: 0.96 },
+        { name: '側翼反手刺', factor: 1.0 },
+        { name: '二連快刀', factor: 1.03 },
+        { name: '飛撲刺擊', factor: 0.93 },
       ],
-      postureOnParry: 50,
+      postureOnParry: 46,
+      enemyKind: 'knife',
+      startWindupStd: 0.95,
+      startWindupHard: 0.8,
+      floorWindupStd: 0.42,
+      floorWindupHard: 0.34,
     },
     {
-      label: '第 2 / 2 波',
-      name: '掠奪者頭目 · 鋼棍死鬥',
-      hpLabel: '頭目生命值',
-      maxHp: hard ? 280 : 210,
-      baseDmg: hard ? 24 : 17,
+      label: '第 2 / 5 波',
+      name: '胖子重錘手 · 鐵壁衝鋒',
+      hpLabel: '重錘手生命值',
+      maxHp: hard ? 460 : 360,
+      baseDmg: hard ? 16 : 12,
       moves: [
-        { name: '鋼棍重砸', dur: hard ? 0.85 : 1.15 },
-        { name: '掠奪衝鋒', dur: hard ? 0.78 : 1.05 },
-        { name: '橫掃連擊', dur: hard ? 0.92 : 1.2 },
+        { name: '鐵釘狼牙棒', factor: 1.04 },
+        { name: '猛虎衝撞', factor: 0.93 },
+        { name: '震地重砸', factor: 1.07 },
+        { name: '迴旋掃擊', factor: 1.0 },
       ],
-      postureOnParry: 45,
+      postureOnParry: 38,
+      enemyKind: 'bruiser',
+      startWindupStd: 0.9,
+      startWindupHard: 0.76,
+      floorWindupStd: 0.39,
+      floorWindupHard: 0.32,
+    },
+    {
+      label: '第 3 / 5 波',
+      name: '雙刀刺客 · 影襲連斬',
+      hpLabel: '刺客生命值',
+      maxHp: hard ? 540 : 420,
+      baseDmg: hard ? 18 : 13,
+      moves: [
+        { name: '殘影交叉斬', factor: 0.92 },
+        { name: '鬼步背刺', factor: 0.96 },
+        { name: '暴雨連刺', factor: 1.0 },
+        { name: '迴身反斬', factor: 0.94 },
+      ],
+      postureOnParry: 34,
+      enemyKind: 'knife',
+      startWindupStd: 0.85,
+      startWindupHard: 0.72,
+      floorWindupStd: 0.36,
+      floorWindupHard: 0.3,
+    },
+    {
+      label: '第 4 / 5 波',
+      name: '裝甲暴徒 · 碎骨重擊',
+      hpLabel: '暴徒生命值',
+      maxHp: hard ? 620 : 490,
+      baseDmg: hard ? 20 : 15,
+      moves: [
+        { name: '碎骨連鎚', factor: 1.02 },
+        { name: '蠻牛突襲', factor: 0.92 },
+        { name: '裂地重壓', factor: 1.06 },
+        { name: '鐵甲衝撞', factor: 0.96 },
+      ],
+      postureOnParry: 30,
+      enemyKind: 'bruiser',
+      startWindupStd: 0.82,
+      startWindupHard: 0.68,
+      floorWindupStd: 0.34,
+      floorWindupHard: 0.28,
+    },
+    {
+      label: '第 5 / 5 波',
+      name: '掠奪者頭目 · 鋼棍終戰',
+      hpLabel: '頭目生命值',
+      maxHp: hard ? 850 : 680,
+      baseDmg: hard ? 22 : 16,
+      moves: [
+        { name: '鋼棍重砸', factor: 1.02 },
+        { name: '掠奪衝鋒', factor: 0.92 },
+        { name: '橫掃連擊', factor: 1.04 },
+        { name: '跳躍劈砸', factor: 0.98 },
+        { name: '怒吼狂襲', factor: 0.88 },
+      ],
+      postureOnParry: 28,
+      enemyKind: 'boss',
+      startWindupStd: 0.78,
+      startWindupHard: 0.64,
+      floorWindupStd: 0.32,
+      floorWindupHard: 0.26,
     },
   ];
 }
+
+function getProgressiveWindupDuration(
+  wave: WaveConfig,
+  attackCount: number,
+  moveFactor: number,
+  difficulty: DifficultyMode,
+  enraged: boolean,
+): number {
+  const hard = difficulty === 'hardcore';
+  const start = hard ? wave.startWindupHard : wave.startWindupStd;
+  const floor = hard ? wave.floorWindupHard : wave.floorWindupStd;
+  const base = Math.max(floor, start * Math.pow(0.78, attackCount));
+  const scaled = base * moveFactor * (enraged ? 0.88 : 1);
+  return +Math.max(floor * 0.85, scaled).toFixed(2);
+}
+
+function getProgressiveIdleDelay(
+  attackCount: number,
+  difficulty: DifficultyMode,
+  enraged: boolean,
+): number {
+  const hard = difficulty === 'hardcore';
+  const start = hard ? 0.46 : 0.58;
+  const floor = hard ? 0.22 : 0.28;
+  const base = Math.max(floor, start - attackCount * 0.05);
+  return +Math.max(0.18, enraged ? base * 0.8 : base).toFixed(2);
+}
+
+function formatClock(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+const PARRY_SWEET_SPOT = 0.68;
 
 export function Act4CombatDuelGame({
   difficulty,
@@ -61,125 +179,272 @@ export function Act4CombatDuelGame({
   onComplete,
 }: Act4CombatDuelGameProps) {
   const waves = getWaves(difficulty);
-  const [waveIdx, setWaveIdx] = useState<0 | 1>(0);
+  const totalWaves = waves.length;
+  const [waveIdx, setWaveIdx] = useState(0);
   const activeWave = waves[waveIdx];
 
   const [bossHp, setBossHp] = useState(waves[0].maxHp);
   const [bossPosture, setBossPosture] = useState(100);
+  const [bossEnraged, setBossEnraged] = useState(false);
   const [playerHp, setPlayerHp] = useState(100);
   const [playerStamina, setPlayerStamina] = useState(100);
-  const [comboStep, setComboStep] = useState(0); // 0,1,2
+  const [momentum, setMomentum] = useState(0);
+  const [comboStep, setComboStep] = useState(0);
+  const [comboCount, setComboCount] = useState(0);
+  const [elapsedSec, setElapsedSec] = useState(0);
   const [enemyState, setEnemyState] = useState<EnemyState>('idle');
   const [enemyMoveName, setEnemyMoveName] = useState('架勢對峙');
   const [windupProgress, setWindupProgress] = useState(0);
+  const [currentWindupSec, setCurrentWindupSec] = useState(
+    getProgressiveWindupDuration(waves[0], 0, 1, difficulty, false),
+  );
   const [parryCount, setParryCount] = useState(0);
-  const [medkits, setMedkits] = useState(2);
-  const [floatingText, setFloatingText] = useState<{ text: string; color: string; id: number } | null>(null);
-  const [busy, setBusy] = useState<'none' | 'block' | 'dodge' | 'attack'>('none');
+  const [medkits, setMedkits] = useState(5);
+  const [busy, setBusy] = useState<'none' | 'block' | 'dodge' | 'attack' | 'finisher'>('none');
+
+  const [playerPose, setPlayerPose] = useState<PlayerPose>('idle');
+  const [visualEnemyPose, setVisualEnemyPose] = useState<EnemyPose>('idle');
+  const [vfx, setVfx] = useState<{ kind: VfxKind; id: number } | null>(null);
+  const [callout, setCallout] = useState<{ text: string; color: string; id: number } | null>(null);
+  const [shakeKey, setShakeKey] = useState(0);
 
   const parryWindowRef = useRef(0);
   const dodgeWindowRef = useRef(0);
   const bossStateRef = useRef<EnemyState>('idle');
-  const bossTimerRef = useRef(1.1);
-  const windupDurationRef = useRef(1.0);
+  const bossTimerRef = useRef(0.55);
+  const windupDurationRef = useRef(getProgressiveWindupDuration(waves[0], 0, 1, difficulty, false));
   const windupElapsedRef = useRef(0);
+  const windupProgressRef = useRef(0);
+  const waveAttackCountRef = useRef(0);
   const doneRef = useRef(false);
   const hpRef = useRef(100);
   const bossHpRef = useRef(waves[0].maxHp);
   const bossPostureRef = useRef(100);
+  const bossEnragedRef = useRef(false);
+  const momentumRef = useRef(0);
   const parriesRef = useRef(0);
-  const waveIdxRef = useRef<0 | 1>(0);
+  const waveIdxRef = useRef(0);
+  const elapsedRef = useRef(0);
+  const poseResetRef = useRef<number | null>(null);
+  const busyTimerRef = useRef<number | null>(null);
+  const transitionTimerRef = useRef<number | null>(null);
+  const enemyPoseTimerRef = useRef<number | null>(null);
+  const fxSeqRef = useRef(0);
+  const nextFxId = () => ++fxSeqRef.current;
 
   bossStateRef.current = enemyState;
   hpRef.current = playerHp;
   bossHpRef.current = bossHp;
   bossPostureRef.current = bossPosture;
+  bossEnragedRef.current = bossEnraged;
+  momentumRef.current = momentum;
   waveIdxRef.current = waveIdx;
 
+  useEffect(() => {
+    return () => {
+      if (poseResetRef.current) window.clearTimeout(poseResetRef.current);
+      if (busyTimerRef.current) window.clearTimeout(busyTimerRef.current);
+      if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+      if (enemyPoseTimerRef.current) window.clearTimeout(enemyPoseTimerRef.current);
+    };
+  }, []);
+
+  const flashBusy = (kind: 'block' | 'dodge' | 'attack' | 'finisher', duration = 190) => {
+    setBusy(kind);
+    if (busyTimerRef.current) window.clearTimeout(busyTimerRef.current);
+    busyTimerRef.current = window.setTimeout(() => setBusy('none'), duration);
+  };
+
+  const flashPlayerPose = (pose: PlayerPose, duration = 220) => {
+    setPlayerPose(pose);
+    if (poseResetRef.current) window.clearTimeout(poseResetRef.current);
+    poseResetRef.current = window.setTimeout(() => {
+      setPlayerPose('idle');
+    }, duration);
+  };
+
   const popText = (text: string, color: string) => {
-    setFloatingText({ text, color, id: Math.random() });
+    setCallout({ text, color, id: nextFxId() });
+  };
+
+  const triggerVfx = (kind: VfxKind, shake = false) => {
+    setVfx({ kind, id: nextFxId() });
+    if (shake) setShakeKey((k) => k + 1);
+  };
+
+  const addMomentum = (amount: number) => {
+    const next = Math.min(100, momentumRef.current + amount);
+    momentumRef.current = next;
+    setMomentum(next);
   };
 
   const finish = (won: boolean) => {
     if (doneRef.current) return;
     doneRef.current = true;
     const score = won
-      ? Math.max(500, 1200 + parriesRef.current * 260 + Math.round(hpRef.current * 6))
-      : 160;
+      ? Math.max(1200, 2200 + parriesRef.current * 240 + Math.round(hpRef.current * 8))
+      : 260 + waveIdxRef.current * 220;
     onComplete({ won, score, parries: parriesRef.current });
   };
 
+  const resolvePerfectParry = (wave: WaveConfig) => {
+    if (doneRef.current || bossStateRef.current === 'transition') return;
+    soundFX.qteSuccess();
+    parriesRef.current += 1;
+    setParryCount(parriesRef.current);
+    setComboCount((c) => c + 1);
+    setPlayerStamina((s) => Math.min(100, s + 34));
+    addMomentum(28);
+    flashPlayerPose('parry', 260);
+    triggerVfx('parry', true);
+    const nextPosture = Math.max(0, bossPostureRef.current - wave.postureOnParry);
+    setBossPosture(nextPosture);
+    bossPostureRef.current = nextPosture;
+    parryWindowRef.current = 0;
+    windupElapsedRef.current = 0;
+    windupProgressRef.current = 0;
+    setWindupProgress(0);
+    popText('完美彈反！氣勢 +28%', '#ffe69a');
+    if (nextPosture <= 0) {
+      bossStateRef.current = 'stagger';
+      setEnemyState('stagger');
+      setVisualEnemyPose('stagger');
+      setEnemyMoveName('彈反崩架勢！（增傷 +35%）');
+      bossTimerRef.current = 2.6;
+    } else {
+      bossStateRef.current = 'recover';
+      setEnemyState('recover');
+      setVisualEnemyPose('hit');
+      setEnemyMoveName('被彈開硬直');
+      bossTimerRef.current = 0.72;
+    }
+  };
+
   const advanceOrFinishWave = () => {
-    if (waveIdxRef.current === 0) {
+    if (bossStateRef.current === 'transition' || doneRef.current) return;
+    bossStateRef.current = 'transition';
+    setEnemyState('transition');
+    setVisualEnemyPose('defeated');
+    setWindupProgress(0);
+    windupProgressRef.current = 0;
+    if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+
+    if (waveIdxRef.current + 1 < totalWaves) {
+      const nextIdx = waveIdxRef.current + 1;
+      const nextWavePreview = getWaves(difficulty)[nextIdx];
       soundFX.systemDing();
-      setEnemyState('transition');
-      setEnemyMoveName('第一波擊破！重整呼吸……');
-      setWindupProgress(0);
-      popText('刀手擊倒 · HP +28', '#7ab587');
-      window.setTimeout(() => {
+      setEnemyMoveName(`第 ${waveIdxRef.current + 1} 波擊破！${nextWavePreview.name.split(' · ')[0]}登場……`);
+      popText('擊破強敵 · HP +30', '#7ab587');
+      transitionTimerRef.current = window.setTimeout(() => {
         if (doneRef.current) return;
-        const nextWave = waves[1];
-        setWaveIdx(1);
-        waveIdxRef.current = 1;
+        const nextWave = getWaves(difficulty)[nextIdx];
+        setWaveIdx(nextIdx);
+        waveIdxRef.current = nextIdx;
+        waveAttackCountRef.current = 0;
         setBossHp(nextWave.maxHp);
         bossHpRef.current = nextWave.maxHp;
         setBossPosture(100);
         bossPostureRef.current = 100;
-        setPlayerHp((h) => Math.min(100, h + 28));
+        setBossEnraged(false);
+        bossEnragedRef.current = false;
+        setPlayerHp((h) => {
+          const v = Math.min(100, h + 30);
+          hpRef.current = v;
+          return v;
+        });
         setPlayerStamina(100);
+        bossStateRef.current = 'idle';
         setEnemyState('idle');
-        setEnemyMoveName('頭目登場 · 架勢對峙');
-        bossTimerRef.current = 1.25;
+        setVisualEnemyPose('idle');
+        setEnemyMoveName(`${nextWave.name.split(' · ')[0]}登場！`);
+        setCurrentWindupSec(getProgressiveWindupDuration(nextWave, 0, 1, difficulty, false));
+        bossTimerRef.current = 0.55;
         soundFX.doorSlam();
-        popText('第二波：頭目登場！', '#cc7a45');
-      }, 1150);
+        popText(`第 ${nextIdx + 1} 波：${nextWave.name.split(' · ')[0]}！`, '#cc7a45');
+      }, 760);
     } else {
       soundFX.systemDing();
-      window.setTimeout(() => finish(true), 450);
+      setEnemyMoveName('五波強敵全數擊破！');
+      popText('五波死鬥全破！', '#ffe69a');
+      transitionTimerRef.current = window.setTimeout(() => finish(true), 560);
     }
   };
 
   const dealBossDamage = (raw: number, postureDmg: number, label: string, color: string) => {
-    if (bossStateRef.current === 'transition') return;
+    if (bossStateRef.current === 'transition' || doneRef.current) return;
     if (oneHitWin) {
       soundFX.qteSuccess();
       setBossHp(0);
       bossHpRef.current = 0;
+      triggerVfx('finisher', true);
       popText('一擊必殺！', '#d98952');
-      window.setTimeout(() => advanceOrFinishWave(), 350);
+      advanceOrFinishWave();
       return;
     }
     const isStaggered = bossStateRef.current === 'stagger';
-    const dmg = Math.round(raw * (isStaggered ? 1.3 : 1));
+    const dmg = Math.round(raw * (isStaggered ? 1.35 : 1));
     const nextHp = Math.max(0, bossHpRef.current - dmg);
     const nextPosture = Math.max(0, bossPostureRef.current - postureDmg);
     setBossHp(nextHp);
     bossHpRef.current = nextHp;
     setBossPosture(nextPosture);
     bossPostureRef.current = nextPosture;
+    setComboCount((c) => c + 1);
     popText(`${label} -${dmg}`, color);
+
+    const currentWave = getWaves(difficulty)[waveIdxRef.current];
+    if (
+      waveIdxRef.current === totalWaves - 1 &&
+      !bossEnragedRef.current &&
+      nextHp > 0 &&
+      nextHp <= currentWave.maxHp * 0.5
+    ) {
+      bossEnragedRef.current = true;
+      setBossEnraged(true);
+      soundFX.doorSlam();
+      setShakeKey((k) => k + 1);
+      setEnemyMoveName('頭目狂暴！攻速再加速！');
+      popText('頭目進入狂暴二階段！', '#e06c65');
+    }
 
     if (nextHp <= 0) {
       advanceOrFinishWave();
       return;
     }
+
+    if (bossStateRef.current !== 'windup' && bossStateRef.current !== 'stagger') {
+      setVisualEnemyPose('hit');
+      if (enemyPoseTimerRef.current) window.clearTimeout(enemyPoseTimerRef.current);
+      enemyPoseTimerRef.current = window.setTimeout(() => {
+        if (!doneRef.current && (bossStateRef.current === 'idle' || bossStateRef.current === 'recover')) {
+          setVisualEnemyPose('idle');
+        }
+      }, 140);
+    }
+
     if (nextPosture <= 0 && bossStateRef.current !== 'stagger') {
       soundFX.doorSlam();
+      bossStateRef.current = 'stagger';
       setEnemyState('stagger');
-      setEnemyMoveName('失衡破防（增傷 +30%）');
-      bossTimerRef.current = 3.0;
+      setVisualEnemyPose('stagger');
+      setEnemyMoveName('失衡破防（增傷 +35%）');
+      bossTimerRef.current = 2.6;
       setWindupProgress(0);
+      windupProgressRef.current = 0;
     }
   };
 
   const handleLightCombo = () => {
     if (doneRef.current || bossStateRef.current === 'transition' || playerStamina < 12) return;
     soundFX.uiClick();
-    const mult = comboStep === 0 ? 1 : comboStep === 1 ? 1.15 : 1.45;
+    const mult = comboStep === 0 ? 1 : comboStep === 1 ? 1.15 : 1.48;
     const names = ['橫斬', '反手斜斬', '突刺重斬'];
+    const poses: PlayerPose[] = ['attack1', 'attack2', 'attack3'];
     setPlayerStamina((s) => Math.max(0, s - 12));
-    setBusy('attack');
-    window.setTimeout(() => setBusy('none'), 160);
+    addMomentum(bossStateRef.current === 'stagger' ? 12 : 8);
+    flashBusy('attack', 140);
+    flashPlayerPose(poses[comboStep], 190);
+    triggerVfx('slash', comboStep === 2);
     dealBossDamage(16 * mult, 12 * mult, names[comboStep], '#d98952');
     setComboStep((c) => (c + 1) % 3);
   };
@@ -188,34 +453,74 @@ export function Act4CombatDuelGame({
     if (doneRef.current || bossStateRef.current === 'transition' || playerStamina < 28) return;
     soundFX.heavyKick();
     setPlayerStamina((s) => Math.max(0, s - 28));
-    setBusy('attack');
-    window.setTimeout(() => setBusy('none'), 240);
+    addMomentum(bossStateRef.current === 'stagger' ? 22 : 16);
+    flashBusy('attack', 210);
+    flashPlayerPose('heavy', 260);
+    triggerVfx('heavy', true);
     dealBossDamage(38, 42, '蓄力破甲重擊', '#cc7a45');
     setComboStep(0);
   };
 
+  const handleFinisher = () => {
+    if (
+      doneRef.current ||
+      bossStateRef.current === 'transition' ||
+      momentumRef.current < 100
+    ) {
+      return;
+    }
+    soundFX.qteSuccess();
+    soundFX.heavyKick();
+    momentumRef.current = 0;
+    setMomentum(0);
+    flashBusy('finisher', 300);
+    setPlayerHp((h) => {
+      const v = Math.min(100, h + 16);
+      hpRef.current = v;
+      return v;
+    });
+    setPlayerStamina(100);
+    flashPlayerPose('heavy', 360);
+    triggerVfx('finisher', true);
+    dealBossDamage(95, 75, '終結處決', '#ffe69a');
+  };
+
   const handleParryBlock = () => {
     if (doneRef.current || bossStateRef.current === 'transition') return;
+    const wave = getWaves(difficulty)[waveIdxRef.current];
+    if (bossStateRef.current === 'windup' && windupProgressRef.current >= PARRY_SWEET_SPOT) {
+      resolvePerfectParry(wave);
+      flashBusy('block', 220);
+      return;
+    }
     soundFX.rotateItem();
-    parryWindowRef.current = 0.28;
-    setBusy('block');
-    window.setTimeout(() => setBusy('none'), 380);
+    const earlyBonus = waveIdxRef.current === 0 && waveAttackCountRef.current <= 1 ? 0.03 : 0;
+    parryWindowRef.current = 0.2 + earlyBonus;
+    flashPlayerPose('block', 210);
+    flashBusy('block', 210);
   };
 
   const handleDodge = () => {
     if (doneRef.current || bossStateRef.current === 'transition' || playerStamina < 18) return;
     soundFX.uiClick();
     setPlayerStamina((s) => Math.max(0, s - 18));
-    dodgeWindowRef.current = 0.45;
-    setBusy('dodge');
-    window.setTimeout(() => setBusy('none'), 320);
+    dodgeWindowRef.current = 0.26;
+    flashPlayerPose('dodge', 210);
+    triggerVfx('dodge', false);
+    flashBusy('dodge', 210);
   };
 
   const handleHeal = () => {
     if (doneRef.current || medkits <= 0 || playerHp >= 100) return;
     soundFX.lootSparkle();
     setMedkits((m) => m - 1);
-    setPlayerHp((h) => Math.min(100, h + 42));
+    setPlayerHp((h) => {
+      const v = Math.min(100, h + 42);
+      hpRef.current = v;
+      return v;
+    });
+    flashPlayerPose('heal', 260);
+    triggerVfx('heal', false);
     popText('急救 +42', '#7ab587');
   };
 
@@ -228,6 +533,9 @@ export function Act4CombatDuelGame({
       } else if (e.code === 'KeyK') {
         e.preventDefault();
         handleHeavyCharge();
+      } else if (e.code === 'KeyR') {
+        e.preventDefault();
+        handleFinisher();
       } else if (e.code === 'KeyQ') {
         e.preventDefault();
         handleParryBlock();
@@ -243,16 +551,22 @@ export function Act4CombatDuelGame({
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  // Enemy AI FSM Loop
+  // High-precision 25ms enemy AI loop
   useEffect(() => {
     const tick = window.setInterval(() => {
       if (doneRef.current) return;
-      const dt = 0.05;
+      const dt = 0.025;
+      elapsedRef.current += dt;
+      if (Math.floor(elapsedRef.current * 4) !== Math.floor((elapsedRef.current - dt) * 4)) {
+        setElapsedSec(elapsedRef.current);
+      }
+
       const wave = getWaves(difficulty)[waveIdxRef.current];
+      const enraged = bossEnragedRef.current;
 
       if (parryWindowRef.current > 0) parryWindowRef.current = Math.max(0, parryWindowRef.current - dt);
       if (dodgeWindowRef.current > 0) dodgeWindowRef.current = Math.max(0, dodgeWindowRef.current - dt);
-      setPlayerStamina((s) => Math.min(100, s + 18 * dt));
+      setPlayerStamina((s) => Math.min(100, s + 24 * dt));
 
       const st = bossStateRef.current;
       if (st === 'transition') return;
@@ -261,54 +575,71 @@ export function Act4CombatDuelGame({
         bossTimerRef.current -= dt;
         if (bossTimerRef.current <= 0) {
           const pick = wave.moves[Math.floor(Math.random() * wave.moves.length)];
-          windupDurationRef.current = pick.dur;
+          const dur = getProgressiveWindupDuration(
+            wave,
+            waveAttackCountRef.current,
+            pick.factor,
+            difficulty,
+            enraged,
+          );
+          waveAttackCountRef.current += 1;
+          windupDurationRef.current = dur;
+          setCurrentWindupSec(dur);
           windupElapsedRef.current = 0;
+          windupProgressRef.current = 0;
+          setWindupProgress(0);
           setEnemyMoveName(pick.name);
+          bossStateRef.current = 'windup';
           setEnemyState('windup');
+          setVisualEnemyPose('windup');
         }
       } else if (st === 'windup') {
         windupElapsedRef.current += dt;
-        const p = Math.min(1, windupElapsedRef.current / windupDurationRef.current);
+        const p = Math.min(1, windupElapsedRef.current / Math.max(0.08, windupDurationRef.current));
+        windupProgressRef.current = p;
         setWindupProgress(p);
         if (p >= 1) {
           if (parryWindowRef.current > 0) {
-            soundFX.qteSuccess();
-            parriesRef.current += 1;
-            setParryCount(parriesRef.current);
-            setPlayerStamina((s) => Math.min(100, s + 30));
-            const nextPosture = Math.max(0, bossPostureRef.current - wave.postureOnParry);
-            setBossPosture(nextPosture);
-            bossPostureRef.current = nextPosture;
-            popText('完美彈反！金色火花！', '#d9be75');
-            if (nextPosture <= 0) {
-              setEnemyState('stagger');
-              setEnemyMoveName('彈反崩架勢！');
-              bossTimerRef.current = 3.0;
-            } else {
-              setEnemyState('recover');
-              setEnemyMoveName('被彈開硬直');
-              bossTimerRef.current = 0.95;
-            }
+            resolvePerfectParry(wave);
           } else if (dodgeWindowRef.current > 0) {
             soundFX.uiClick();
-            popText('閃避無敵幀！', '#6c9eb0');
+            addMomentum(12);
+            triggerVfx('dodge', false);
+            popText('閃避無敵幀！', '#7fb4c7');
+            bossStateRef.current = 'recover';
             setEnemyState('recover');
+            setVisualEnemyPose('strike');
             setEnemyMoveName('揮空');
-            bossTimerRef.current = 0.8;
+            bossTimerRef.current = getProgressiveIdleDelay(waveAttackCountRef.current, difficulty, enraged);
+            if (enemyPoseTimerRef.current) window.clearTimeout(enemyPoseTimerRef.current);
+            enemyPoseTimerRef.current = window.setTimeout(() => {
+              if (!doneRef.current && bossStateRef.current === 'recover') setVisualEnemyPose('recover');
+            }, 180);
           } else {
             soundFX.qteMiss();
-            const dmg = wave.baseDmg;
+            setComboCount(0);
+            const dmg = Math.round(wave.baseDmg * (enraged ? 1.15 : 1));
             const nextHp = Math.max(0, hpRef.current - dmg);
+            hpRef.current = nextHp;
             setPlayerHp(nextHp);
-            popText(`被命中 -${dmg}`, '#c93c3c');
+            flashPlayerPose('hit', 240);
+            triggerVfx('hit', true);
+            setVisualEnemyPose('strike');
+            popText(`被命中 -${dmg}`, '#e06c65');
             if (nextHp <= 0) {
               finish(false);
               return;
             }
+            bossStateRef.current = 'recover';
             setEnemyState('recover');
             setEnemyMoveName('收招');
-            bossTimerRef.current = 0.85;
+            bossTimerRef.current = getProgressiveIdleDelay(waveAttackCountRef.current, difficulty, enraged);
+            if (enemyPoseTimerRef.current) window.clearTimeout(enemyPoseTimerRef.current);
+            enemyPoseTimerRef.current = window.setTimeout(() => {
+              if (!doneRef.current && bossStateRef.current === 'recover') setVisualEnemyPose('recover');
+            }, 200);
           }
+          windupProgressRef.current = 0;
           setWindupProgress(0);
         }
       } else if (st === 'stagger') {
@@ -316,102 +647,166 @@ export function Act4CombatDuelGame({
         if (bossTimerRef.current <= 0) {
           setBossPosture(100);
           bossPostureRef.current = 100;
+          bossStateRef.current = 'idle';
           setEnemyState('idle');
+          setVisualEnemyPose('idle');
           setEnemyMoveName('架勢恢復');
-          bossTimerRef.current = 0.95;
+          bossTimerRef.current = getProgressiveIdleDelay(waveAttackCountRef.current, difficulty, enraged);
         }
       }
-    }, 50);
+    }, 25);
 
     return () => window.clearInterval(tick);
   }, [difficulty]);
 
+  const inParrySweetSpot = enemyState === 'windup' && windupProgress >= PARRY_SWEET_SPOT;
+  const finisherReady = momentum >= 100;
+
   return (
-    <div className="fixed inset-0 z-30 flex justify-center overflow-y-auto overscroll-y-contain p-4 pt-24 pb-6 bg-black/50">
-      <div className="my-auto w-full max-w-[780px] bg-[#111514]/96 border border-orange-500/40 rounded-md p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+    <div className="fixed inset-0 z-30 flex justify-center overflow-y-auto overscroll-y-contain p-3 sm:p-4 pt-20 sm:pt-24 pb-6 bg-black/55">
+      <div className="my-auto w-full max-w-[840px] bg-[#111514]/96 border border-orange-500/40 rounded-md p-4 sm:p-5 shadow-[0_18px_48px_rgba(0,0,0,0.82)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <div className="text-xs text-orange-400 font-semibold font-mono-num">
-              小遊戲 · 廢土實戰 · {activeWave.label}
+              小遊戲 · 五波極速死鬥 · {activeWave.label}
+              {bossEnraged ? ' · 狂暴二階段' : ''}
             </div>
-            <h3 className="text-lg font-bold text-white">{activeWave.name}</h3>
+            <h3 className="text-lg font-bold text-white leading-tight">{activeWave.name}</h3>
           </div>
           <div className="flex items-center gap-4 text-xs font-mono-num">
+            <span className="text-slate-300">
+              戰鬥時間：<strong className="text-white">{formatClock(elapsedSec)}</strong>
+            </span>
             <span className="text-slate-400">
-              波次：<strong className="text-white">{waveIdx + 1}/2</strong>
+              波次：<strong className="text-white">{waveIdx + 1}/{totalWaves}</strong>
             </span>
             <span className="text-amber-300">完美彈反：{parryCount} 次</span>
           </div>
         </div>
 
         {/* Enemy Bars */}
-        <div className="p-4 rounded-xl bg-black/55 border border-[rgba(148,140,122,0.28)] mb-5">
-          <div className="flex justify-between text-xs mb-1">
-            <span className="font-bold text-red-400">{activeWave.hpLabel}</span>
-            <span className="font-mono-num text-white">
-              {Math.round(bossHp)} / {activeWave.maxHp}
-            </span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+          <div>
+            <div className="flex justify-between text-xs mb-1">
+              <span className="font-bold text-red-400">
+                {activeWave.hpLabel}
+                {waveIdx === totalWaves - 1 && !bossEnraged ? '（半血狂暴）' : ''}
+              </span>
+              <span className="font-mono-num text-white">
+                {Math.round(bossHp)} / {activeWave.maxHp}
+              </span>
+            </div>
+            <div className="h-2.5 bg-zinc-900 rounded-full overflow-hidden border border-[rgba(148,140,122,0.28)]">
+              <div
+                className={`h-full transition-[width] duration-150 ${
+                  bossEnraged
+                    ? 'bg-gradient-to-r from-red-800 via-red-500 to-orange-400'
+                    : waveIdx % 2 === 0
+                      ? 'bg-gradient-to-r from-amber-600 to-red-500'
+                      : 'bg-gradient-to-r from-orange-700 to-red-600'
+                }`}
+                style={{ width: `${(bossHp / activeWave.maxHp) * 100}%` }}
+              />
+            </div>
           </div>
-          <div className="h-3 bg-zinc-900 rounded-full overflow-hidden border border-[rgba(148,140,122,0.28)] mb-2.5">
-            <div
-              className={`h-full transition-[width] duration-150 ${
-                waveIdx === 0
-                  ? 'bg-gradient-to-r from-amber-600 to-red-500'
-                  : 'bg-gradient-to-r from-red-700 to-orange-500'
-              }`}
-              style={{ width: `${(bossHp / activeWave.maxHp) * 100}%` }}
-            />
+          <div>
+            <div className="flex justify-between text-xs mb-1">
+              <span className="text-amber-300 font-semibold">敵方架勢條（歸零失衡 2.6s）</span>
+              <span className="font-mono-num text-amber-200">{Math.round(bossPosture)}%</span>
+            </div>
+            <div className="h-2.5 bg-zinc-900 rounded-full overflow-hidden border border-[rgba(148,140,122,0.28)]">
+              <div
+                className="h-full bg-amber-400 transition-[width] duration-150"
+                style={{ width: `${bossPosture}%` }}
+              />
+            </div>
           </div>
+        </div>
 
-          <div className="flex justify-between text-[11px] mb-1">
-            <span className="text-amber-300">敵方架勢條（歸零失衡 3 秒）</span>
-            <span className="font-mono-num text-amber-200">{Math.round(bossPosture)}%</span>
-          </div>
-          <div className="h-2 bg-zinc-900 rounded-full overflow-hidden mb-3">
-            <div
-              className="h-full bg-amber-400 transition-[width] duration-150"
-              style={{ width: `${bossPosture}%` }}
-            />
-          </div>
+        {/* Live Animated Combat Arena */}
+        <CombatStage
+          backdropSrc={duelArenaArt}
+          shakeKey={shakeKey}
+          playerPose={playerPose}
+          enemyKind={activeWave.enemyKind}
+          enemyPose={visualEnemyPose}
+          enemyLabel={activeWave.name.split(' · ')[0]}
+          playerLabel={playerName.trim() || '林默'}
+          enemyEnraged={bossEnraged}
+          comboCount={comboCount}
+          windupProgress={windupProgress}
+          inParrySweetSpot={inParrySweetSpot}
+          vfx={vfx}
+          callout={callout}
+          speedBadge={`攻速反應 ${currentWindupSec.toFixed(2)}s（極速遞減）`}
+          className="h-[200px] sm:h-[240px] mb-3"
+          overlayPrompt={
+            enemyState === 'windup' ? (
+              <div
+                className={`pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded text-xs font-black tracking-wide whitespace-nowrap border ${
+                  inParrySweetSpot
+                    ? 'bg-amber-400/90 border-amber-100 text-black'
+                    : 'bg-black/75 border-red-400/60 text-red-200'
+                }`}
+              >
+                {inParrySweetSpot
+                  ? `▶ 現在按 Q 完美彈反！`
+                  : `${enemyMoveName} 蓄力中…（按 Q 彈反）`}
+              </div>
+            ) : enemyState === 'stagger' ? (
+              <div className="pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded bg-amber-950/90 border border-amber-400/70 text-amber-200 text-xs font-black whitespace-nowrap">
+                破防失衡中！快用 J / K / R 猛攻（增傷 +35%）
+              </div>
+            ) : null
+          }
+        />
 
-          {/* Telegraph Banner */}
-          <div className="flex items-center justify-between gap-3 h-12 px-3 rounded-lg bg-zinc-950/90 border border-[rgba(148,140,122,0.28)]">
+        {/* Windup Bar */}
+        <div className="mb-3">
+          <div className="flex items-center justify-between text-xs mb-1">
             <span
-              className={`text-sm font-bold ${
-                enemyState === 'windup'
-                  ? 'text-red-400'
-                  : enemyState === 'stagger'
-                    ? 'text-amber-300'
-                    : enemyState === 'transition'
-                      ? 'text-emerald-300'
-                      : 'text-slate-300'
+              className={`font-bold ${
+                inParrySweetSpot
+                  ? 'text-amber-300'
+                  : enemyState === 'windup'
+                    ? 'text-red-400'
+                    : enemyState === 'stagger'
+                      ? 'text-amber-300'
+                      : enemyState === 'transition'
+                        ? 'text-emerald-300'
+                        : 'text-slate-300'
               }`}
             >
-              {enemyState === 'windup' ? `即將攻擊：${enemyMoveName}（快按 Q 彈反！）` : enemyMoveName}
+              {enemyState === 'windup'
+                ? inParrySweetSpot
+                  ? `黃金彈反時機：${enemyMoveName}（按 Q！）`
+                  : `即將攻擊：${enemyMoveName}`
+                : enemyMoveName}
             </span>
-            {floatingText && (
-              <span
-                key={floatingText.id}
-                className="text-sm font-black whitespace-nowrap"
-                style={{ color: floatingText.color }}
-              >
-                {floatingText.text}
+            {enemyState === 'windup' && (
+              <span className="font-mono-num text-slate-300">
+                {Math.max(0, currentWindupSec * (1 - windupProgress)).toFixed(2)}s
               </span>
             )}
           </div>
-
-          {enemyState === 'windup' && (
-            <div className="mt-2 h-2 bg-zinc-900 rounded-full overflow-hidden">
+          <div className="relative h-2.5 bg-zinc-900 rounded-full overflow-hidden border border-[rgba(148,140,122,0.28)]">
+            <div
+              className="pointer-events-none absolute inset-y-0 right-0 bg-amber-400/25 border-l border-amber-300/70"
+              style={{ width: `${(1 - PARRY_SWEET_SPOT) * 100}%` }}
+            />
+            {enemyState === 'windup' && (
               <div
-                className="h-full bg-red-500"
+                className={`h-full transition-[width] duration-75 ${
+                  inParrySweetSpot ? 'bg-amber-300' : 'bg-red-500'
+                }`}
                 style={{ width: `${windupProgress * 100}%` }}
               />
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         {/* Player Bars */}
-        <div className="grid grid-cols-2 gap-4 mb-4">
+        <div className="grid grid-cols-3 gap-3 mb-3.5">
           <div>
             <div className="flex justify-between text-xs mb-1">
               <span className="text-emerald-400 font-semibold">{playerName.trim() || '林默'}生命</span>
@@ -436,56 +831,86 @@ export function Act4CombatDuelGame({
               />
             </div>
           </div>
+          <div>
+            <div className="flex justify-between text-xs mb-1">
+              <span className={finisherReady ? 'text-amber-300 font-black' : 'text-orange-300 font-semibold'}>
+                處決氣勢
+              </span>
+              <span className="font-mono-num text-amber-200">{Math.round(momentum)}%</span>
+            </div>
+            <div className="h-2.5 bg-zinc-900 rounded-full overflow-hidden">
+              <div
+                className={`h-full transition-[width] duration-150 ${
+                  finisherReady ? 'bg-gradient-to-r from-amber-300 to-red-400' : 'bg-orange-500'
+                }`}
+                style={{ width: `${momentum}%` }}
+              />
+            </div>
+          </div>
         </div>
 
         {/* Action Deck */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
           <button
             onClick={handleLightCombo}
             disabled={enemyState === 'transition'}
-            className={`flex flex-col items-center justify-center py-3 px-2 rounded-lg border text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 ${
+            className={`flex flex-col items-center justify-center py-2.5 px-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 ${
               busy === 'attack'
                 ? 'bg-amber-500/40 border-amber-300 text-white'
                 : 'bg-white/10 hover:bg-amber-500/25 border-[rgba(148,140,122,0.34)] text-white'
             }`}
           >
-            <Sword className="w-5 h-5 text-amber-400 mb-1" />
+            <Sword className="w-4 h-4 text-amber-400 mb-0.5" />
             <span>連擊 {comboStep + 1}/3 (J)</span>
           </button>
           <button
             onClick={handleHeavyCharge}
             disabled={enemyState === 'transition'}
-            className="flex flex-col items-center justify-center py-3 px-2 rounded-lg bg-orange-600/25 hover:bg-orange-600/40 border border-orange-400/50 text-xs font-bold text-orange-100 cursor-pointer disabled:opacity-50"
+            className="flex flex-col items-center justify-center py-2.5 px-1.5 rounded-lg bg-orange-600/25 hover:bg-orange-600/40 border border-orange-400/50 text-xs font-bold text-orange-100 cursor-pointer disabled:opacity-50"
           >
-            <Zap className="w-5 h-5 text-orange-400 mb-1" />
-            <span>破甲重擊 (K)</span>
+            <Zap className="w-4 h-4 text-orange-400 mb-0.5" />
+            <span>重擊 (K)</span>
           </button>
           <button
             onClick={handleParryBlock}
             disabled={enemyState === 'transition'}
-            className={`flex flex-col items-center justify-center py-3 px-2 rounded-lg border text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 ${
-              busy === 'block'
-                ? 'bg-yellow-400/35 border-yellow-300 text-yellow-100'
-                : 'bg-sky-600/25 hover:bg-sky-500/35 border-sky-400/50 text-sky-100'
+            className={`flex flex-col items-center justify-center py-2.5 px-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 ${
+              inParrySweetSpot
+                ? 'bg-amber-400/40 border-amber-200 text-amber-100 animate-ready-pulse'
+                : busy === 'block'
+                  ? 'bg-yellow-400/35 border-yellow-300 text-yellow-100'
+                  : 'bg-sky-600/25 hover:bg-sky-500/35 border-sky-400/50 text-sky-100'
             }`}
           >
-            <Shield className="w-5 h-5 text-sky-300 mb-1" />
-            <span>彈反格擋 (Q)</span>
+            <Shield className="w-4 h-4 text-sky-300 mb-0.5" />
+            <span>彈反 (Q)</span>
           </button>
           <button
             onClick={handleDodge}
             disabled={enemyState === 'transition'}
-            className="flex flex-col items-center justify-center py-3 px-2 rounded-lg bg-white/10 hover:bg-cyan-500/25 border border-[rgba(148,140,122,0.34)] text-xs font-bold text-white cursor-pointer disabled:opacity-50"
+            className="flex flex-col items-center justify-center py-2.5 px-1.5 rounded-lg bg-white/10 hover:bg-cyan-500/25 border border-[rgba(148,140,122,0.34)] text-xs font-bold text-white cursor-pointer disabled:opacity-50"
           >
-            <Wind className="w-5 h-5 text-cyan-300 mb-1" />
-            <span>翻滾閃避 (C)</span>
+            <Wind className="w-4 h-4 text-cyan-300 mb-0.5" />
+            <span>閃避 (C)</span>
+          </button>
+          <button
+            onClick={handleFinisher}
+            disabled={enemyState === 'transition' || !finisherReady}
+            className={`flex flex-col items-center justify-center py-2.5 px-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer disabled:opacity-40 ${
+              finisherReady
+                ? 'bg-gradient-to-b from-amber-500/50 to-red-600/50 border-amber-200 text-amber-100 animate-ready-pulse'
+                : 'bg-red-950/35 border-red-500/30 text-red-200'
+            }`}
+          >
+            <Flame className={`w-4 h-4 mb-0.5 ${finisherReady ? 'text-amber-200' : 'text-red-400'}`} />
+            <span>處決 (R)</span>
           </button>
           <button
             onClick={handleHeal}
             disabled={medkits <= 0}
-            className="col-span-2 sm:col-span-1 flex flex-col items-center justify-center py-3 px-2 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 disabled:opacity-40 border border-emerald-400/50 text-xs font-bold text-emerald-100 cursor-pointer"
+            className="flex flex-col items-center justify-center py-2.5 px-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 disabled:opacity-40 border border-emerald-400/50 text-xs font-bold text-emerald-100 cursor-pointer"
           >
-            <HeartPulse className="w-5 h-5 text-emerald-400 mb-1" />
+            <HeartPulse className="w-4 h-4 text-emerald-400 mb-0.5" />
             <span>急救×{medkits} (T)</span>
           </button>
         </div>

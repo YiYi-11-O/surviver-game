@@ -4,6 +4,7 @@ import {
   Droplets,
   Flame,
   Gamepad2,
+  Home,
   KeyRound,
   Package,
   Radiation,
@@ -213,6 +214,14 @@ export function SurvivalHUD({
 
         {/* Top-Right: Compact Controls */}
         <nav className="pointer-events-auto flex items-center gap-1 bg-[rgba(14,17,16,0.92)] border border-[rgba(148,140,122,0.34)] shadow-[0_8px_24px_rgba(0,0,0,0.48)] rounded-md p-1.5">
+          <button
+            onClick={onReturnTitle}
+            className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#e5e0d5] hover:text-[#dfb074] hover:bg-white/5 rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            title="返回標題畫面"
+          >
+            <Home className="w-3.5 h-3.5 text-[#d98952]" />
+            <span>回標題</span>
+          </button>
           <a
             href="./"
             className="flex items-center px-2.5 py-1.5 text-xs font-medium text-[#cfc9bc] hover:text-[#e5e0d5] hover:bg-white/5 rounded transition-colors whitespace-nowrap shrink-0"

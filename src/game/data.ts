@@ -806,63 +806,42 @@ export const RUIN_LOOT_POOL: RuinLootItem[] = [
 ];
 
 export const QTE_SEQUENCE_STANDARD: QteStep[] = [
-  {
-    id: 'q1',
-    key: 'ArrowLeft',
-    keyLabel: '←',
-    action: '閃避',
-    enemyName: '光頭頭目',
-    enemyAction: '揮舞鋼管砸向左肩',
-    icon: 'move-left',
-  },
-  {
-    id: 'q2',
-    key: 'Space',
-    keyLabel: 'Space',
-    action: '掃堂腿',
-    enemyName: '光頭頭目',
-    enemyAction: '重心前傾露下盤破綻',
-    icon: 'zap',
-  },
-  {
-    id: 'q3',
-    key: 'ArrowRight',
-    keyLabel: '→',
-    action: '格擋反擊',
-    enemyName: '瘦子小弟',
-    enemyAction: '從右側發動偷襲',
-    icon: 'shield',
-  },
-  {
-    id: 'q4',
-    key: 'ArrowUp',
-    keyLabel: '↑',
-    action: '轉身飛踢',
-    enemyName: '胖子小弟',
-    enemyAction: '剛回過神準備衝撞',
-    icon: 'arrow-up',
-  },
+  // Round 1 (4 moves) — 瘦子刀手試探
+  { id: 'q1', key: 'ArrowLeft', keyLabel: '←', action: '閃避', enemyName: '瘦子小弟', enemyAction: '突刺刀刃直逼左肩', icon: 'move-left' },
+  { id: 'q2', key: 'Space', keyLabel: 'Space', action: '掃堂腿', enemyName: '瘦子小弟', enemyAction: '重心前傾露下盤破綻', icon: 'zap' },
+  { id: 'q3', key: 'ArrowRight', keyLabel: '→', action: '格擋反擊', enemyName: '瘦子小弟', enemyAction: '右側反手快刀偷襲', icon: 'shield' },
+  { id: 'q4', key: 'ArrowUp', keyLabel: '↑', action: '跳躍避刺', enemyName: '瘦子小弟', enemyAction: '貼地低斬掃向腳踝', icon: 'arrow-up' },
+  // Round 2 (4 moves) — 胖子重錘突襲
+  { id: 'q5', key: 'ArrowDown', keyLabel: '↓', action: '低身卸力', enemyName: '胖子小弟', enemyAction: '鐵釘狼牙棒橫掃頭部', icon: 'arrow-down' },
+  { id: 'q6', key: 'ArrowRight', keyLabel: '→', action: '側盾架開', enemyName: '胖子小弟', enemyAction: '蓄力右鉤拳重擊', icon: 'shield' },
+  { id: 'q7', key: 'ArrowUp', keyLabel: '↑', action: '轉身飛踢', enemyName: '胖子小弟', enemyAction: '低頭準備鐵壁衝撞', icon: 'arrow-up' },
+  { id: 'q8', key: 'Space', keyLabel: 'Space', action: '補腳震退', enemyName: '胖子小弟', enemyAction: '踉蹌露出胸口破綻', icon: 'zap' },
+  // Round 3 (5 moves) — 雙人夾擊連打
+  { id: 'q9', key: 'ArrowLeft', keyLabel: '←', action: '閃避快刀', enemyName: '瘦子小弟', enemyAction: '從左翼高速直劈', icon: 'move-left' },
+  { id: 'q10', key: 'ArrowRight', keyLabel: '→', action: '彈開釘棒', enemyName: '胖子小弟', enemyAction: '同步從右側包夾重砸', icon: 'shield' },
+  { id: 'q11', key: 'ArrowDown', keyLabel: '↓', action: '滑步穿檔', enemyName: '瘦子小弟', enemyAction: '雙刃交叉剪擊頸部', icon: 'arrow-down' },
+  { id: 'q12', key: 'ArrowUp', keyLabel: '↑', action: '騰空踢膝', enemyName: '胖子小弟', enemyAction: '撲倒前衝封鎖退路', icon: 'arrow-up' },
+  { id: 'q13', key: 'Space', keyLabel: 'Space', action: '旋風掃腿', enemyName: '雙人掠奪者', enemyAction: '站位重疊暴露重心', icon: 'zap' },
+  // Round 4 (4 moves) — 光頭頭目壓境
+  { id: 'q14', key: 'ArrowDown', keyLabel: '↓', action: '俯身躲棍', enemyName: '光頭頭目', enemyAction: '鋼管橫掃直削太陽穴', icon: 'arrow-down' },
+  { id: 'q15', key: 'ArrowLeft', keyLabel: '←', action: '側身閃砸', enemyName: '光頭頭目', enemyAction: '怒吼後高舉縱劈重砸', icon: 'move-left' },
+  { id: 'q16', key: 'ArrowRight', keyLabel: '→', action: '格擋反震', enemyName: '光頭頭目', enemyAction: '反手突刺逼退防線', icon: 'shield' },
+  { id: 'q17', key: 'Space', keyLabel: 'Space', action: '重腳踹胸', enemyName: '光頭頭目', enemyAction: '喘息收棍露出空門', icon: 'zap' },
+  // Round 5 (5 moves) — 掠奪者合圍終戰
+  { id: 'q18', key: 'ArrowLeft', keyLabel: '←', action: '閃開偷襲', enemyName: '瘦子小弟', enemyAction: '死角竄出連續戳刺', icon: 'move-left' },
+  { id: 'q19', key: 'ArrowUp', keyLabel: '↑', action: '飛踢壓制', enemyName: '胖子小弟', enemyAction: '挺身衝撞掩護頭目', icon: 'arrow-up' },
+  { id: 'q20', key: 'ArrowDown', keyLabel: '↓', action: '低身卸棍', enemyName: '光頭頭目', enemyAction: '絕望狂暴鋼管橫掃', icon: 'arrow-down' },
+  { id: 'q21', key: 'ArrowRight', keyLabel: '→', action: '奪棍反擊', enemyName: '光頭頭目', enemyAction: '孤注一擲奮力突刺', icon: 'shield' },
+  { id: 'q22', key: 'Space', keyLabel: 'Space', action: '終結重擊', enemyName: '掠奪者小隊', enemyAction: '陣型瓦解全線崩潰', icon: 'sword' },
 ];
 
 export const QTE_SEQUENCE_HARDCORE_EXTRA: QteStep[] = [
-  {
-    id: 'q5',
-    key: 'ArrowDown',
-    keyLabel: '↓',
-    action: '低身卸力',
-    enemyName: '光頭頭目',
-    enemyAction: '起身發動絕望橫掃',
-    icon: 'arrow-down',
-  },
-  {
-    id: 'q6',
-    key: 'ArrowRight',
-    keyLabel: '→',
-    action: '奪棍終結',
-    enemyName: '掠奪者小隊',
-    enemyAction: '試圖合圍逃跑路線',
-    icon: 'sword',
-  },
+  // Round 6 (5 moves) — 絕境狂暴反撲
+  { id: 'q23', key: 'ArrowRight', keyLabel: '→', action: '彈開刀鋒', enemyName: '瘦子小弟', enemyAction: '背後暴起快刀補刀', icon: 'shield' },
+  { id: 'q24', key: 'ArrowDown', keyLabel: '↓', action: '貼地滑閃', enemyName: '胖子小弟', enemyAction: '雙臂合抱鐵壁撲擊', icon: 'arrow-down' },
+  { id: 'q25', key: 'ArrowLeft', keyLabel: '←', action: '側閃連擊', enemyName: '光頭頭目', enemyAction: '瘋狂二連縱劈', icon: 'move-left' },
+  { id: 'q26', key: 'ArrowUp', keyLabel: '↑', action: '凌空反踢', enemyName: '光頭頭目', enemyAction: '貼地橫掃絆倒攻擊', icon: 'arrow-up' },
+  { id: 'q27', key: 'Space', keyLabel: 'Space', action: '奪棍終結', enemyName: '掠奪者小隊', enemyAction: '三人合圍絕地反撲', icon: 'sword' },
 ];
 
 export const ENDINGS: Record<EndingId, EndingDefinition> = {
@@ -1064,14 +1043,14 @@ export const MINIGAME_BRIEFINGS: Record<
     title: '未來視 QTE 連擊',
     genre: '記憶反應',
     duration: '約 1.5 分',
-    objective: '先在黑白濾鏡下觀看敵人攻擊與正確反擊順序，畫面恢復彩色後憑記憶精準按出。',
+    objective: '高速多回合伏擊（標準 5 回合共 22 招／硬核 6 回合共 27 招）！極速黑白預演後立刻迎擊。',
     controls: [
       { key: '← / → / ↑ / ↓', desc: '對應閃避、格擋、飛踢與卸力' },
-      { key: 'Space', desc: '掃堂腿反擊' },
+      { key: 'Space', desc: '掃堂腿 / 終結重擊' },
       { key: '螢幕按鈕', desc: '支援滑鼠與觸控點擊' },
     ],
-    tips: '第三幕若選擇無視倖存者（選項 B），本關反應時間會縮短！',
-    risk: '按錯或超時累計達 2 次（或生命歸零），將直接失敗！',
+    tips: '反應時間大幅壓縮（1.5s → 0.52s），每回合分開預演方便高速記憶連擊！',
+    risk: '按錯或超時累計達 4 次（或生命歸零），將直接失敗！',
   },
   minigame4b_duel: {
     id: 'minigame4b_duel',
@@ -1079,16 +1058,17 @@ export const MINIGAME_BRIEFINGS: Record<
     order: '10',
     title: '架勢彈反生死對決',
     genre: '動作格鬥',
-    duration: '約 3.5 分',
-    objective: '迎戰兩波掠奪者（第一波：瘦子刀手 → 第二波：光頭頭目），打破敵方架勢條並完成擊破！',
+    duration: '約 3 分',
+    objective: '迎戰五波高強度掠奪者連戰（刀手 → 重錘手 → 雙刀刺客 → 裝甲暴徒 → 光頭頭目二階段狂暴）！',
     controls: [
-      { key: 'J / 連擊', desc: '三段輕連擊（傷害遞增）' },
+      { key: 'J / 連擊', desc: '三段輕連擊（傷害遞增、累積氣勢）' },
       { key: 'K / 重擊', desc: '蓄力破甲重擊（高架勢傷害）' },
-      { key: 'Q / 彈反', desc: '攻擊落下瞬間彈反免傷＋大幅削架勢' },
+      { key: 'Q / 彈反', desc: '紅圈縮至金環時極速彈反免傷＋削架勢' },
       { key: 'C / 閃避', desc: '無敵幀翻滾閃開攻擊' },
-      { key: 'T / 急救', desc: '使用急救包恢復 42 HP' },
+      { key: 'R / 處決', desc: '氣勢滿 100% 施放必殺處決＋回血' },
+      { key: 'T / 急救', desc: '使用急救包恢復 42 HP（共 5 個）' },
     ],
-    tips: '敵人紅條蓄力快滿時按 Q 觸發「完美彈反」，敵方失衡 3 秒且受傷害 +30%。',
+    tips: '五波極速死鬥反應時間 0.95s → 0.32s（頭目狂暴更快），每波擊破回復 30 HP！',
     risk: '生命歸零會觸發荒野陣亡壞結局。',
   },
   minigame5a_power: {
@@ -1232,7 +1212,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     title: '未來視 QTE 連擊',
     genre: '記憶反應',
     duration: '約 1.5 分',
-    description: '黑白預演記住攻擊方向，恢復彩色後完成連擊（錯過 2 次即失敗）。',
+    description: '高速 5 回合共 22 招伏擊（失誤 4 次失敗），反應時間 1.5s → 0.52s。',
   },
   {
     id: 'minigame4b_duel',
@@ -1240,8 +1220,8 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     order: '10',
     title: '架勢彈反生死對決',
     genre: '動作格鬥',
-    duration: '約 3.5 分',
-    description: '兩波連戰（瘦子刀手＋光頭頭目），完美彈反打破敵方架勢！',
+    duration: '約 3 分',
+    description: '五波極速連戰（約 3 分鐘），彈反積氣處決並擊敗狂暴頭目！',
   },
   {
     id: 'minigame5a_power',

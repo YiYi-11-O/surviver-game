@@ -519,6 +519,58 @@ export default function App() {
     else if (dialogueBlock === 'act5_after') enterAct(6);
   }, [currentLine, dialogueIdx, currentLines.length, dialogueBlock, enterAct]);
 
+  // Origin snapshot when launching a mini-game from Arcade Hub
+  const arcadeOriginRef = useRef<{
+    phase: GamePhase;
+    act: ActId;
+    dialogueBlock: string;
+    dialogueIdx: number;
+  }>({
+    phase: 'title',
+    act: 1,
+    dialogueBlock: 'act1_intro',
+    dialogueIdx: 0,
+  });
+
+  const resetTransientEffects = useCallback(() => {
+    setSystemSleeping(false);
+    setBlackout(false);
+    setMonochrome(false);
+    setForesightRed(false);
+    setQuakeIntensity(0);
+    setWaterLevelRatio(0);
+    setValveProgress(0);
+    setValveJammed(false);
+    setHitFlash(false);
+    setEndingId(null);
+    setDeathOverride(null);
+  }, []);
+
+  const returnToTitle = useCallback(() => {
+    setArcadeReturn(false);
+    setBriefingClearedFor(null);
+    setOpenModal('none');
+    resetTransientEffects();
+    setPhase('title');
+  }, [resetTransientEffects]);
+
+  const returnToArcadeHub = useCallback(() => {
+    setArcadeReturn(false);
+    setBriefingClearedFor(null);
+    resetTransientEffects();
+    const origin = arcadeOriginRef.current;
+    // Always restore to a non-minigame page so closing ArcadeHub never traps the player
+    if (origin.phase === 'dialogue' || origin.phase === 'choice_survivor' || origin.phase === 'title') {
+      setAct(origin.act);
+      setDialogueBlock(origin.dialogueBlock);
+      setDialogueIdx(origin.dialogueIdx);
+      setPhase(origin.phase);
+    } else {
+      setPhase('title');
+    }
+    setOpenModal('arcade');
+  }, [resetTransientEffects]);
+
   // Mini-game 1 Complete
   const handleShopComplete = useCallback(
     (cart: ShopItem[]) => {
@@ -546,8 +598,7 @@ export default function App() {
 
       recordMiniGameScore('minigame1_shop', Math.max(100, essentials * 200 - useless * 150));
       if (arcadeReturn) {
-        setArcadeReturn(false);
-        setOpenModal('arcade');
+        returnToArcadeHub();
         return;
       }
 
@@ -560,7 +611,7 @@ export default function App() {
       setSuppliesDelivered(true);
       enterAct(2);
     },
-    [arcadeReturn, enterAct, recordMiniGameScore, save.authorParams.godMode, triggerEnding],
+    [arcadeReturn, enterAct, recordMiniGameScore, returnToArcadeHub, save.authorParams.godMode, triggerEnding],
   );
 
   // Mini-game 2 Complete
@@ -581,15 +632,14 @@ export default function App() {
       }));
       recordMiniGameScore('minigame2_backpack', Math.max(200, packed.length * 160));
       if (arcadeReturn) {
-        setArcadeReturn(false);
-        setOpenModal('arcade');
+        returnToArcadeHub();
         return;
       }
       setDialogueBlock('act2_climb_intro');
       setDialogueIdx(0);
       setPhase('dialogue');
     },
-    [arcadeReturn, recordMiniGameScore, save.authorParams.godMode, shopCart.length, triggerEnding],
+    [arcadeReturn, recordMiniGameScore, returnToArcadeHub, save.authorParams.godMode, shopCart.length, triggerEnding],
   );
 
   // Mini-game 2B: Flood Stairwell Climb Complete
@@ -605,8 +655,7 @@ export default function App() {
         recordMiniGameScore('minigame2b_climb', result.score);
       }
       if (arcadeReturn) {
-        setArcadeReturn(false);
-        setOpenModal('arcade');
+        returnToArcadeHub();
         return;
       }
       if (result.failed && !save.authorParams.godMode) {
@@ -642,7 +691,7 @@ export default function App() {
       setDialogueIdx(0);
       setPhase('dialogue');
     },
-    [arcadeReturn, recordMiniGameScore, save.authorParams.godMode, triggerEnding],
+    [arcadeReturn, recordMiniGameScore, returnToArcadeHub, save.authorParams.godMode, triggerEnding],
   );
 
   // Mini-game 3 Complete
@@ -672,15 +721,14 @@ export default function App() {
 
       recordMiniGameScore('minigame3_ruin', Math.max(200, kept.length * 180));
       if (arcadeReturn) {
-        setArcadeReturn(false);
-        setOpenModal('arcade');
+        returnToArcadeHub();
         return;
       }
       setDialogueBlock('act3_lockpick_intro');
       setDialogueIdx(0);
       setPhase('dialogue');
     },
-    [arcadeReturn, recordMiniGameScore],
+    [arcadeReturn, recordMiniGameScore, returnToArcadeHub],
   );
 
   // Mini-game 3B: Pharmacy Safe Lockpick Complete
@@ -697,15 +745,14 @@ export default function App() {
         }));
       }
       if (arcadeReturn) {
-        setArcadeReturn(false);
-        setOpenModal('arcade');
+        returnToArcadeHub();
         return;
       }
       setDialogueBlock('act3_campfire_intro');
       setDialogueIdx(0);
       setPhase('dialogue');
     },
-    [arcadeReturn, recordMiniGameScore],
+    [arcadeReturn, recordMiniGameScore, returnToArcadeHub],
   );
 
   // Mini-game 3C: Campfire Cooking & Boiling Complete
@@ -719,15 +766,14 @@ export default function App() {
         thirst: Math.min(100, prev.thirst + result.cooked * 15),
       }));
       if (arcadeReturn) {
-        setArcadeReturn(false);
-        setOpenModal('arcade');
+        returnToArcadeHub();
         return;
       }
       setDialogueBlock('act3_quake');
       setDialogueIdx(0);
       setPhase('dialogue');
     },
-    [arcadeReturn, recordMiniGameScore],
+    [arcadeReturn, recordMiniGameScore, returnToArcadeHub],
   );
 
   // Act 3 Survivor Choice
@@ -802,21 +848,21 @@ export default function App() {
   const handleQteComplete = useCallback(
     (mistakes: number) => {
       setMonochrome(false);
-      const failed = mistakes >= 2 || stats.hp <= 0;
+      const hpNow = statsRef.current.hp;
+      const failed = mistakes >= 4 || hpNow <= 0;
       if (!failed) {
-        recordMiniGameScore('minigame4_qte', Math.max(200, 1000 - mistakes * 220));
+        recordMiniGameScore('minigame4_qte', Math.max(200, 1000 - mistakes * 160));
       }
       if (arcadeReturn) {
-        setArcadeReturn(false);
-        setOpenModal('arcade');
+        returnToArcadeHub();
         return;
       }
       if (failed && !save.authorParams.godMode) {
-        if (mistakes >= 2) {
+        if (mistakes >= 4) {
           triggerEnding('raider_defeat', {
-            epitaph: '【死因：在未來視實戰 QTE 連擊中錯過 2 次，遭掠奪者鋼棍重擊倒地。享年26歲。】',
+            epitaph: '【死因：在未來視實戰 QTE 連擊中錯過 4 次，遭掠奪者鋼棍重擊倒地。享年26歲。】',
             title: '未來視失誤',
-            subtitle: 'QTE 連擊錯過達 2 次上限',
+            subtitle: 'QTE 連擊錯過達 4 次上限',
           });
         } else {
           triggerEnding('raider_defeat');
@@ -827,7 +873,7 @@ export default function App() {
       setDialogueIdx(0);
       setPhase('dialogue');
     },
-    [arcadeReturn, recordMiniGameScore, save.authorParams.godMode, stats.hp, triggerEnding],
+    [arcadeReturn, recordMiniGameScore, returnToArcadeHub, save.authorParams.godMode, triggerEnding],
   );
 
   // Mini-game 4B: Real-time Posture & Parry Duel Complete
@@ -835,8 +881,7 @@ export default function App() {
     (result: { won: boolean; score: number; parries: number }) => {
       recordMiniGameScore('minigame4b_duel', result.score);
       if (arcadeReturn) {
-        setArcadeReturn(false);
-        setOpenModal('arcade');
+        returnToArcadeHub();
         return;
       }
       if (!result.won && !save.authorParams.godMode) {
@@ -847,7 +892,7 @@ export default function App() {
       setDialogueIdx(0);
       setPhase('dialogue');
     },
-    [arcadeReturn, recordMiniGameScore, save.authorParams.godMode, triggerEnding],
+    [arcadeReturn, recordMiniGameScore, returnToArcadeHub, save.authorParams.godMode, triggerEnding],
   );
 
   // Mini-game 5A: Power Grid Circuit Complete
@@ -855,15 +900,14 @@ export default function App() {
     (score: number) => {
       recordMiniGameScore('minigame5a_power', score);
       if (arcadeReturn) {
-        setArcadeReturn(false);
-        setOpenModal('arcade');
+        returnToArcadeHub();
         return;
       }
       setDialogueBlock('act5_filter_intro');
       setDialogueIdx(0);
       setPhase('dialogue');
     },
-    [arcadeReturn, recordMiniGameScore],
+    [arcadeReturn, recordMiniGameScore, returnToArcadeHub],
   );
 
   // Mini-game 5B: Radiation Air Filter Complete
@@ -887,8 +931,7 @@ export default function App() {
         }));
       }
       if (arcadeReturn) {
-        setArcadeReturn(false);
-        setOpenModal('arcade');
+        returnToArcadeHub();
         return;
       }
       if (result.failed && !save.authorParams.godMode) {
@@ -910,7 +953,7 @@ export default function App() {
       setDialogueIdx(0);
       setPhase('dialogue');
     },
-    [arcadeReturn, recordMiniGameScore, save.authorParams.godMode, triggerEnding],
+    [arcadeReturn, recordMiniGameScore, returnToArcadeHub, save.authorParams.godMode, triggerEnding],
   );
 
   // Mini-game 5 Complete
@@ -918,8 +961,7 @@ export default function App() {
     (success: boolean) => {
       if (success) recordMiniGameScore('minigame5_valve', 1000);
       if (arcadeReturn) {
-        setArcadeReturn(false);
-        setOpenModal('arcade');
+        returnToArcadeHub();
         return;
       }
       if (!success && !save.authorParams.godMode) {
@@ -935,7 +977,7 @@ export default function App() {
       setDialogueIdx(0);
       setPhase('dialogue');
     },
-    [arcadeReturn, recordMiniGameScore, save.authorParams.godMode, triggerEnding],
+    [arcadeReturn, recordMiniGameScore, returnToArcadeHub, save.authorParams.godMode, triggerEnding],
   );
 
   // Mini-game 1A: Signal Tune Complete
@@ -943,8 +985,7 @@ export default function App() {
     (result: SignalTuneResult) => {
       recordMiniGameScore('minigame1a_signal', result.score);
       if (arcadeReturn) {
-        setArcadeReturn(false);
-        setOpenModal('arcade');
+        returnToArcadeHub();
         return;
       }
       setAct1Ledger((prev) => ({ ...prev, signalCash: result.earnedCash }));
@@ -952,7 +993,7 @@ export default function App() {
       setDialogueIdx(0);
       setPhase('dialogue');
     },
-    [arcadeReturn, recordMiniGameScore],
+    [arcadeReturn, recordMiniGameScore, returnToArcadeHub],
   );
 
   // Mini-game 1B: News Fact-Check Complete
@@ -960,8 +1001,7 @@ export default function App() {
     (result: NewsFactCheckResult) => {
       recordMiniGameScore('minigame1b_news', result.score);
       if (arcadeReturn) {
-        setArcadeReturn(false);
-        setOpenModal('arcade');
+        returnToArcadeHub();
         return;
       }
       setAct1Ledger((prev) => ({ ...prev, newsCash: result.earnedCash }));
@@ -969,7 +1009,7 @@ export default function App() {
       setDialogueIdx(0);
       setPhase('dialogue');
     },
-    [arcadeReturn, recordMiniGameScore],
+    [arcadeReturn, recordMiniGameScore, returnToArcadeHub],
   );
 
   // Mini-game 6A: Bunker Chill Check Complete
@@ -979,8 +1019,7 @@ export default function App() {
         recordMiniGameScore('minigame6a_chill', result.score);
       }
       if (arcadeReturn) {
-        setArcadeReturn(false);
-        setOpenModal('arcade');
+        returnToArcadeHub();
         return;
       }
       if (result.failed && !save.authorParams.godMode) {
@@ -1003,20 +1042,34 @@ export default function App() {
       setDialogueIdx(0);
       setPhase('dialogue');
     },
-    [arcadeReturn, recordMiniGameScore, save.authorParams.godMode, triggerEnding],
+    [arcadeReturn, recordMiniGameScore, returnToArcadeHub, save.authorParams.godMode, triggerEnding],
   );
 
-  const handleLaunchArcadeGame = useCallback((game: ArcadeGameMeta) => {
-    soundFX.systemDing();
-    setAct(game.act);
-    setSystemSleeping(false);
-    setBlackout(false);
-    setEndingId(null);
-    setMonochrome(false);
-    setArcadeReturn(true);
-    setBriefingClearedFor(null);
-    setPhase(game.id);
-  }, []);
+  const handleLaunchArcadeGame = useCallback(
+    (game: ArcadeGameMeta) => {
+      soundFX.systemDing();
+      if (!arcadeReturn) {
+        // Save non-minigame origin so closing ArcadeHub afterwards always returns cleanly
+        if (phase === 'dialogue' || phase === 'choice_survivor' || phase === 'title') {
+          arcadeOriginRef.current = { phase, act, dialogueBlock, dialogueIdx };
+        } else {
+          arcadeOriginRef.current = {
+            phase: 'title',
+            act: 1,
+            dialogueBlock: 'act1_intro',
+            dialogueIdx: 0,
+          };
+        }
+      }
+      resetTransientEffects();
+      setOpenModal('none');
+      setAct(game.act);
+      setArcadeReturn(true);
+      setBriefingClearedFor(null);
+      setPhase(game.id);
+    },
+    [act, arcadeReturn, dialogueBlock, dialogueIdx, phase, resetTransientEffects],
+  );
 
   // Act 6 Absurd Walk Trap (3 steps -> Pebble Slip -> Generator Corner -> Blood-red Ending!)
   const handleAct6Step = useCallback(() => {
@@ -1119,12 +1172,7 @@ export default function App() {
           onOpenGallery={() => setOpenModal('gallery')}
           onOpenSettings={() => setOpenModal('settings')}
           onOpenAuthor={() => setOpenModal('author')}
-          onReturnTitle={() => {
-            setArcadeReturn(false);
-            setSystemSleeping(false);
-            setBlackout(false);
-            setPhase('title');
-          }}
+          onReturnTitle={returnToTitle}
         />
       )}
 
@@ -1248,15 +1296,7 @@ export default function App() {
             soundFX.systemDing();
             setBriefingClearedFor(phase);
           }}
-          onBack={
-            arcadeReturn
-              ? () => {
-                  setArcadeReturn(false);
-                  setBriefingClearedFor(null);
-                  setOpenModal('arcade');
-                }
-              : undefined
-          }
+          onBack={arcadeReturn ? returnToArcadeHub : undefined}
         />
       )}
 
@@ -1534,12 +1574,7 @@ export default function App() {
                 <span>生存試煉場</span>
               </button>
               <button
-                onClick={() => {
-                  setArcadeReturn(false);
-                  setSystemSleeping(false);
-                  setBlackout(false);
-                  setPhase('title');
-                }}
+                onClick={returnToTitle}
                 className="px-5 py-3 rounded-md border border-[rgba(148,140,122,0.4)] text-[#cfc9bc] hover:text-[#e5e0d5] hover:bg-white/5 font-semibold text-sm transition-colors cursor-pointer"
               >
                 返回標題畫面

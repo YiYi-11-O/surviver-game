@@ -12,7 +12,12 @@ export function ArcadeHubModal({ miniGameScores, onPlay, onClose }: ArcadeHubMod
   const clearedCount = ARCADE_GAMES.filter((g) => (miniGameScores[g.id] ?? 0) > 0).length;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-center overflow-y-auto overscroll-y-contain bg-black/82 p-4 py-6">
+    <div
+      className="fixed inset-0 z-50 flex justify-center overflow-y-auto overscroll-y-contain bg-black/82 p-4 py-6"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="my-auto w-full max-w-4xl bg-[#111514] border border-[rgba(148,140,122,0.38)] shadow-[0_24px_70px_rgba(0,0,0,0.72)] rounded-md p-6">
         <div className="flex items-center justify-between gap-4 pb-4 mb-5 border-b border-[rgba(148,140,122,0.24)]">
           <div className="flex items-center gap-3">
@@ -64,10 +69,7 @@ export function ArcadeHubModal({ miniGameScores, onPlay, onClose }: ArcadeHubMod
                     {best > 0 ? `最高 ${best}` : '尚未挑戰'}
                   </span>
                   <button
-                    onClick={() => {
-                      onPlay(game);
-                      onClose();
-                    }}
+                    onClick={() => onPlay(game)}
                     className="flex items-center gap-1 px-3 py-1.5 rounded bg-[#c46838] hover:bg-[#d98952] text-[#191007] text-xs font-bold cursor-pointer transition-colors"
                   >
                     <Play className="w-3 h-3 fill-current" />

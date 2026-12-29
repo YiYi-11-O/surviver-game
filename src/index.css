@@ -312,11 +312,97 @@
   animation: waterRise 2.2s ease-in-out infinite;
 }
 
+@keyframes combatShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-6px, 2px, 0); }
+  45% { transform: translate3d(7px, -3px, 0); }
+  70% { transform: translate3d(-4px, 1px, 0); }
+  88% { transform: translate3d(3px, -1px, 0); }
+}
+
+.animate-combat-shake {
+  animation: combatShake 0.28s ease-out;
+}
+
+@keyframes sparkBurst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.45) rotate(0deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.22) rotate(12deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.55) rotate(20deg);
+  }
+}
+
+.animate-spark-burst {
+  animation: sparkBurst 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slashSweep {
+  0% {
+    opacity: 0;
+    transform: scale(0.75) rotate(-14deg);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.18) rotate(8deg);
+  }
+}
+
+.animate-slash-sweep {
+  animation: slashSweep 0.32s ease-out forwards;
+}
+
+@keyframes floatCallout {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.88);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1.06);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -18px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -28px) scale(0.95);
+  }
+}
+
+.animate-float-callout {
+  animation: floatCallout 0.85s ease-out forwards;
+}
+
+@keyframes readyPulse {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+.animate-ready-pulse {
+  animation: readyPulse 0.7s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-shop-scroll,
   .animate-quake,
   .animate-foresight-flash,
-  .animate-water-bob {
+  .animate-water-bob,
+  .animate-combat-shake,
+  .animate-spark-burst,
+  .animate-slash-sweep,
+  .animate-float-callout,
+  .animate-ready-pulse {
     animation: none !important;
   }
 }
