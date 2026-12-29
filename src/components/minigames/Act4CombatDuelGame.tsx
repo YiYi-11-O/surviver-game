@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Flame, HeartPulse, Shield, Sword, Wind, Zap } from 'lucide-react';
 import duelArenaArt from '../../assets/images/act4_duel_arena_1798473220527.jpg';
 import { soundFX } from '../../game/audio';
@@ -34,23 +34,101 @@ interface Act4CombatDuelGameProps {
   onComplete: (result: { won: boolean; score: number; parries: number }) => void;
 }
 
-function getWaves(difficulty: DifficultyMode): WaveConfig[] {
+interface EnemyArchetype {
+  name: string;
+  hpLabel: string;
+  enemyKind: 'knife' | 'bruiser' | 'boss';
+  movePool: Array<{ name: string; factor: number }>;
+}
+
+const VANGUARD_ARCHETYPES: EnemyArchetype[] = [
+  {
+    name: '瘦子刀手 · 疾風先鋒',
+    hpLabel: '刀手生命值',
+    enemyKind: 'knife',
+    movePool: [
+      { name: '疾步割喉', factor: 0.96 },
+      { name: '側翼反手刺', factor: 1.0 },
+      { name: '二連快刀', factor: 1.03 },
+      { name: '飛撲刺擊', factor: 0.93 },
+      { name: '折返低斬', factor: 0.98 },
+      { name: '暗影挑刀', factor: 0.94 },
+    ],
+  },
+  {
+    name: '胖子重錘手 · 鐵壁衝鋒',
+    hpLabel: '重錘手生命值',
+    enemyKind: 'bruiser',
+    movePool: [
+      { name: '鐵釘狼牙棒', factor: 1.04 },
+      { name: '猛虎衝撞', factor: 0.93 },
+      { name: '震地重砸', factor: 1.07 },
+      { name: '迴旋掃擊', factor: 1.0 },
+      { name: '崩山肘擊', factor: 0.95 },
+      { name: '雙手扣砸', factor: 1.05 },
+    ],
+  },
+  {
+    name: '雙刀刺客 · 影襲連斬',
+    hpLabel: '刺客生命值',
+    enemyKind: 'knife',
+    movePool: [
+      { name: '殘影交叉斬', factor: 0.92 },
+      { name: '鬼步背刺', factor: 0.96 },
+      { name: '暴雨連刺', factor: 1.0 },
+      { name: '迴身反斬', factor: 0.94 },
+      { name: '十字封喉', factor: 0.97 },
+      { name: '疾風旋刃', factor: 0.91 },
+    ],
+  },
+  {
+    name: '裝甲暴徒 · 碎骨重擊',
+    hpLabel: '暴徒生命值',
+    enemyKind: 'bruiser',
+    movePool: [
+      { name: '碎骨連鎚', factor: 1.02 },
+      { name: '蠻牛突襲', factor: 0.92 },
+      { name: '裂地重壓', factor: 1.06 },
+      { name: '鐵甲衝撞', factor: 0.96 },
+      { name: '狂暴橫鎚', factor: 1.04 },
+      { name: '破甲直墜', factor: 0.98 },
+    ],
+  },
+];
+
+const BOSS_ARCHETYPE: EnemyArchetype = {
+  name: '掠奪者頭目 · 鋼棍終戰',
+  hpLabel: '頭目生命值',
+  enemyKind: 'boss',
+  movePool: [
+    { name: '鋼棍重砸', factor: 1.02 },
+    { name: '掠奪衝鋒', factor: 0.92 },
+    { name: '橫掃連擊', factor: 1.04 },
+    { name: '跳躍劈砸', factor: 0.98 },
+    { name: '怒吼狂襲', factor: 0.88 },
+    { name: '絕地旋風棍', factor: 0.94 },
+    { name: '碎顱直擊', factor: 1.0 },
+    { name: '突刺連壓', factor: 0.9 },
+  ],
+};
+
+function shuffleArray<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function buildRandomWaves(difficulty: DifficultyMode): WaveConfig[] {
   const hard = difficulty === 'hardcore';
-  return [
+  const tiers = [
     {
       label: '第 1 / 5 波',
-      name: '瘦子刀手 · 疾風先鋒',
-      hpLabel: '刀手生命值',
       maxHp: hard ? 360 : 280,
       baseDmg: hard ? 14 : 10,
-      moves: [
-        { name: '疾步割喉', factor: 0.96 },
-        { name: '側翼反手刺', factor: 1.0 },
-        { name: '二連快刀', factor: 1.03 },
-        { name: '飛撲刺擊', factor: 0.93 },
-      ],
       postureOnParry: 46,
-      enemyKind: 'knife',
       startWindupStd: 0.95,
       startWindupHard: 0.8,
       floorWindupStd: 0.42,
@@ -58,18 +136,9 @@ function getWaves(difficulty: DifficultyMode): WaveConfig[] {
     },
     {
       label: '第 2 / 5 波',
-      name: '胖子重錘手 · 鐵壁衝鋒',
-      hpLabel: '重錘手生命值',
       maxHp: hard ? 460 : 360,
       baseDmg: hard ? 16 : 12,
-      moves: [
-        { name: '鐵釘狼牙棒', factor: 1.04 },
-        { name: '猛虎衝撞', factor: 0.93 },
-        { name: '震地重砸', factor: 1.07 },
-        { name: '迴旋掃擊', factor: 1.0 },
-      ],
       postureOnParry: 38,
-      enemyKind: 'bruiser',
       startWindupStd: 0.9,
       startWindupHard: 0.76,
       floorWindupStd: 0.39,
@@ -77,18 +146,9 @@ function getWaves(difficulty: DifficultyMode): WaveConfig[] {
     },
     {
       label: '第 3 / 5 波',
-      name: '雙刀刺客 · 影襲連斬',
-      hpLabel: '刺客生命值',
       maxHp: hard ? 540 : 420,
       baseDmg: hard ? 18 : 13,
-      moves: [
-        { name: '殘影交叉斬', factor: 0.92 },
-        { name: '鬼步背刺', factor: 0.96 },
-        { name: '暴雨連刺', factor: 1.0 },
-        { name: '迴身反斬', factor: 0.94 },
-      ],
       postureOnParry: 34,
-      enemyKind: 'knife',
       startWindupStd: 0.85,
       startWindupHard: 0.72,
       floorWindupStd: 0.36,
@@ -96,44 +156,44 @@ function getWaves(difficulty: DifficultyMode): WaveConfig[] {
     },
     {
       label: '第 4 / 5 波',
-      name: '裝甲暴徒 · 碎骨重擊',
-      hpLabel: '暴徒生命值',
       maxHp: hard ? 620 : 490,
       baseDmg: hard ? 20 : 15,
-      moves: [
-        { name: '碎骨連鎚', factor: 1.02 },
-        { name: '蠻牛突襲', factor: 0.92 },
-        { name: '裂地重壓', factor: 1.06 },
-        { name: '鐵甲衝撞', factor: 0.96 },
-      ],
       postureOnParry: 30,
-      enemyKind: 'bruiser',
       startWindupStd: 0.82,
       startWindupHard: 0.68,
       floorWindupStd: 0.34,
       floorWindupHard: 0.28,
     },
-    {
-      label: '第 5 / 5 波',
-      name: '掠奪者頭目 · 鋼棍終戰',
-      hpLabel: '頭目生命值',
-      maxHp: hard ? 850 : 680,
-      baseDmg: hard ? 22 : 16,
-      moves: [
-        { name: '鋼棍重砸', factor: 1.02 },
-        { name: '掠奪衝鋒', factor: 0.92 },
-        { name: '橫掃連擊', factor: 1.04 },
-        { name: '跳躍劈砸', factor: 0.98 },
-        { name: '怒吼狂襲', factor: 0.88 },
-      ],
-      postureOnParry: 28,
-      enemyKind: 'boss',
-      startWindupStd: 0.78,
-      startWindupHard: 0.64,
-      floorWindupStd: 0.32,
-      floorWindupHard: 0.26,
-    },
   ];
+
+  const shuffledVanguards = shuffleArray(VANGUARD_ARCHETYPES);
+  const vanguardWaves: WaveConfig[] = tiers.map((tier, idx) => {
+    const arch = shuffledVanguards[idx];
+    return {
+      ...tier,
+      name: arch.name,
+      hpLabel: arch.hpLabel,
+      enemyKind: arch.enemyKind,
+      moves: shuffleArray(arch.movePool).slice(0, 4),
+    };
+  });
+
+  const bossWave: WaveConfig = {
+    label: '第 5 / 5 波',
+    name: BOSS_ARCHETYPE.name,
+    hpLabel: BOSS_ARCHETYPE.hpLabel,
+    maxHp: hard ? 850 : 680,
+    baseDmg: hard ? 22 : 16,
+    moves: shuffleArray(BOSS_ARCHETYPE.movePool).slice(0, 5),
+    postureOnParry: 28,
+    enemyKind: 'boss',
+    startWindupStd: 0.78,
+    startWindupHard: 0.64,
+    floorWindupStd: 0.32,
+    floorWindupHard: 0.26,
+  };
+
+  return [...vanguardWaves, bossWave];
 }
 
 function getProgressiveWindupDuration(
@@ -142,12 +202,13 @@ function getProgressiveWindupDuration(
   moveFactor: number,
   difficulty: DifficultyMode,
   enraged: boolean,
+  jitter = 1,
 ): number {
   const hard = difficulty === 'hardcore';
   const start = hard ? wave.startWindupHard : wave.startWindupStd;
   const floor = hard ? wave.floorWindupHard : wave.floorWindupStd;
   const base = Math.max(floor, start * Math.pow(0.78, attackCount));
-  const scaled = base * moveFactor * (enraged ? 0.88 : 1);
+  const scaled = base * moveFactor * jitter * (enraged ? 0.88 : 1);
   return +Math.max(floor * 0.85, scaled).toFixed(2);
 }
 
@@ -160,7 +221,8 @@ function getProgressiveIdleDelay(
   const start = hard ? 0.46 : 0.58;
   const floor = hard ? 0.22 : 0.28;
   const base = Math.max(floor, start - attackCount * 0.05);
-  return +Math.max(0.18, enraged ? base * 0.8 : base).toFixed(2);
+  const jitter = 0.88 + Math.random() * 0.24;
+  return +Math.max(0.18, (enraged ? base * 0.8 : base) * jitter).toFixed(2);
 }
 
 function formatClock(sec: number): string {
@@ -178,7 +240,10 @@ export function Act4CombatDuelGame({
   playerName = '林默',
   onComplete,
 }: Act4CombatDuelGameProps) {
-  const waves = getWaves(difficulty);
+  const waves = useMemo(() => buildRandomWaves(difficulty), [difficulty]);
+  const wavesRef = useRef<WaveConfig[]>(waves);
+  wavesRef.current = waves;
+  const lastMoveNameRef = useRef<string | null>(null);
   const totalWaves = waves.length;
   const [waveIdx, setWaveIdx] = useState(0);
   const activeWave = waves[waveIdx];
@@ -331,16 +396,17 @@ export function Act4CombatDuelGame({
 
     if (waveIdxRef.current + 1 < totalWaves) {
       const nextIdx = waveIdxRef.current + 1;
-      const nextWavePreview = getWaves(difficulty)[nextIdx];
+      const nextWavePreview = wavesRef.current[nextIdx];
       soundFX.systemDing();
       setEnemyMoveName(`第 ${waveIdxRef.current + 1} 波擊破！${nextWavePreview.name.split(' · ')[0]}登場……`);
       popText('擊破強敵 · HP +30', '#7ab587');
       transitionTimerRef.current = window.setTimeout(() => {
         if (doneRef.current) return;
-        const nextWave = getWaves(difficulty)[nextIdx];
+        const nextWave = wavesRef.current[nextIdx];
         setWaveIdx(nextIdx);
         waveIdxRef.current = nextIdx;
         waveAttackCountRef.current = 0;
+        lastMoveNameRef.current = null;
         setBossHp(nextWave.maxHp);
         bossHpRef.current = nextWave.maxHp;
         setBossPosture(100);
@@ -392,7 +458,7 @@ export function Act4CombatDuelGame({
     setComboCount((c) => c + 1);
     popText(`${label} -${dmg}`, color);
 
-    const currentWave = getWaves(difficulty)[waveIdxRef.current];
+    const currentWave = wavesRef.current[waveIdxRef.current];
     if (
       waveIdxRef.current === totalWaves - 1 &&
       !bossEnragedRef.current &&
@@ -487,7 +553,7 @@ export function Act4CombatDuelGame({
 
   const handleParryBlock = () => {
     if (doneRef.current || bossStateRef.current === 'transition') return;
-    const wave = getWaves(difficulty)[waveIdxRef.current];
+    const wave = wavesRef.current[waveIdxRef.current];
     if (bossStateRef.current === 'windup' && windupProgressRef.current >= PARRY_SWEET_SPOT) {
       resolvePerfectParry(wave);
       flashBusy('block', 220);
@@ -561,7 +627,7 @@ export function Act4CombatDuelGame({
         setElapsedSec(elapsedRef.current);
       }
 
-      const wave = getWaves(difficulty)[waveIdxRef.current];
+      const wave = wavesRef.current[waveIdxRef.current];
       const enraged = bossEnragedRef.current;
 
       if (parryWindowRef.current > 0) parryWindowRef.current = Math.max(0, parryWindowRef.current - dt);
@@ -574,13 +640,18 @@ export function Act4CombatDuelGame({
       if (st === 'idle' || st === 'recover') {
         bossTimerRef.current -= dt;
         if (bossTimerRef.current <= 0) {
-          const pick = wave.moves[Math.floor(Math.random() * wave.moves.length)];
+          const candidates = wave.moves.filter((m) => m.name !== lastMoveNameRef.current);
+          const pool = candidates.length > 0 ? candidates : wave.moves;
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          lastMoveNameRef.current = pick.name;
+          const jitter = 0.92 + Math.random() * 0.16;
           const dur = getProgressiveWindupDuration(
             wave,
             waveAttackCountRef.current,
             pick.factor,
             difficulty,
             enraged,
+            jitter,
           );
           waveAttackCountRef.current += 1;
           windupDurationRef.current = dur;
@@ -668,7 +739,7 @@ export function Act4CombatDuelGame({
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <div className="text-xs text-orange-400 font-semibold font-mono-num">
-              小遊戲 · 五波極速死鬥 · {activeWave.label}
+              小遊戲 · 隨機五波死鬥 · {activeWave.label}
               {bossEnraged ? ' · 狂暴二階段' : ''}
             </div>
             <h3 className="text-lg font-bold text-white leading-tight">{activeWave.name}</h3>

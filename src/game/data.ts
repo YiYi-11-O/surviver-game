@@ -1043,13 +1043,13 @@ export const MINIGAME_BRIEFINGS: Record<
     title: '未來視 QTE 連擊',
     genre: '記憶反應',
     duration: '約 1.5 分',
-    objective: '高速多回合伏擊（標準 5 回合共 22 招／硬核 6 回合共 27 招）！極速黑白預演後立刻迎擊。',
+    objective: '每次隨機生成的高速多回合伏擊（標準 5 回合共 22 招／硬核 6 回合共 27 招）！極速黑白預演後立刻迎擊。',
     controls: [
       { key: '← / → / ↑ / ↓', desc: '對應閃避、格擋、飛踢與卸力' },
       { key: 'Space', desc: '掃堂腿 / 終結重擊' },
       { key: '螢幕按鈕', desc: '支援滑鼠與觸控點擊' },
     ],
-    tips: '反應時間大幅壓縮（1.5s → 0.52s），每回合分開預演方便高速記憶連擊！',
+    tips: '每場招式與出場順序都會隨機變化，反應時間 1.5s → 0.52s，每回合分開預演方便高速記憶連擊！',
     risk: '按錯或超時累計達 4 次（或生命歸零），將直接失敗！',
   },
   minigame4b_duel: {
@@ -1059,7 +1059,7 @@ export const MINIGAME_BRIEFINGS: Record<
     title: '架勢彈反生死對決',
     genre: '動作格鬥',
     duration: '約 3 分',
-    objective: '迎戰五波高強度掠奪者連戰（刀手 → 重錘手 → 雙刀刺客 → 裝甲暴徒 → 光頭頭目二階段狂暴）！',
+    objective: '迎戰順序與招式每次隨機的五波掠奪者連戰（前四波隨機登場＋第五波光頭頭目二階段狂暴）！',
     controls: [
       { key: 'J / 連擊', desc: '三段輕連擊（傷害遞增、累積氣勢）' },
       { key: 'K / 重擊', desc: '蓄力破甲重擊（高架勢傷害）' },
@@ -1212,7 +1212,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     title: '未來視 QTE 連擊',
     genre: '記憶反應',
     duration: '約 1.5 分',
-    description: '高速 5 回合共 22 招伏擊（失誤 4 次失敗），反應時間 1.5s → 0.52s。',
+    description: '每次隨機 5 回合共 22 招伏擊（失誤 4 次失敗），反應時間 1.5s → 0.52s。',
   },
   {
     id: 'minigame4b_duel',
@@ -1221,7 +1221,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     title: '架勢彈反生死對決',
     genre: '動作格鬥',
     duration: '約 3 分',
-    description: '五波極速連戰（約 3 分鐘），彈反積氣處決並擊敗狂暴頭目！',
+    description: '敵人順序與出招每次隨機的五波死鬥（約 3 分鐘），彈反積氣處決狂暴頭目！',
   },
   {
     id: 'minigame5a_power',

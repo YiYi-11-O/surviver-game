@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import qteAmbushArt from '../../assets/images/act4_qte_ambush_1798473221086.jpg';
 import { soundFX } from '../../game/audio';
-import { QTE_SEQUENCE_HARDCORE_EXTRA, QTE_SEQUENCE_STANDARD } from '../../game/data';
 import type { DifficultyMode, QteStep } from '../../game/types';
 import {
   CombatStage,
@@ -31,16 +30,177 @@ interface Act4QteGameProps {
   onComplete: (mistakes: number) => void;
 }
 
-function buildRounds(difficulty: DifficultyMode): QteStep[][] {
-  const r1 = QTE_SEQUENCE_STANDARD.slice(0, 4); // 瘦子刀手試探
-  const r2 = QTE_SEQUENCE_STANDARD.slice(4, 8); // 胖子重錘突襲
-  const r3 = QTE_SEQUENCE_STANDARD.slice(8, 13); // 雙人夾擊連打
-  const r4 = QTE_SEQUENCE_STANDARD.slice(13, 17); // 光頭頭目壓境
-  const r5 = QTE_SEQUENCE_STANDARD.slice(17, 22); // 掠奪者合圍終戰
-  if (difficulty === 'hardcore') {
-    return [r1, r2, r3, r4, r5, QTE_SEQUENCE_HARDCORE_EXTRA]; // 27 moves across 6 rounds
+type QteKey = QteStep['key'];
+
+const QTE_KEY_META: Record<QteKey, { keyLabel: string; icon: QteStep['icon'] }> = {
+  ArrowLeft: { keyLabel: '←', icon: 'move-left' },
+  ArrowRight: { keyLabel: '→', icon: 'shield' },
+  ArrowUp: { keyLabel: '↑', icon: 'arrow-up' },
+  ArrowDown: { keyLabel: '↓', icon: 'arrow-down' },
+  Space: { keyLabel: 'Space', icon: 'zap' },
+};
+
+const ALL_QTE_KEYS: QteKey[] = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'];
+
+const QTE_MOVE_POOLS: Record<
+  EnemyKind,
+  Record<QteKey, Array<{ action: string; enemyAction: string }>>
+> = {
+  knife: {
+    ArrowLeft: [
+      { action: '閃避', enemyAction: '突刺刀刃直逼左肩' },
+      { action: '側閃快刀', enemyAction: '從左翼高速直劈' },
+      { action: '閃開偷襲', enemyAction: '死角竄出連續戳刺' },
+    ],
+    ArrowRight: [
+      { action: '格擋反擊', enemyAction: '右側反手快刀偷襲' },
+      { action: '彈開刀鋒', enemyAction: '背後暴起快刀補刀' },
+      { action: '架開短刃', enemyAction: '刁鑽斜刺鎖定胸口' },
+    ],
+    ArrowUp: [
+      { action: '跳躍避刺', enemyAction: '貼地低斬掃向腳踝' },
+      { action: '躍起反踢', enemyAction: '滑步伏身試圖割筋' },
+    ],
+    ArrowDown: [
+      { action: '滑步穿檔', enemyAction: '雙刃交叉剪擊頸部' },
+      { action: '低身閃刃', enemyAction: '高速橫削逼近咽喉' },
+    ],
+    Space: [
+      { action: '掃堂腿', enemyAction: '重心前傾露下盤破綻' },
+      { action: '旋風掃腿', enemyAction: '收刀蓄勢暴露站位空門' },
+    ],
+  },
+  bruiser: {
+    ArrowLeft: [
+      { action: '側身閃砸', enemyAction: '鐵釘重錘直落肩頭' },
+      { action: '疾步避撞', enemyAction: '側身發動猛虎衝撞' },
+    ],
+    ArrowRight: [
+      { action: '側盾架開', enemyAction: '蓄力右鉤拳重擊' },
+      { action: '彈開釘棒', enemyAction: '從右側包夾重砸' },
+    ],
+    ArrowUp: [
+      { action: '轉身飛踢', enemyAction: '低頭準備鐵壁衝撞' },
+      { action: '騰空踢膝', enemyAction: '撲倒前衝封鎖退路' },
+      { action: '飛踢壓制', enemyAction: '挺身衝撞掩護隊友' },
+    ],
+    ArrowDown: [
+      { action: '低身卸力', enemyAction: '鐵釘狼牙棒橫掃頭部' },
+      { action: '貼地滑閃', enemyAction: '雙臂合抱鐵壁撲擊' },
+    ],
+    Space: [
+      { action: '補腳震退', enemyAction: '踉蹌露出胸口破綻' },
+      { action: '重腳破防', enemyAction: '揮棒落空重心不穩' },
+    ],
+  },
+  boss: {
+    ArrowLeft: [
+      { action: '側身閃砸', enemyAction: '怒吼後高舉縱劈重砸' },
+      { action: '側閃連擊', enemyAction: '瘋狂二連縱劈壓迫' },
+    ],
+    ArrowRight: [
+      { action: '格擋反震', enemyAction: '反手突刺逼退防線' },
+      { action: '奪棍反擊', enemyAction: '孤注一擲奮力突刺' },
+    ],
+    ArrowUp: [
+      { action: '凌空反踢', enemyAction: '貼地橫掃絆倒攻擊' },
+      { action: '飛身壓制', enemyAction: '壓低重心蓄力猛衝' },
+    ],
+    ArrowDown: [
+      { action: '俯身躲棍', enemyAction: '鋼管橫掃直削太陽穴' },
+      { action: '低身卸棍', enemyAction: '絕望狂暴鋼管橫掃' },
+    ],
+    Space: [
+      { action: '重腳踹胸', enemyAction: '喘息收棍露出空門' },
+      { action: '終結重擊', enemyAction: '陣型瓦解全線崩潰' },
+      { action: '奪棍終結', enemyAction: '絕地反撲暴露破綻' },
+    ],
+  },
+};
+
+const ENEMY_DISPLAY_NAMES: Record<EnemyKind, string[]> = {
+  knife: ['瘦子小弟'],
+  bruiser: ['胖子小弟'],
+  boss: ['光頭頭目'],
+};
+
+function pickRandom<T>(items: T[]): T {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+function shuffle<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
   }
-  return [r1, r2, r3, r4, r5]; // 22 moves across 5 rounds
+  return arr;
+}
+
+function pickNextQteKey(recent: QteKey[]): QteKey {
+  const last = recent[recent.length - 1];
+  const prev = recent[recent.length - 2];
+  // Avoid immediate repeats; strongly prefer keys not used in the last 2 moves.
+  const fresh = ALL_QTE_KEYS.filter((k) => k !== last && k !== prev);
+  if (fresh.length > 0 && Math.random() < 0.85) {
+    return pickRandom(fresh);
+  }
+  const nonRepeat = ALL_QTE_KEYS.filter((k) => k !== last);
+  return pickRandom(nonRepeat);
+}
+
+function buildRandomRounds(difficulty: DifficultyMode): QteStep[][] {
+  const openers = shuffle<EnemyKind>(['knife', 'bruiser']);
+  const roundDefs: Array<{ count: number; pool: EnemyKind[]; finisherSquad?: boolean }> = [
+    { count: 4, pool: [openers[0]] },
+    { count: 4, pool: [openers[1]] },
+    { count: 5, pool: ['knife', 'bruiser'] },
+    { count: 4, pool: ['boss'] },
+    { count: 5, pool: ['knife', 'bruiser', 'boss'], finisherSquad: true },
+  ];
+  if (difficulty === 'hardcore') {
+    roundDefs.push({ count: 5, pool: ['knife', 'bruiser', 'boss'], finisherSquad: true });
+  }
+
+  const runSeed = Math.floor(Math.random() * 1e6).toString(36);
+  const recentKeys: QteKey[] = [];
+
+  return roundDefs.map((def, rIdx) => {
+    const steps: QteStep[] = [];
+    let lastEnemy: EnemyKind | null = null;
+
+    for (let sIdx = 0; sIdx < def.count; sIdx += 1) {
+      const key = pickNextQteKey(recentKeys);
+      recentKeys.push(key);
+
+      let enemyKind: EnemyKind;
+      if (def.pool.length === 1) {
+        enemyKind = def.pool[0];
+      } else {
+        const candidates = def.pool.filter((e) => e !== lastEnemy);
+        enemyKind = pickRandom(candidates.length > 0 ? candidates : def.pool);
+      }
+      lastEnemy = enemyKind;
+
+      const movePool = QTE_MOVE_POOLS[enemyKind][key];
+      const chosen = pickRandom(movePool);
+      const isFinalStep = def.finisherSquad && sIdx === def.count - 1;
+      const meta = QTE_KEY_META[key];
+
+      steps.push({
+        id: `q-${runSeed}-r${rIdx}-s${sIdx}`,
+        key,
+        keyLabel: meta.keyLabel,
+        action: isFinalStep && key === 'Space' ? '終結重擊' : chosen.action,
+        enemyName: isFinalStep
+          ? '掠奪者小隊'
+          : pickRandom(ENEMY_DISPLAY_NAMES[enemyKind]),
+        enemyAction: chosen.enemyAction,
+        icon: isFinalStep && key === 'Space' ? 'sword' : meta.icon,
+      });
+    }
+    return steps;
+  });
 }
 
 /**
@@ -92,7 +252,7 @@ export function Act4QteGame({
   onMistake,
   onComplete,
 }: Act4QteGameProps) {
-  const rounds = useMemo(() => buildRounds(difficulty), [difficulty]);
+  const rounds = useMemo(() => buildRandomRounds(difficulty), [difficulty]);
   const totalSteps = useMemo(
     () => rounds.reduce((sum, r) => sum + r.length, 0),
     [rounds],
@@ -382,12 +542,12 @@ export function Act4QteGame({
             <Eye className={`w-4 h-4 ${stage === 'preview' ? 'text-white' : 'text-amber-400'}`} />
             <span className="text-xs font-semibold tracking-wide">
               {stage === 'preview'
-                ? `第 ${roundIdx + 1}/${rounds.length} 回合 · 未來視預演（記住本輪 ${currentRound.length} 招）`
+                ? `第 ${roundIdx + 1}/${rounds.length} 回合 · 未來視隨機預演（記住本輪 ${currentRound.length} 招）`
                 : stage === 'ready'
                   ? `第 ${roundIdx + 1}/${rounds.length} 回合 · 準備迎戰`
                   : stage === 'round_clear'
                     ? `第 ${roundIdx + 1} 回合擊破 · 敵軍增援！`
-                    : `第 ${roundIdx + 1}/${rounds.length} 回合 · 彩色實戰 QTE 連擊`}
+                    : `第 ${roundIdx + 1}/${rounds.length} 回合 · 彩色實戰隨機 QTE`}
             </span>
           </div>
           <div className="flex items-center gap-3 text-xs font-mono-num">
